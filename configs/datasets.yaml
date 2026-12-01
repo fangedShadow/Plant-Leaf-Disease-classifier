@@ -1,0 +1,148 @@
+# Dataset registry: one entry per dataset in the proposal's "Data and Algorithms" table,
+# plus PlantVillage, which we only use for the overlap check.
+#
+# Facts below were checked against the dataset sources on 2026-12-01. Fields marked
+# TODO(verify) need a check once the data is downloaded.
+#
+# Paths are relative to the repository root.
+
+leaves_binary:
+  display_name: Leaves Healthy or Diseased
+  domain: lab
+  role: Lab training, binary task
+  source: kaggle_dataset
+  kaggle_ref: prasanshasatpathy/leaves-healthy-or-diseased
+  url: https://www.kaggle.com/datasets/prasanshasatpathy/leaves-healthy-or-diseased
+  citation: "Satpathy, P. Leaves Healthy or Diseased. Kaggle dataset."
+  raw_dir: data/raw/leaves_binary
+  processed_dir: data/processed/leaves_binary
+  label_type: single          # healthy vs. diseased
+  indexer: image_folder        # label = name of the folder that holds the image
+  expected_images: 4502        # proposal table; Kaggle page says "more than 4500"
+  download_size_gb: 7.3        # full-resolution images; prepare_data.py resizes them
+  split: {val: 0.15, test: 0.15}
+  notes: >-
+    Kaggle description: two folders (healthy / diseased), built from Chouhan et al. 2019,
+    "A Database of Leaf Images: Practice towards Plant Conservation with Plant Pathology"
+    (Mendeley Data), regrouped into two classes. The species differ from all three field
+    datasets, so the binary label is the only one that transfers.
+    TODO(verify): exact folder names, and the image count after download.
+
+plant_leaf_diseases:
+  display_name: Plant Leaf Diseases (figshare, 2025)
+  domain: lab
+  role: Lab training, multi-class task
+  source: figshare
+  url: https://figshare.com/articles/dataset/Plant_leaf_diseases_Dataset_zip/30061279
+  download_url: https://ndownloader.figshare.com/files/57688102
+  md5: df8ed75712668e43b8e6166b9f97eaea
+  doi: 10.6084/m9.figshare.30061279.v1
+  citation: "Gokila, M. Plant Leaf Diseases Dataset. figshare, 2025."
+  raw_dir: data/raw/plant_leaf_diseases
+  processed_dir: data/processed/plant_leaf_diseases
+  label_type: single
+  indexer: image_folder
+  expected_images: 19012       # counted from the zip's file list (Dataset.zip, 297 MiB)
+  split: {val: 0.15, test: 0.15}
+  # Folder names inside Dataset.zip -> Dataset/<class>/<image>. These are the PlantVillage
+  # pepper/potato/tomato class names, so this set is very likely drawn from PlantVillage
+  # (see scripts/check_overlap.py).
+  classes:
+    - Pepper__bell___Bacterial_spot              # 997
+    - Pepper__bell___healthy                     # 1478
+    - Potato___Early_blight                      # 1000
+    - Potato___Late_blight                       # 1000
+    - Potato___healthy                           # 152
+    - Tomato_Bacterial_spot                      # 2127
+    - Tomato_Early_blight                        # 1000
+    - Tomato_Late_blight                         # 1909
+    - Tomato_Leaf_Mold                           # 952
+    - Tomato_Septoria_leaf_spot                  # 1771
+    - Tomato_Spider_mites_Two_spotted_spider_mite  # 50
+    - Tomato__Target_Spot                        # 1404
+    - Tomato__Tomato_YellowLeaf__Curl_Virus      # 3208
+    - Tomato__Tomato_mosaic_virus                # 373
+    - Tomato_healthy                             # 1591
+
+plantdoc:
+  display_name: PlantDoc
+  domain: field
+  role: Main field test set
+  source: git
+  git_url: https://github.com/pratikkayal/PlantDoc-Dataset.git
+  url: https://arxiv.org/abs/1911.10317
+  citation: "Singh, D. et al. PlantDoc: A Dataset for Visual Plant Disease Detection. CoDS-COMAD 2020."
+  raw_dir: data/raw/plantdoc
+  processed_dir: data/processed/plantdoc
+  label_type: single
+  indexer: plantdoc            # <split>/<class>/<image>; uses the official train/test split
+  expected_images: 2578        # GitHub repo: 2,342 train + 236 test. The paper reports 2,598.
+  official_test_split: true    # use the repo's test/ folder as our test split
+  split: {val: 0.15}           # val is carved out of the official train/ folder
+  # Only in train/ (2 images); not one of the paper's 27 classes and absent from test/.
+  drop_classes:
+    - Tomato two spotted spider mites leaf
+  notes: >-
+    27 classes, 13 species (10 healthy, 17 diseased). Collected with the 38 PlantVillage class
+    names; classes with fewer than 50 images were removed, so labels map to PlantVillage but not
+    one-to-one. The official test set is small (4-12 images per class, 236 total), so report
+    bootstrap confidence intervals.
+
+plant_pathology_2021:
+  display_name: Plant Pathology 2021 (FGVC8)
+  domain: field
+  role: Field test on one crop (apple)
+  source: huggingface
+  hf_repo: timm/plant-pathology-2021
+  url: https://huggingface.co/datasets/timm/plant-pathology-2021
+  citation: "Thapa, R. et al. The Plant Pathology 2020 Challenge Dataset to Classify Foliar Disease of Apples. 2020."
+  raw_dir: data/raw/plant_pathology_2021
+  processed_dir: data/processed/plant_pathology_2021
+  label_type: multi            # space-separated label sets, e.g. "scab frog_eye_leaf_spot"
+  indexer: hf_parquet
+  expected_images: 18632       # HF train (16,768) + validation (1,864); competition test labels are hidden
+  download_size_gb: 16.1
+  split: {val: 0.15, test: 0.15}
+  label_names: [complex, frog_eye_leaf_spot, healthy, powdery_mildew, rust, scab]
+
+cassava:
+  display_name: Cassava Leaf Disease
+  domain: field
+  role: Field test on a new crop
+  source: kaggle_competition
+  kaggle_competition: cassava-leaf-disease-classification
+  url: https://www.kaggle.com/c/cassava-leaf-disease-classification
+  proposal_link: https://github.com/AkashSDas/cassava-leaf-disease-classification
+  citation: "Mwebaze, E. et al. iCassava 2019 Fine-Grained Visual Categorization Challenge. 2019."
+  raw_dir: data/raw/cassava
+  processed_dir: data/processed/cassava
+  label_type: single
+  indexer: cassava_csv         # train.csv (image_id, label) + label_num_to_disease_map.json
+  expected_images: 21397       # labeled train_images; competition test labels are hidden
+  split: {val: 0.15, test: 0.15}
+  label_names:
+    0: Cassava Bacterial Blight (CBB)
+    1: Cassava Brown Streak Disease (CBSD)
+    2: Cassava Green Mottle (CGM)
+    3: Cassava Mosaic Disease (CMD)
+    4: Healthy
+  notes: >-
+    Farmer phone photos from Uganda, heavily imbalanced (CMD is the majority class).
+    You must accept the competition rules on Kaggle before the API will download it.
+
+# Not part of the benchmark. Used only to check whether the two lab datasets overlap with
+# PlantVillage (proposal, "Data and Algorithms").
+plantvillage:
+  display_name: PlantVillage (overlap check only)
+  domain: lab
+  role: Overlap check
+  source: git_sparse
+  git_url: https://github.com/spMohanty/PlantVillage-Dataset.git
+  sparse_path: raw/color
+  url: https://arxiv.org/abs/1604.03169
+  citation: "Mohanty, S. P., Hughes, D. P., and Salathe, M. Using Deep Learning for Image-Based Plant Disease Detection. 2016."
+  raw_dir: data/raw/plantvillage
+  processed_dir: data/processed/plantvillage
+  label_type: single
+  indexer: image_folder
+  expected_images: null        # Mohanty et al. report 54,306 images; not checked against the repo

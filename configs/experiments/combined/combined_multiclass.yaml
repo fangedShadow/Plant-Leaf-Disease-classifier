@@ -1,0 +1,25 @@
+# Stage 2/3: combined model (proposal, Maximum goal: "a combined model that beats the
+# baseline on field images by a clear margin").
+#
+# TODO(team): fill this in only after every single-fix run is done. Which fixes to combine
+# is the team's decision (proposal, AI Use Plan: AI is not used to choose experiments),
+# so the values below are intentionally left at the baseline.
+_base_: ../_multiclass.yaml
+
+experiment:
+  name: combined_multiclass
+  stage: combined
+  fix: combined
+  description: "TODO(team): list the fixes combined here and the runs that justify each one."
+
+model:
+  name: resnet50           # TODO(team)
+
+augment:
+  policy: standard         # TODO(team)
+
+segmentation:
+  enabled: false           # TODO(team)
+
+field_data:
+  enabled: false           # TODO(team)

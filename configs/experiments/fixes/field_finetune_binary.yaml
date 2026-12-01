@@ -1,0 +1,30 @@
+# Stage 2, Fix 4: fine-tune on a small share (5-20%) of field images.
+# Start from the Stage 1 ResNet-50 checkpoint, then train on a stratified subset of one
+# field dataset's train split. Sweep with --set, e.g.:
+#   python scripts/train.py configs/experiments/fixes/field_finetune_binary.yaml \
+#     --set field_data.dataset=cassava field_data.fraction=0.05 \
+#           field_data.init_checkpoint=results/runs/baseline_resnet50_binary_seed42/best.pt
+# scripts/slurm/sweep_field_finetune.sbatch runs the full grid (3 datasets x 3 fractions).
+_base_: ../_binary.yaml
+
+experiment:
+  name: fix_field_finetune_binary
+  stage: fix
+  fix: field_finetune
+  description: ResNet-50 baseline fine-tuned on k% of one field dataset's train split.
+
+model:
+  name: resnet50
+
+field_data:
+  enabled: true
+  dataset: plantdoc        # plantdoc | plant_pathology_2021 | cassava
+  fraction: 0.10           # 0.05 | 0.10 | 0.20
+  mode: finetune
+  init_checkpoint: results/runs/baseline_resnet50_binary_seed42/best.pt
+  val_source: field
+
+train:
+  epochs: 15
+  lr: 1.0e-4
+  warmup_epochs: 1

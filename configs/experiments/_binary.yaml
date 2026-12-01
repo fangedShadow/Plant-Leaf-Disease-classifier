@@ -1,0 +1,10 @@
+# Binary task: train on leaves_binary (lab), test on all three field datasets.
+_base_: ../base.yaml
+
+task:
+  name: binary
+  label_map: configs/label_maps/binary.yaml
+  train_dataset: leaves_binary
+
+eval:
+  targets: [plantdoc, plant_pathology_2021, cassava]

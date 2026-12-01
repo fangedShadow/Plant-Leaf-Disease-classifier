@@ -1,0 +1,11 @@
+# Multi-class task: train on plant_leaf_diseases (lab, 15 classes), test on PlantDoc.
+# PlantDoc is the only field dataset whose classes overlap (see configs/label_maps/multiclass.yaml).
+_base_: ../base.yaml
+
+task:
+  name: multiclass
+  label_map: configs/label_maps/multiclass.yaml
+  train_dataset: plant_leaf_diseases
+
+eval:
+  targets: [plantdoc]

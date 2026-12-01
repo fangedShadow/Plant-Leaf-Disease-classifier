@@ -1,0 +1,12 @@
+# Stage 1 (Baseline): fine-tune ResNet-50 on lab images, report in-domain accuracy, then
+# accuracy on field images of the same diseases. Every fix in Stage 2 is compared to this run.
+_base_: ../_multiclass.yaml
+
+experiment:
+  name: baseline_resnet50_multiclass
+  stage: baseline
+  fix: none
+  description: ImageNet ResNet-50, standard augmentation, lab train only.
+
+model:
+  name: resnet50

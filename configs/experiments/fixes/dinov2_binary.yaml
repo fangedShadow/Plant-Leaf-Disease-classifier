@@ -1,0 +1,15 @@
+# Stage 2, Fix 3b: DINOv2 ViT-B/14 backbone.
+# Note: DINOv2 weights are self-supervised on LVD-142M, not ImageNet (see docs/DECISIONS.md).
+_base_: ../_binary.yaml
+
+experiment:
+  name: fix_dinov2_binary
+  stage: fix
+  fix: transformer
+  description: DINOv2 ViT-B/14 at 224x224 instead of ResNet-50.
+
+model:
+  name: dinov2_vitb14
+
+train:
+  lr: 2.0e-5

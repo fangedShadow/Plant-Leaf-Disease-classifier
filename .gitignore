@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Claude Code local settings
+.claude/
+.ipynb_checkpoints/
+
+# Data: raw downloads and processed copies stay local. The fixed splits ARE committed.
+data/raw/*
+data/processed/*
+data/backgrounds/*
+!data/**/.gitkeep
+!data/**/README.md
+!data/splits/
+!data/splits/*.csv
+
+# Results: run directories (checkpoints, predictions) stay local or on the cluster.
+# Commit only the aggregated benchmark and figures.
+results/runs/
+results/overlap/*_pairs.csv
+results/masks_preview/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+logs/
+
+# Demo examples: commit only images you have the right to share
+demo/examples/*
+!demo/examples/README.md
+
+# Secrets
+kaggle.json
+.env
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

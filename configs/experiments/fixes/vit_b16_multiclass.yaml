@@ -1,0 +1,15 @@
+# Stage 2, Fix 3a: pretrained vision transformer backbone (ViT-B/16, ImageNet weights).
+# One change from baseline/resnet50_multiclass.yaml: model.name (+ a transformer-friendly LR).
+_base_: ../_multiclass.yaml
+
+experiment:
+  name: fix_vit_b16_multiclass
+  stage: fix
+  fix: transformer
+  description: ViT-B/16 (ImageNet-21k -> 1k) instead of ResNet-50.
+
+model:
+  name: vit_b16
+
+train:
+  lr: 5.0e-5

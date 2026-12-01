@@ -1,0 +1,78 @@
+# Binary task: healthy vs. diseased.
+#
+# Train on leaves_binary (lab), test on all three field datasets after collapsing their
+# labels to healthy / diseased. This is the only label space all five datasets share.
+#
+# Format: datasets.<name>.<task class> = list of raw labels (matched case-insensitively,
+# after trimming whitespace). Raw labels with no entry are dropped from that dataset and
+# counted as "excluded" in the metrics.
+
+classes: [healthy, diseased]
+
+datasets:
+  leaves_binary:
+    # TODO(verify): Kaggle says "two directories"; check the folder names after download.
+    healthy: [healthy]
+    diseased: [diseased]
+
+  plantdoc:
+    healthy:
+      - Apple leaf
+      - Bell_pepper leaf
+      - Blueberry leaf
+      - Cherry leaf
+      - Peach leaf
+      - Raspberry leaf
+      - Soyabean leaf
+      - Strawberry leaf
+      - Tomato leaf
+      - grape leaf
+    diseased:
+      - Apple Scab Leaf
+      - Apple rust leaf
+      - Bell_pepper leaf spot
+      - Corn Gray leaf spot
+      - Corn leaf blight
+      - Corn rust leaf
+      - Potato leaf early blight
+      - Potato leaf late blight
+      - Squash Powdery mildew leaf
+      - Tomato Early blight leaf
+      - Tomato Septoria leaf spot
+      - Tomato leaf bacterial spot
+      - Tomato leaf late blight
+      - Tomato leaf mosaic virus
+      - Tomato leaf yellow virus
+      - Tomato mold leaf
+      - grape leaf black rot
+
+  plant_pathology_2021:
+    # Multi-label: an image is mapped only if all of its labels land in the same task class.
+    # "healthy" never co-occurs with a disease label, so every image maps.
+    healthy: [healthy]
+    diseased: [scab, rust, frog_eye_leaf_spot, powdery_mildew, complex]
+
+  cassava:
+    healthy: [Healthy]
+    diseased:
+      - Cassava Bacterial Blight (CBB)
+      - Cassava Brown Streak Disease (CBSD)
+      - Cassava Green Mottle (CGM)
+      - Cassava Mosaic Disease (CMD)
+
+  # Lets a binary model also be scored on the multi-class lab set (an extra lab-to-lab check).
+  plant_leaf_diseases:
+    healthy: [Pepper__bell___healthy, Potato___healthy, Tomato_healthy]
+    diseased:
+      - Pepper__bell___Bacterial_spot
+      - Potato___Early_blight
+      - Potato___Late_blight
+      - Tomato_Bacterial_spot
+      - Tomato_Early_blight
+      - Tomato_Late_blight
+      - Tomato_Leaf_Mold
+      - Tomato_Septoria_leaf_spot
+      - Tomato_Spider_mites_Two_spotted_spider_mite
+      - Tomato__Target_Spot
+      - Tomato__Tomato_YellowLeaf__Curl_Virus
+      - Tomato__Tomato_mosaic_virus
