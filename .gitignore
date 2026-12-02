@@ -14,19 +14,19 @@ venv/
 .claude/
 .ipynb_checkpoints/
 
-# Data: raw downloads and processed copies stay local. The fixed splits ARE committed.
+# Generated datasets, images, and split CSVs stay local.
 data/raw/*
 data/processed/*
+data/splits/*
 data/backgrounds/*
 !data/**/.gitkeep
 !data/**/README.md
-!data/splits/
-!data/splits/*.csv
 
 # Results: run directories (checkpoints, predictions) stay local or on the cluster.
 # Commit only the aggregated benchmark and figures.
 results/runs/
-results/overlap/*_pairs.csv
+results/overlap/**/*_pairs.csv
+results/overlap/previews/
 results/masks_preview/
 checkpoints/
 *.pt

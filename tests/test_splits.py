@@ -1,8 +1,9 @@
 import numpy as np
 import pandas as pd
 
+from dataset_loader import make_splits
 from lab2field.data.registry import get_spec
-from lab2field.data.splits import make_splits, select
+from lab2field.data.splits import select
 
 
 def fake_index(n_per_class=(200, 60, 15), source_split=None):

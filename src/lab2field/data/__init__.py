@@ -1,11 +1,8 @@
 """Data: registry -> raw index -> fixed splits -> task label space -> PyTorch dataset.
 
-Pipeline (scripts in ``scripts/``):
-
-    download_data.py   raw downloads into data/raw/<name>
-    prepare_data.py    data/processed/<name>/{images/, index.csv}
-    check_overlap.py   lab sets vs. PlantVillage, plus train/test leakage
-    make_splits.py     data/splits/<name>.csv (committed, never regenerated)
+Preparation: ``python dataset_loader.py`` downloads, processes, and creates splits.
+This package contains the training-time readers, label maps, and transforms.
+``scripts/check_overlap.py`` performs the separate overlap/leakage analysis.
 """
 
 from lab2field.data.label_maps import LabelMap

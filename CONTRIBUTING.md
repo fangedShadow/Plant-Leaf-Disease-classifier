@@ -2,7 +2,7 @@
 
 ## Ground rules
 
-1. **Splits are frozen.** Once `data/splits/*.csv` is committed, nobody regenerates or edits them. Every number we report comes from these splits.
+1. **Splits are frozen for experiments.** Generate them with the same loader, source data, and seed 42. Once experiments begin, nobody regenerates or edits them. Share reviewed split CSVs through the cluster; generated data and splits are git-ignored.
 2. **Every reported number comes from a config.** Put a new run in `configs/experiments/` (or use `--set` on an existing one). Never edit hyperparameters inside Python for a run you will report.
 3. **One change per fix.** A fix config differs from its baseline in one block. If it needs more (e.g. transformers need a lower LR), say why in a comment.
 4. **Field test data is for testing only.** Do not use it for tuning, backgrounds, or picking checkpoints.
@@ -24,7 +24,7 @@
 
 | To add | Edit |
 |---|---|
-| A dataset | `configs/datasets.yaml` (+ an indexer in `src/lab2field/data/sources.py` if the layout is new), both label maps, `docs/DATASETS.md` |
+| A dataset | `configs/datasets.yaml` (+ an indexer in `dataset_loader.py` if the layout is new), both label maps, `docs/DATASETS.md` |
 | A model | `MODEL_ZOO` and `gradcam_target_layers` in `src/lab2field/models/factory.py` |
 | An augmentation | `src/lab2field/data/transforms.py` + a key under `augment` in `configs/base.yaml` |
 | A metric | `src/lab2field/metrics.py` + a column in `src/lab2field/reporting.py` |

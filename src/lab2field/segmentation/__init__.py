@@ -25,7 +25,9 @@ METHODS = ("color_threshold", "sam")
 def mask_path(image_path: str, method: str, masks_dir: str | Path | None = None) -> Path:
     rel = Path(image_path)
     parts = rel.parts
-    if parts[:2] == ("data", "processed"):
+    if rel.is_absolute() and "processed" in parts:
+        rel = Path(*parts[parts.index("processed") + 1:])
+    elif parts[:2] == ("data", "processed"):
         rel = Path(*parts[2:])
     return resolve_path(masks_dir or DEFAULT_MASKS_DIR) / method / rel.with_suffix(".png")
 

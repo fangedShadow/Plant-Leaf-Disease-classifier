@@ -11,6 +11,8 @@ results/
 │   ├── predictions/          per-image predictions for every eval set
 │   └── gradcam/<dataset>/    overlays, cam_stats.csv, summary.json
 ├── overlap/                  PlantVillage overlap + train/test leakage summaries
+│   ├── review/               provisional split leakage summaries and local pair CSVs
+│   └── previews/             generated contact sheets (git-ignored)
 ├── benchmark_long.csv        one row per run x eval set          (scripts/build_benchmark.py)
 ├── benchmark.csv / .md       headline lab-to-field table
 ```
@@ -20,3 +22,6 @@ Run names are `<experiment.name>[_<field dataset>_<pct>pct]_seed<seed>`, e.g.
 
 Commit `benchmark*.csv`, `benchmark.md` and `overlap/*_summary.json`. Share checkpoints through
 the cluster's shared project directory, not git.
+
+The loader validates file paths, label coverage, and split integrity. Review perceptual duplicate candidates
+separately before publishing fixed splits. Local preparation commands: [data/README.md](../data/README.md).

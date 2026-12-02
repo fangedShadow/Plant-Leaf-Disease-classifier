@@ -50,6 +50,8 @@ def hamming_matrix(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 def find_near_duplicates(a: np.ndarray, b: np.ndarray, threshold: int = 6, chunk: int = 256) -> pd.DataFrame:
     """All pairs (i, j) with hamming(a[i], b[j]) <= threshold, keeping the closest match for each i."""
     rows = []
+    if len(a) == 0 or len(b) == 0:
+        return pd.DataFrame(rows, columns=["idx_a", "idx_b", "hamming"])
     for start in tqdm(range(0, len(a), chunk), desc="compare"):
         d = hamming_matrix(a[start:start + chunk], b)
         j = d.argmin(axis=1)
@@ -76,3 +78,26 @@ def overlap_report(paths_a: list[str], paths_b: list[str], threshold: int = 6,
         "n_exact_hash_matches": int((pairs["hamming"] == 0).sum()),
     }
     return pairs, summary
+
+
+def split_overlap_report(frame: pd.DataFrame, threshold: int = 6, workers: int = 8) -> tuple[pd.DataFrame, dict]:
+    """Check test against train+val, and validation against training; hash each image once."""
+    hashes = hash_paths(frame["path"].tolist(), workers)
+
+    def compare(a_split: str, b_splits: list[str]):
+        a = frame["split"].eq(a_split).to_numpy()
+        b = frame["split"].isin(b_splits).to_numpy()
+        paths_a, paths_b = frame.loc[a, "path"].tolist(), frame.loc[b, "path"].tolist()
+        pairs = find_near_duplicates(hashes[a], hashes[b], threshold)
+        pairs["path_a"] = [paths_a[int(i)] for i in pairs["idx_a"]]
+        pairs["path_b"] = [paths_b[int(j)] for j in pairs["idx_b"]]
+        pairs["comparison"] = f"{a_split}_vs_{'_'.join(b_splits)}"
+        summary = {"n_a": len(paths_a), "n_b": len(paths_b), "threshold": threshold,
+                   "n_a_with_match": len(pairs), "frac_a_with_match": len(pairs) / max(len(paths_a), 1),
+                   "n_exact_hash_matches": int((pairs["hamming"] == 0).sum())}
+        return pairs, summary
+
+    test_pairs, summary = compare("test", ["train", "val"])
+    val_pairs, summary["val_vs_train"] = compare("val", ["train"])
+    summary["n_split_images_with_match"] = len(test_pairs) + len(val_pairs)
+    return pd.concat([test_pairs, val_pairs], ignore_index=True), summary

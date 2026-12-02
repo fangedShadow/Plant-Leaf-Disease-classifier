@@ -18,13 +18,13 @@ This repo trains leaf disease classifiers on clean, lab-style datasets and measu
 
 ## Datasets
 
-| Dataset | Setting | Size | Labels | Role |
-|---|---|---|---|---|
-| [Leaves Healthy or Diseased](https://www.kaggle.com/datasets/prasanshasatpathy/leaves-healthy-or-diseased) (Kaggle) | Lab-style | 4,502 images | Binary: healthy vs. diseased | Lab training, binary task |
-| [Plant Leaf Diseases](https://figshare.com/articles/dataset/Plant_leaf_diseases_Dataset_zip/30061279) (figshare, 2025) | Lab-style | ~297 MB | Multi-class, plant type + disease | Lab training, multi-class task |
-| [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset) | Field, web-scraped | 2,598 images | 27 classes, 13 species | Main field test set |
-| [Plant Pathology 2021, FGVC8](https://huggingface.co/datasets/timm/plant-pathology-2021) | Field, apple orchard | 18,632 images | 6 classes, some multi-label | Field test on one crop |
-| [Cassava Leaf Disease](https://www.kaggle.com/c/cassava-leaf-disease-classification) | Field, farmer phone photos, Uganda | 21,397 images | 5 classes, imbalanced | Field test on a new crop |
+| Dataset                                                                                                               | Setting                            | Size          | Labels                            | Role                           |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------- | --------------------------------- | ------------------------------ |
+| [Leaves Healthy or Diseased](https://www.kaggle.com/datasets/prasanshasatpathy/leaves-healthy-or-diseased) (Kaggle)    | Lab-style                          | 4,502 images  | Binary: healthy vs. diseased      | Lab training, binary task      |
+| [Plant Leaf Diseases](https://figshare.com/articles/dataset/Plant_leaf_diseases_Dataset_zip/30061279) (figshare, 2025) | Lab-style                          | ~297 MB       | Multi-class, plant type + disease | Lab training, multi-class task |
+| [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset)                                                            | Field, web-scraped                 | 2,598 images  | 27 classes, 13 species            | Main field test set            |
+| [Plant Pathology 2021, FGVC8](https://huggingface.co/datasets/timm/plant-pathology-2021)                               | Field, apple orchard               | 18,632 images | 6 classes, some multi-label       | Field test on one crop         |
+| [Cassava Leaf Disease](https://www.kaggle.com/c/cassava-leaf-disease-classification)                                   | Field, farmer phone photos, Uganda | 21,397 images | 5 classes, imbalanced             | Field test on a new crop       |
 
 There are two tasks, because the two lab sets have different label spaces:
 
@@ -52,16 +52,17 @@ Before training, both lab sets are checked for overlap with PlantVillage. The fi
 │       └── combined/                  maximum goal (left for the team to fill)
 ├── src/lab2field/
 │   ├── config.py                      YAML + _base_ inheritance + --set overrides
-│   ├── data/                          registry, raw indexers, fixed splits, label maps, transforms, dedup
+│   ├── data/                          registry, split readers, label maps, transforms, dedup
 │   ├── segmentation/                  colour-threshold and SAM leaf masks
 │   ├── models/                        timm model zoo, Grad-CAM target layers
 │   ├── engine/                        our own training + evaluation loops
 │   ├── metrics.py                     accuracy, macro-F1, per-class, bootstrap CIs
 │   ├── explain/                       Grad-CAM, cam_in_leaf
 │   └── reporting.py                   benchmark table and figures
-├── scripts/                           CLI for each pipeline step + Slurm jobs
+├── dataset_loader.py                  download, process images, create train/val/test splits
+├── scripts/                           training, evaluation, overlap checks, masks + Slurm jobs
 ├── demo/app.py                        upload a leaf photo -> diagnosis + Grad-CAM heatmap
-├── data/                              raw/ and processed/ (git-ignored), splits/ (committed)
+├── data/                              generated downloads, processed images, and splits (git-ignored)
 ├── results/                           runs (git-ignored), benchmark tables (committed)
 ├── reports/                           final report + figures
 ├── docs/                              DATASETS, EXPERIMENTS, DECISIONS, ROADMAP
@@ -78,17 +79,15 @@ pip install -e ".[dev]"            # add ,sam and/or ,demo for the optional extr
 pytest
 ```
 
-Kaggle datasets need an API token in `~/.kaggle/kaggle.json`. For Cassava, you must also accept the competition rules on Kaggle first.
+Run `kaggle auth login` for the Kaggle sources. For Cassava, also accept the competition rules on Kaggle first.
 
 ## Pipeline
 
 ```bash
 # 0. Data
-python scripts/download_data.py  --datasets all plantvillage
-python scripts/prepare_data.py   --datasets all plantvillage   # downscaled copies + index.csv
+python dataset_loader.py --datasets all plantvillage     
 python scripts/check_overlap.py  --a plant_leaf_diseases --b plantvillage
 python scripts/check_overlap.py  --a leaves_binary       --b plantvillage
-python scripts/make_splits.py    --datasets all                # ONCE, then commit data/splits/*.csv
 
 # 1. Baseline
 python scripts/train.py configs/experiments/baseline/resnet50_binary.yaml
@@ -112,6 +111,11 @@ python demo/app.py --checkpoint results/runs/<best_run>/best.pt
 
 `scripts/run_pipeline.sh` lists every run in order. `scripts/slurm/` has the cluster jobs, including the 12-run Fix 4 sweep as a job array. The full protocol and run checklist are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
+The loader reuses existing images and splits. For cluster scratch storage, use
+`python dataset_loader.py --data-dir /scratch/<your-project>/data`; pass the resulting split
+directory to training with `--set splits_dir=/scratch/<your-project>/data/splits`.
+See [data/README.md](data/README.md) for options and the split policy.
+
 ## Goals
 
 - **Minimum:** a reproducible baseline with in-domain and cross-domain accuracy on at least one lab–field dataset pair, plus one fix tested against it.
@@ -121,11 +125,11 @@ Milestones and owners: [docs/ROADMAP.md](docs/ROADMAP.md). Open questions: [docs
 
 ## Team
 
-| Member | Role |
-|---|---|
-| Ariaan Ghatate | Training and evaluation pipeline, CNN baselines, cross-domain experiments |
+| Member          | Role                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| Ariaan Ghatate  | Training and evaluation pipeline, CNN baselines, cross-domain experiments                  |
 | Bhavpreet Singh | Data: downloading, cleaning, mapping labels across datasets, augmentation and segmentation |
-| Arnav Samdyan | Transformer models, Grad-CAM analysis, demo |
+| Arnav Samdyan   | Transformer models, Grad-CAM analysis, demo                                                |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the working rules (frozen splits, config-only runs, one change per fix) and [AI_USAGE.md](AI_USAGE.md) for the AI use log.
 

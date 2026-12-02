@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -60,8 +60,34 @@ def load_registry(path: str | Path = DATASETS_YAML) -> dict[str, DatasetSpec]:
     return specs
 
 
-def get_spec(name: str) -> DatasetSpec:
+def get_spec(name: str, data_dir: str | Path | None = None) -> DatasetSpec:
     registry = load_registry()
     if name not in registry:
         raise KeyError(f"Unknown dataset {name!r}. Known: {sorted(registry)}")
-    return registry[name]
+    spec = registry[name]
+    if data_dir is not None:
+        root = resolve_path(data_dir)
+        spec = replace(spec, raw_dir=root / "raw" / name, processed_dir=root / "processed" / name)
+    return spec
+
+
+def load_index(spec: DatasetSpec):
+    """Read the processed index produced by dataset_loader.py."""
+    import pandas as pd
+
+    if not spec.index_csv.exists():
+        raise FileNotFoundError(f"{spec.index_csv} missing; run python dataset_loader.py --datasets {spec.name}")
+    return pd.read_csv(spec.index_csv, keep_default_na=False)
+
+
+def expand_datasets(names: list[str]) -> list[str]:
+    """Expand 'all' alongside explicit names, validate, and preserve first-seen order."""
+    registry = load_registry()
+    expanded = []
+    for name in names:
+        for candidate in BENCHMARK_DATASETS if name == "all" else (name,):
+            if candidate not in registry:
+                raise ValueError(f"Unknown dataset {candidate!r}. Choose from: all, {', '.join(registry)}")
+            if candidate not in expanded:
+                expanded.append(candidate)
+    return expanded

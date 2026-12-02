@@ -4,11 +4,9 @@
 set -euo pipefail
 
 # --- 0. Data (owner: Bhavpreet) -------------------------------------------------------
-python scripts/download_data.py --datasets all plantvillage
-python scripts/prepare_data.py  --datasets all plantvillage
+python dataset_loader.py --datasets all plantvillage
 python scripts/check_overlap.py --a plant_leaf_diseases --b plantvillage
 python scripts/check_overlap.py --a leaves_binary       --b plantvillage
-python scripts/make_splits.py   --datasets all          # once; then commit data/splits/*.csv
 for ds in leaves_binary plant_leaf_diseases plantdoc plant_pathology_2021 cassava; do
   python scripts/check_overlap.py --leakage "$ds"
 done

@@ -11,7 +11,7 @@ classes: [healthy, diseased]
 
 datasets:
   leaves_binary:
-    # TODO(verify): Kaggle says "two directories"; check the folder names after download.
+    # Verified locally on 2026-12-02: 2,277 healthy and 2,225 diseased images.
     healthy: [healthy]
     diseased: [diseased]
 

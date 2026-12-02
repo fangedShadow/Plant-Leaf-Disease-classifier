@@ -43,4 +43,4 @@ This file records places where the proposal leaves something open, or where the 
 
 **D11. Demo framework.** The proposal names no framework. The skeleton uses Gradio (`demo/app.py`) because image upload, label output and heatmap output are each one line.
 
-**D12. Pre-resizing.** `prepare_data.py` downscales every image so its short side is at most 320 px. Several sources are multi-megapixel (Leaves: 7.3 GB for ~4.5k images; Plant Pathology: 16 GB), and the models see 224 px crops anyway. Use `--short-side 0` to keep the originals.
+**D12. Pre-resizing.** `dataset_loader.py` downscales every image so its short side is at most 320 px. Several sources are multi-megapixel (Leaves: 7.3 GB for ~4.5k images; Plant Pathology: 16 GB), and the models see 224 px crops anyway. Use `--short-side 0` to keep the originals.

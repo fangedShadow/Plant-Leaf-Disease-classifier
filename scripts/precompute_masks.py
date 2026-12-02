@@ -24,8 +24,7 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from lab2field.config import REPO_ROOT, resolve_path  # noqa: E402
-from lab2field.data.registry import BENCHMARK_DATASETS, get_spec  # noqa: E402
-from lab2field.data.sources import load_index  # noqa: E402
+from lab2field.data.registry import expand_datasets, get_spec, load_index  # noqa: E402
 from lab2field.segmentation import apply_mask, color_threshold_mask, mask_path, save_mask  # noqa: E402
 
 
@@ -33,12 +32,16 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--method", choices=["color_threshold", "sam"], default="color_threshold")
     ap.add_argument("--datasets", nargs="+", default=["all"])
+    ap.add_argument("--data-dir", help="data location used by dataset_loader.py")
     ap.add_argument("--masks-dir", default="data/processed/masks")
     ap.add_argument("--sam-checkpoint", default="checkpoints/sam/sam_vit_b_01ec64.pth")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--preview", type=int, default=16)
     args = ap.parse_args()
-    names = list(BENCHMARK_DATASETS) if args.datasets == ["all"] else args.datasets
+    try:
+        names = expand_datasets(args.datasets)
+    except ValueError as exc:
+        ap.error(str(exc))
 
     if args.method == "sam":
         from lab2field.segmentation.sam import SamLeafSegmenter
@@ -47,7 +50,7 @@ def main() -> None:
         segment = color_threshold_mask
 
     for name in names:
-        paths = load_index(get_spec(name))["path"].tolist()
+        paths = load_index(get_spec(name, args.data_dir))["path"].tolist()
         preview = set(random.Random(0).sample(paths, min(args.preview, len(paths))))
         prev_dir = resolve_path("results/masks_preview") / args.method / name
         for p in tqdm(paths, desc=f"{args.method} {name}"):

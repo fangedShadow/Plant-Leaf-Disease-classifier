@@ -26,7 +26,7 @@ leaves_binary:
     "A Database of Leaf Images: Practice towards Plant Conservation with Plant Pathology"
     (Mendeley Data), regrouped into two classes. The species differ from all three field
     datasets, so the binary label is the only one that transfers.
-    TODO(verify): exact folder names, and the image count after download.
+    Verified locally on 2026-12-02: 4502 images in healthy (2277) and diseased (2225).
 
 plant_leaf_diseases:
   display_name: Plant Leaf Diseases (figshare, 2025)
@@ -76,7 +76,7 @@ plantdoc:
   processed_dir: data/processed/plantdoc
   label_type: single
   indexer: plantdoc            # <split>/<class>/<image>; uses the official train/test split
-  expected_images: 2578        # GitHub repo: 2,342 train + 236 test. The paper reports 2,598.
+  expected_images: 2576        # 2,578 source images minus the 2-image class excluded below.
   official_test_split: true    # use the repo's test/ folder as our test split
   split: {val: 0.15}           # val is carved out of the official train/ folder
   # Only in train/ (2 images); not one of the paper's 27 classes and absent from test/.
