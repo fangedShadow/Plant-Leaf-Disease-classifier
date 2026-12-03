@@ -30,7 +30,7 @@ Everyone shares the final report. Weekly meeting to review results; group chat i
 
 ### M1: Baseline (→ minimum goal, part 1)
 
-- [ ] Ariaan: smoke test (`--set train.epochs=1`) on each task
+- [ ] Ariaan: smoke test (`scripts/smoke_test.py`) on each task. Multi-class passed locally on 2026-12-03 (figshare → PlantDoc, provisional splits); binary waits for `leaves_binary` (Kaggle) and should be rerun on the cluster with the final splits
 - [ ] Ariaan: ResNet-50 binary + multi-class; EfficientNet binary + multi-class
 - [ ] Ariaan: first `results/benchmark.md` with the lab-to-field gap
 
