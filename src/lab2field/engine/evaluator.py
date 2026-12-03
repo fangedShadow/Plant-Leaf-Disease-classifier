@@ -76,6 +76,7 @@ def evaluate_run(run_dir: str | Path, targets: list[str] | None = None, splits: 
     workers = cfg.get("num_workers", 4) if num_workers is None else num_workers
     lab = get(cfg, "task.train_dataset")
     field_seen = get(cfg, "field_data.dataset") if get(cfg, "field_data.enabled") else None
+    max_images = get(cfg, "debug.max_images_per_split")
 
     eval_sets = ([(lab, "in_domain")] if get(cfg, "eval.in_domain", True) else []) + \
                 [(t, "cross_domain") for t in targets if t != lab]
@@ -86,6 +87,7 @@ def evaluate_run(run_dir: str | Path, targets: list[str] | None = None, splits: 
         "model": ckpt["model_name"],
         "best_epoch": ckpt.get("epoch"),
         "field_data": cfg.get("field_data") if field_seen else None,
+        "debug_max_images_per_split": max_images,  # set only for smoke tests; never report these runs
         "eval": {},
     }
     pred_dir = run_dir / "predictions"
@@ -96,12 +98,14 @@ def evaluate_run(run_dir: str | Path, targets: list[str] | None = None, splits: 
             log.warning("Label map %s has no mapping for %s; skipping", label_map.name, dataset)
             continue
         for split in splits:
-            frame, stats = load_task_frame(dataset, split, label_map, cfg.get("splits_dir", "data/splits"))
+            frame, stats = load_task_frame(dataset, split, label_map, cfg.get("splits_dir", "data/splits"),
+                                           max_images=max_images, seed=cfg.get("seed", 0))
             loader = DataLoader(LeafDataset(frame, tf, seg, return_path=True),
                                 batch_size=get(cfg, "eval.batch_size", 128), shuffle=False, num_workers=workers)
             out = predict(model, loader, device)
             m = classification_metrics(out["y_true"], out["y_pred"], label_map.classes, n_boot=n_boot)
             m.update({"domain": domain, "excluded": stats.excluded, "total_in_split": stats.total,
+                      "used_in_split": stats.used,
                       "field_data_seen_in_training": dataset == field_seen})
             results["eval"][f"{dataset}/{split}"] = m
             pd.DataFrame({

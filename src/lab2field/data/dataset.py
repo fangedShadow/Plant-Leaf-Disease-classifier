@@ -34,23 +34,46 @@ class FrameStats:
     total: int       # rows in the split (after any few-shot fraction)
     mapped: int      # rows that map into the task's label space
     excluded: int    # rows dropped because their label has no counterpart
+    used: int = -1   # rows actually used (< mapped only when a debug image limit is set)
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
 
 
+def limit_images(frame: pd.DataFrame, max_images: int | None, seed: int = 0) -> pd.DataFrame:
+    """Deterministic subset of at most ``max_images`` rows for smoke tests.
+
+    Classes are taken round-robin (one image per class in turn, in a seeded random order), so a
+    tiny subset still covers as many classes as possible. This balances classes; it does not keep
+    the split's class proportions, so never report metrics from a limited run.
+    """
+    if not max_images or len(frame) <= max_images:
+        return frame
+    shuffled = frame.sample(frac=1.0, random_state=seed)
+    rank = shuffled.groupby("target").cumcount().to_numpy()
+    order = np.lexsort((np.arange(len(shuffled)), rank))
+    return shuffled.iloc[order[:max_images]].reset_index(drop=True)
+
+
 def load_task_frame(dataset: str, split: str, label_map: LabelMap, splits_dir: str = "data/splits",
-                    fraction: float | None = None) -> tuple[pd.DataFrame, FrameStats]:
-    """Rows of ``dataset``/``split`` with an integer ``target`` column in ``label_map``'s space."""
+                    fraction: float | None = None, max_images: int | None = None,
+                    seed: int = 0) -> tuple[pd.DataFrame, FrameStats]:
+    """Rows of ``dataset``/``split`` with an integer ``target`` column in ``label_map``'s space.
+
+    ``max_images`` (smoke tests only, from ``debug.max_images_per_split``) caps the rows returned.
+    """
     spec = get_spec(dataset)
     df = select(load_splits(dataset, splits_dir), split, fraction)
     df = df.assign(target=label_map.map_series(dataset, df["label"], spec.is_multilabel))
     mapped = df.dropna(subset=["target"]).astype({"target": int}).reset_index(drop=True)
-    stats = FrameStats(dataset, split, len(df), len(mapped), len(df) - len(mapped))
+    used = limit_images(mapped, max_images, seed)
+    stats = FrameStats(dataset, split, len(df), len(mapped), len(df) - len(mapped), len(used))
     if stats.excluded:
         log.info("%s/%s: %d of %d images have no %s class and are excluded",
                  dataset, split, stats.excluded, stats.total, label_map.name)
-    return mapped, stats
+    if len(used) < len(mapped):
+        log.warning("%s/%s: debug limit, using %d of %d images", dataset, split, len(used), len(mapped))
+    return used, stats
 
 
 class LeafDataset(Dataset):

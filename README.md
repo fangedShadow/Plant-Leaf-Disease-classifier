@@ -89,7 +89,8 @@ python dataset_loader.py --datasets all plantvillage
 python scripts/check_overlap.py  --a plant_leaf_diseases --b plantvillage
 python scripts/check_overlap.py  --a leaves_binary       --b plantvillage
 
-# 1. Baseline
+# 1. Baseline (smoke test first: 1 epoch, 64 images per split, results/smoke/)
+python scripts/smoke_test.py
 python scripts/train.py configs/experiments/baseline/resnet50_binary.yaml
 python scripts/train.py configs/experiments/baseline/resnet50_multiclass.yaml
 

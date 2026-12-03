@@ -3,6 +3,8 @@
 No pretrained weights are downloaded (pretrained=False everywhere).
 """
 
+import json
+
 import pandas as pd
 import pytest
 
@@ -68,3 +70,28 @@ def test_end_to_end_tiny_run(tmp_path, make_leaf, monkeypatch):
     ev = res["eval"]["plantdoc/test"]
     assert ev["n"] == 6 and ev["domain"] == "in_domain"
     assert 0.0 <= ev["macro_f1"] <= 1.0
+
+    # Smoke-test limit: capped splits, distinct run name, excluded from the benchmark by default.
+    from lab2field.reporting import collect_runs
+
+    cfg["debug"] = {"max_images_per_split": 4}
+    smoke_dir = train(cfg, device="cpu")
+    assert smoke_dir.name.endswith("_debug4_seed42") and smoke_dir != run_dir
+    assert json.loads((smoke_dir / "data.json").read_text())["lab_train"]["used"] == 4
+    smoke = evaluate_run(smoke_dir, device="cpu", num_workers=0)
+    assert smoke["eval"]["plantdoc/test"]["n"] == 4
+    runs = set(collect_runs(tmp_path / "runs")["run"])
+    assert run_dir.name in runs and smoke_dir.name not in runs
+    assert smoke_dir.name in set(collect_runs(tmp_path / "runs", include_debug=True)["run"])
+
+
+def test_limit_images_is_deterministic_and_round_robin():
+    from lab2field.data.dataset import limit_images
+
+    frame = pd.DataFrame({"path": [f"{i}.jpg" for i in range(30)], "target": [0] * 20 + [1] * 8 + [2] * 2})
+    a, b = limit_images(frame, 9, seed=1), limit_images(frame, 9, seed=1)
+    pd.testing.assert_frame_equal(a, b)
+    assert len(a) == 9 and set(a["target"]) == {0, 1, 2}
+    counts = a["target"].value_counts().to_dict()
+    assert counts[2] == 2 and min(counts[0], counts[1]) == 3  # round-robin; class 2 has only 2 images
+    assert limit_images(frame, None) is frame and len(limit_images(frame, 100)) == 30

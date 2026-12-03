@@ -25,6 +25,7 @@ data/backgrounds/*
 # Results: run directories (checkpoints, predictions) stay local or on the cluster.
 # Commit only the aggregated benchmark and figures.
 results/runs/
+results/smoke/
 results/overlap/**/*_pairs.csv
 results/overlap/previews/
 results/masks_preview/

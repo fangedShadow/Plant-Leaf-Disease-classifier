@@ -31,6 +31,17 @@ Hyperparameters in `configs/base.yaml` are placeholder defaults. Tune them on va
 
 **Minimum goal check:** `resnet50_multiclass` (plant_leaf_diseases → PlantDoc) or `resnet50_binary` gives the "in-domain and cross-domain accuracy on at least one lab–field dataset pair."
 
+### Smoke test before full runs
+
+Run this after `dataset_loader.py` and before any full run, locally or on the cluster:
+
+```bash
+python scripts/smoke_test.py                       # both tasks, ResNet-50
+python scripts/smoke_test.py --models resnet50 efficientnet_b0 --device cuda
+```
+
+For each baseline config it trains 1 epoch on at most 64 images per split, then evaluates in-domain and on every field target that has a split. It also runs Grad-CAM and builds the benchmark table, checking that each step produced sane output. A task whose lab training set has not been prepared is reported as SKIP. Smoke runs go to `results/smoke/` (git-ignored), carry `_debug<N>` in their run name, and are excluded from `build_benchmark.py`. The numbers mean nothing; only PASS/FAIL does.
+
 ## Stage 2: Fixes, one at a time
 
 Each fix is compared to the ResNet-50 baseline of the same task.

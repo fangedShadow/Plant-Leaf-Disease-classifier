@@ -81,3 +81,8 @@ eval:
   targets: [plantdoc, plant_pathology_2021, cassava]   # cross-domain field datasets
   bootstrap: 1000          # resamples for 95% CIs; 0 disables
   batch_size: 128
+
+debug:
+  # Smoke tests only (scripts/smoke_test.py). Caps every train/val/test split at this many images,
+  # adds "_debug<N>" to the run name, and keeps the run out of build_benchmark.py. null = full data.
+  max_images_per_split: null

@@ -19,10 +19,13 @@ from lab2field.utils import load_json
 FIX_ORDER = ["none", "heavy_aug", "segmentation", "transformer", "field_finetune", "combined"]
 
 
-def collect_runs(runs_dir: str | Path = "results/runs") -> pd.DataFrame:
+def collect_runs(runs_dir: str | Path = "results/runs", include_debug: bool = False) -> pd.DataFrame:
+    """Flatten metrics.json files. Smoke-test runs (debug image limit) are skipped unless asked for."""
     rows = []
     for path in sorted(resolve_path(runs_dir).glob("*/metrics.json")):
         m = load_json(path)
+        if m.get("debug_max_images_per_split") and not include_debug:
+            continue
         exp = m.get("experiment", {})
         fd = m.get("field_data") or {}
         for key, ev in m["eval"].items():

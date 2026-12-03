@@ -39,12 +39,15 @@ def run_name(cfg: dict) -> str:
     if get(cfg, "field_data.enabled"):
         pct = int(round(100 * float(get(cfg, "field_data.fraction"))))
         name += f"_{get(cfg, 'field_data.dataset')}_{pct:02d}pct"
+    if get(cfg, "debug.max_images_per_split"):
+        name += f"_debug{int(get(cfg, 'debug.max_images_per_split'))}"
     return f"{name}_seed{cfg['seed']}"
 
 
 def _frames(cfg: dict, label_map: LabelMap) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """Train/val frames for this run, following the field_data settings."""
     splits_dir = cfg.get("splits_dir", "data/splits")
+    max_images = get(cfg, "debug.max_images_per_split")
     lab = get(cfg, "task.train_dataset")
     fd = cfg.get("field_data", {}) or {}
     use_field = bool(fd.get("enabled"))
@@ -53,7 +56,7 @@ def _frames(cfg: dict, label_map: LabelMap) -> tuple[pd.DataFrame, pd.DataFrame,
         raise ValueError(f"field_data.mode must be finetune or mix, got {mode!r}")
 
     def tagged(ds, split, fraction=None):
-        frame, stats = load_task_frame(ds, split, label_map, splits_dir, fraction)
+        frame, stats = load_task_frame(ds, split, label_map, splits_dir, fraction, max_images, cfg["seed"])
         return frame.assign(dataset=ds, domain=get_spec(ds).domain), stats.as_dict()
 
     train_parts, val_parts, info = [], [], {}

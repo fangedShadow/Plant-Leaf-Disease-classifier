@@ -12,6 +12,7 @@ for ds in leaves_binary plant_leaf_diseases plantdoc plant_pathology_2021 cassav
 done
 
 # --- 1. Baseline (owner: Ariaan) ------------------------------------------------------
+python scripts/smoke_test.py                 # 1 epoch, 64 images/split; must PASS before full runs
 python scripts/train.py configs/experiments/baseline/resnet50_binary.yaml
 python scripts/train.py configs/experiments/baseline/resnet50_multiclass.yaml
 python scripts/train.py configs/experiments/baseline/efficientnet_b0_binary.yaml
