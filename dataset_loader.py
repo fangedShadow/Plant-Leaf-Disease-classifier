@@ -15,13 +15,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import numpy as np
 import pandas as pd
@@ -90,11 +91,117 @@ def download_figshare(spec: DatasetSpec) -> None:
         temporary.replace(zip_path)
     _unzip(zip_path, spec.raw_dir)
 
-def download_git(spec: DatasetSpec) -> None:
-    if (spec.raw_dir / ".git").exists():
-        log.info("%s already cloned", spec.name)
+_UNSAFE_CHARS = re.compile(r'[<>:"|?*\\]')
+MAX_NAME_LEN = 100  # per path part; PlantDoc has names up to 237 characters
+
+
+def portable_relpath(rel: str | Path) -> str:
+    """Path that is valid on Windows, macOS and Linux alike.
+
+    PlantDoc has 87 web-scraped file names containing '?', '&', '=' etc. (e.g.
+    ``IMG_1629.JPG?1507122477.jpg``); '?' is illegal on Windows, so a plain ``git clone`` fails
+    there. Reserved characters become '_' and trailing dots/spaces are dropped, per path part.
+    Parts longer than ``MAX_NAME_LEN`` are shortened to a prefix plus a hash of the full part (49
+    PlantDoc names), so paths stay under Windows' 260-character limit with a short ``--data-dir``.
+    The same mapping is used for processed image IDs on every OS, so splits made on Windows and
+    on the cluster refer to the same image IDs.
+    """
+    return "/".join(_portable_part(part) for part in _as_text(rel).split("/"))
+
+
+def _portable_part(part: str) -> str:
+    part = _UNSAFE_CHARS.sub("_", part).rstrip(" .") or "_"
+    if len(part) <= MAX_NAME_LEN:
+        return part
+    path = PurePosixPath(part)
+    suffix = path.suffix if len(path.suffix) <= 10 else ""
+    digest = hashlib.sha1(part.encode("utf-8")).hexdigest()[:8]
+    return f"{part[:MAX_NAME_LEN - len(suffix) - 9]}_{digest}{suffix}"
+
+
+def _as_text(rel: str | Path) -> str:
+    # A str is a git path ('/' separated) on every OS; Path("a\\b") would split on '\\' only on Windows.
+    return rel.as_posix() if isinstance(rel, Path) else str(rel)
+
+
+def portable_relpaths(paths: list[str | Path]) -> list[str]:
+    """``portable_relpath`` for a whole file list, also safe on case-insensitive file systems.
+
+    PlantDoc has six pairs that differ only in case (``CAR1.jpg`` / ``car1.jpg``), which are
+    different images but one file on Windows and macOS. Within each group of names that are equal
+    ignoring case, the first in sorted order keeps its name and the others get ``__2``, ``__3``, ...
+    before the extension. The result depends only on the list, so every OS gets the same image IDs,
+    and it is idempotent: applying it to its own output changes nothing.
+    """
+    portable = [portable_relpath(p) for p in paths]
+    groups: dict[str, list[int]] = {}
+    for i, name in enumerate(portable):
+        groups.setdefault(name.lower(), []).append(i)
+    taken = set(groups)
+    out = list(portable)
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        # a name that is already portable keeps it; then sorted order
+        members.sort(key=lambda i: (portable[i], portable[i] != _as_text(paths[i]), _as_text(paths[i])))
+        for i in members[1:]:
+            path = PurePosixPath(portable[i])
+            n = 2
+            while (candidate := str(path.with_name(f"{path.stem}__{n}{path.suffix}"))).lower() in taken:
+                n += 1
+            out[i] = candidate
+            taken.add(candidate.lower())
+    return out
+
+
+def _export_git_tree(repo: Path) -> None:
+    """Write every file of HEAD into the working tree under a portable name (no git checkout)."""
+    listing = subprocess.run(["git", "ls-tree", "-r", "-z", "HEAD"], cwd=repo, check=True,
+                             capture_output=True).stdout.decode("utf-8").split("\0")
+    entries = []
+    for entry in filter(None, listing):
+        meta, path = entry.split("\t", 1)
+        _, kind, sha = meta.split()
+        if kind == "blob":
+            entries.append((sha, path))
+    names = portable_relpaths([path for _, path in entries])
+    blobs = [(sha, path, repo / name) for (sha, path), name in zip(entries, names, strict=True)]
+    todo = [(sha, dst) for sha, _, dst in blobs if not dst.exists()]
+    renamed = sum(name != path for (_, path), name in zip(entries, names, strict=True))
+    log.info("%s: writing %d of %d files from git (%d renamed to portable names)", repo.name, len(todo), len(blobs),
+             renamed)
+    if not todo:
         return
-    _run(["git", "clone", "--depth", "1", spec.get("git_url"), str(spec.raw_dir)])
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=repo, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE) as proc:
+        for sha, dst in tqdm(todo, desc=f"export {repo.name}"):
+            proc.stdin.write(f"{sha}\n".encode())
+            proc.stdin.flush()
+            header = proc.stdout.readline().split()
+            size = int(header[2])
+            data = proc.stdout.read(size)
+            proc.stdout.read(1)  # trailing newline after each object
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            temporary = dst.with_name(dst.name + ".partial")
+            temporary.write_bytes(data)
+            temporary.replace(dst)
+        proc.stdin.close()
+
+
+def download_git(spec: DatasetSpec) -> None:
+    # --no-checkout + export instead of a normal clone: a checkout fails on Windows for file names
+    # with '?', and a half-finished checkout used to leave a .git folder that looked "already cloned".
+    if not (spec.raw_dir / ".git").exists():
+        _run(["git", "clone", "--depth", "1", "--no-checkout", spec.get("git_url"), str(spec.raw_dir)])
+    checked_out = subprocess.run(["git", "ls-files"], cwd=spec.raw_dir, check=True, capture_output=True).stdout
+    if checked_out:  # an older normal clone (Linux): original names; prepare_dataset maps them
+        missing = subprocess.run(["git", "ls-files", "--deleted"], cwd=spec.raw_dir, check=True,
+                                 capture_output=True).stdout
+        if missing:  # e.g. the old clone failed half-way on Windows
+            raise RuntimeError(f"{spec.raw_dir} is an incomplete git checkout; delete it and rerun")
+        log.info("%s: existing git checkout, not exporting", spec.name)
+        return
+    _export_git_tree(spec.raw_dir)
 
 def download_git_sparse(spec: DatasetSpec) -> None:
     if not (spec.raw_dir / ".git").exists():
@@ -251,7 +358,10 @@ def prepare_dataset(spec: DatasetSpec, short_side: int | None = 320, overwrite: 
         raise RuntimeError(f"No images found for {spec.name} under {spec.raw_dir}")
 
     img_root = spec.processed_dir / "images"
-    raw["dst"] = [img_root / Path(p).relative_to(spec.raw_dir) for p in raw["src_path"]]
+    names = portable_relpaths([Path(p).relative_to(spec.raw_dir) for p in raw["src_path"]])
+    raw["dst"] = [img_root / name for name in names]
+    if len({name.lower() for name in names}) != len(names):
+        raise RuntimeError(f"{spec.name}: two images map to the same portable processed name")
     with ThreadPoolExecutor(max_workers=workers) as pool:
         raw["processing_error"] = list(tqdm(
             pool.map(lambda r: _process_one(r[0], r[1], short_side, overwrite),

@@ -45,3 +45,31 @@ def test_fewshot_subsets_are_nested_and_cover_every_class():
     n_train = (out["split"] == "train").sum()
     assert abs(len(s20) / n_train - 0.20) < 0.03
     assert np.isnan(out.loc[out["split"] == "test", "fewshot_q"]).all()
+
+
+def test_portable_relpath_handles_plantdoc_names():
+    from dataset_loader import portable_relpath
+
+    assert portable_relpath("test/Bell_pepper leaf/IMG_1629.JPG?1507122477.jpg") == \
+        "test/Bell_pepper leaf/IMG_1629.JPG_1507122477.jpg"
+    assert portable_relpath('a/b<c>:d"e|f*g' + "\\" + "h.jpg") == "a/b_c__d_e_f_g_h.jpg"
+    assert portable_relpath("Tomato_healthy/x.jpg") == "Tomato_healthy/x.jpg"  # unchanged when already safe
+    assert portable_relpath("dir./name. ") == "dir/name"
+    long_name = "why-are-my-pepper-plants-yellow-" * 6 + ".jpg"
+    short = portable_relpath(f"test/Bell_pepper leaf/{long_name}").rsplit("/", 1)[1]
+    assert len(short) == 100 and short.endswith(".jpg") and short.startswith("why-are-my-pepper")
+    assert portable_relpath(short) == short  # idempotent
+    assert portable_relpath(long_name.replace("yellow", "Yellow", 1)) != short  # hash keeps distinct names apart
+
+
+def test_portable_relpaths_separates_case_only_duplicates():
+    from dataset_loader import portable_relpaths
+
+    paths = ["train/Apple rust leaf/car1.jpg", "train/Apple rust leaf/CAR1.jpg", "train/x/a.jpg",
+             "test/p/IMG.JPG?1.jpg", "test/p/IMG.JPG_1.jpg", "train/x/A__2.jpg"]
+    out = portable_relpaths(paths)
+    assert out == ["train/Apple rust leaf/car1__2.jpg", "train/Apple rust leaf/CAR1.jpg", "train/x/a.jpg",
+                   "test/p/IMG.JPG_1__2.jpg", "test/p/IMG.JPG_1.jpg", "train/x/A__2.jpg"]
+    assert len({p.lower() for p in out}) == len(out)
+    assert portable_relpaths(list(reversed(paths))) == list(reversed(out))  # order of the listing does not matter
+    assert portable_relpaths(out) == out  # idempotent: Windows export then prepare gives the same IDs

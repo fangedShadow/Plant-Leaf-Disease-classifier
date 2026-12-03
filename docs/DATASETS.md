@@ -70,6 +70,7 @@ The binary task is the only label space all five datasets share. The figshare la
 - ✅ The official test split is small: 4–12 images per class. **Always report bootstrap CIs.** With the multi-class mapping only 102 test images remain.
 - We keep the official test split so our numbers are comparable to Singh et al. Their reference points: InceptionResNetV2 39.87% before and 70.53% after fine-tuning on PlantDoc.
 - Local review found duplicate candidates across the official train/test boundary, including visually matching images with conflicting corn disease labels. Preserve the official test split while reviewing training-side exclusions. No final split is published yet; details below.
+- ✅ File names are not portable (found 2026-12-03 on Windows). 87 contain characters that are illegal on Windows (`IMG_1629.JPG?1507122477.jpg`), 6 pairs differ only in case (`CAR1.jpg` / `car1.jpg`, different images), and 49 are longer than 100 characters (up to 237). A plain `git clone` fails on Windows. The loader clones without checkout, writes files under portable names, and uses the same mapping (`portable_relpaths` in `dataset_loader.py`) for processed image IDs on every OS: reserved characters → `_`, the second of a case-only pair gets `__2`, and long names become a 91-character prefix + 8-character hash. All 2,576 images are kept. On Windows, use a short `--data-dir` (e.g. `C:/l2f/data`) because paths must stay under 260 characters.
 
 ## Plant Pathology 2021, FGVC8 (`plant_pathology_2021`)
 

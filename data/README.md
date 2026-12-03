@@ -43,6 +43,10 @@ python dataset_loader.py --data-dir /scratch/<your-project>/data --workers 8
 python scripts/train.py configs/experiments/baseline/resnet50_binary.yaml \
     --set splits_dir=/scratch/<your-project>/data/splits
 
+# Windows: keep paths under 260 characters (PlantDoc has deep, long file names):
+python dataset_loader.py --data-dir C:/l2f/data
+python scripts/smoke_test.py --data-dir C:/l2f/data
+
 # Process existing raw downloads without network access:
 python dataset_loader.py --skip-download
 ```
