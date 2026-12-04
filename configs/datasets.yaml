@@ -19,7 +19,7 @@ leaves_binary:
   label_type: single          # healthy vs. diseased
   indexer: image_folder        # label = name of the folder that holds the image
   expected_images: 4502        # proposal table; Kaggle page says "more than 4500"
-  download_size_gb: 7.3        # full-resolution images; prepare_data.py resizes them
+  download_size_gb: 7.3        # full-resolution images; dataset_loader.py resizes them
   split: {val: 0.15, test: 0.15}
   notes: >-
     Kaggle description: two folders (healthy / diseased), built from Chouhan et al. 2019,
