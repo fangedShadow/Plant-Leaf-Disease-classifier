@@ -1,0 +1,88 @@
+# Shared defaults. Every experiment config inherits from this file via `_base_`.
+#
+# Hyperparameter values here are placeholder starting points, not tuned choices.
+# Change them only through experiment configs or `--set key=value`, so every run
+# records exactly what it used (the resolved config is saved next to each checkpoint).
+
+experiment:
+  name: unnamed
+  stage: baseline          # baseline | fix | combined   (proposal: Baseline -> Fixes -> Analysis)
+  fix: none                # none | heavy_aug | segmentation | transformer | field_finetune | combined
+  description: ""
+
+seed: 42
+image_size: 224            # proposal: "Images will be resized to 224x224"
+output_dir: results/runs
+splits_dir: data/splits
+num_workers: 4
+
+task:
+  name: binary             # binary | multiclass
+  label_map: configs/label_maps/binary.yaml
+  train_dataset: leaves_binary
+
+model:
+  name: resnet50           # key in lab2field.models.MODEL_ZOO, or any timm model name
+  pretrained: true         # ImageNet initialisation (see docs/DECISIONS.md for DINOv2)
+  drop_rate: 0.0
+  freeze_backbone: false   # true = linear probe (train only the classifier head)
+
+train:
+  epochs: 30
+  batch_size: 64
+  optimizer: adamw
+  lr: 3.0e-4
+  head_lr_mult: 10.0       # classifier head learns faster than the pretrained backbone
+  weight_decay: 0.05
+  warmup_epochs: 2
+  scheduler: cosine
+  label_smoothing: 0.0
+  class_weights: none      # none | inverse_freq   (lab sets are mildly imbalanced)
+  amp: true
+  grad_clip: 1.0
+  early_stopping_patience: 7
+  select_metric: macro_f1  # checkpoint selection on the validation split
+
+augment:
+  policy: standard         # standard | heavy
+  # Heavy augmentation (proposal, Fixes: "color jitter, random backgrounds, blur").
+  # Read only when policy = heavy.
+  heavy:
+    random_resized_crop_scale: [0.3, 1.0]
+    rotation_degrees: 30
+    color_jitter: {brightness: 0.4, contrast: 0.4, saturation: 0.4, hue: 0.1, p: 0.8}
+    gaussian_blur: {kernel_size: 9, sigma: [0.1, 3.0], p: 0.5}
+    random_background:
+      p: 0.5
+      backgrounds_dir: data/backgrounds   # see data/backgrounds/README.md; never field test images
+      mask_method: color_threshold
+
+segmentation:
+  # Leaf segmentation to remove the background (proposal, Fixes). Applied to train AND eval
+  # images so the model never sees background pixels.
+  enabled: false
+  method: color_threshold  # color_threshold | sam
+  fill: mean               # mean (ImageNet mean colour) | black | white
+  masks_dir: data/processed/masks
+
+field_data:
+  # Fine-tuning on a small share (5-20%) of field images (proposal, Fixes).
+  enabled: false
+  dataset: plantdoc
+  fraction: 0.10           # share of the field *train* split; subsets are nested and stratified
+  mode: finetune           # finetune: start from init_checkpoint, train on field subset only
+                           # mix:      train from ImageNet on lab train + field subset together
+  init_checkpoint: null    # required for mode=finetune (path to a baseline best.pt)
+  val_source: field        # field: select on the same-fraction field val subset | lab
+
+eval:
+  splits: [test]           # evaluate on the fixed test split of every dataset
+  in_domain: true
+  targets: [plantdoc, plant_pathology_2021, cassava]   # cross-domain field datasets
+  bootstrap: 1000          # resamples for 95% CIs; 0 disables
+  batch_size: 128
+
+debug:
+  # Smoke tests only (scripts/smoke_test.py). Caps every train/val/test split at this many images,
+  # adds "_debug<N>" to the run name, and keeps the run out of build_benchmark.py. null = full data.
+  max_images_per_split: null

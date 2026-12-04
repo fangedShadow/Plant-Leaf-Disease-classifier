@@ -1,0 +1,17 @@
+# Stage 2, Fix 2: leaf segmentation to remove the background, applied at train and test time.
+# One change from baseline/resnet50_binary.yaml: segmentation.enabled.
+# Precompute masks first: python scripts/precompute_masks.py --method color_threshold --datasets ...
+_base_: ../_binary.yaml
+
+experiment:
+  name: fix_segmentation_binary
+  stage: fix
+  fix: segmentation
+  description: ResNet-50 baseline + background removal (colour-threshold mask).
+
+model:
+  name: resnet50
+
+segmentation:
+  enabled: true
+  method: color_threshold   # switch to "sam" for the Segment Anything variant

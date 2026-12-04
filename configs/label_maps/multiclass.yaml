@@ -1,0 +1,53 @@
+# Multi-class task: plant type + disease.
+#
+# The model's output space is the 15 classes of the figshare lab set (plant_leaf_diseases).
+# Pepper, potato and tomato are the only crops it covers, so PlantDoc is the only field
+# dataset with overlapping classes. Plant Pathology (apple) and Cassava have none: score
+# them with the binary task.
+#
+# PlantDoc was collected using the PlantVillage class names, so the mapping is close, but
+# not one-to-one:
+#   - 12 of the 15 lab classes have a PlantDoc counterpart.
+#   - No PlantDoc counterpart: Potato___healthy, Tomato__Target_Spot, and
+#     Tomato_Spider_mites_Two_spotted_spider_mite (PlantDoc has 2 train images of it and
+#     drops the class).
+#   - 15 of the 27 PlantDoc classes (other crops) are excluded from multi-class evaluation.
+# On the official PlantDoc test split this leaves 102 images, so report confidence intervals.
+#
+# TODO(verify): "Tomato leaf yellow virus" -> Tomato Yellow Leaf Curl Virus is our reading of
+# the PlantDoc class name. Check it against the PlantDoc paper before reporting.
+
+classes:
+  - Pepper__bell___Bacterial_spot
+  - Pepper__bell___healthy
+  - Potato___Early_blight
+  - Potato___Late_blight
+  - Potato___healthy
+  - Tomato_Bacterial_spot
+  - Tomato_Early_blight
+  - Tomato_Late_blight
+  - Tomato_Leaf_Mold
+  - Tomato_Septoria_leaf_spot
+  - Tomato_Spider_mites_Two_spotted_spider_mite
+  - Tomato__Target_Spot
+  - Tomato__Tomato_YellowLeaf__Curl_Virus
+  - Tomato__Tomato_mosaic_virus
+  - Tomato_healthy
+
+datasets:
+  plant_leaf_diseases:
+    identity: true   # each raw folder name is its own class
+
+  plantdoc:
+    Pepper__bell___Bacterial_spot: [Bell_pepper leaf spot]
+    Pepper__bell___healthy: [Bell_pepper leaf]
+    Potato___Early_blight: [Potato leaf early blight]
+    Potato___Late_blight: [Potato leaf late blight]
+    Tomato_Bacterial_spot: [Tomato leaf bacterial spot]
+    Tomato_Early_blight: [Tomato Early blight leaf]
+    Tomato_Late_blight: [Tomato leaf late blight]
+    Tomato_Leaf_Mold: [Tomato mold leaf]
+    Tomato_Septoria_leaf_spot: [Tomato Septoria leaf spot]
+    Tomato__Tomato_YellowLeaf__Curl_Virus: [Tomato leaf yellow virus]
+    Tomato__Tomato_mosaic_virus: [Tomato leaf mosaic virus]
+    Tomato_healthy: [Tomato leaf]

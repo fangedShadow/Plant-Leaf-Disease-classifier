@@ -1,0 +1,201 @@
+"""Our own training loop (proposal, Resources: "We will write our own training and evaluation loop").
+
+One call to ``train(cfg)`` = one run directory:
+
+    results/runs/<run_name>/
+        config.yaml     fully resolved config (after _base_ and --set)
+        train.log
+        history.csv     one row per epoch
+        best.pt         checkpoint with the best validation ``train.select_metric``
+        data.json       how many images each split contributed (after label mapping)
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader
+
+from lab2field.config import get, resolve_path, save_config
+from lab2field.data.dataset import LeafDataset, load_task_frame
+from lab2field.data.label_maps import LabelMap
+from lab2field.data.registry import get_spec
+from lab2field.data.transforms import RandomBackground, build_transforms
+from lab2field.engine.checkpoint import save_checkpoint
+from lab2field.engine.evaluator import predict
+from lab2field.metrics import classification_metrics
+from lab2field.models import build_model, normalization, param_groups
+from lab2field.utils import get_device, get_logger, save_json, seed_everything, seed_worker
+
+
+def run_name(cfg: dict) -> str:
+    name = get(cfg, "experiment.name", "unnamed")
+    if get(cfg, "field_data.enabled"):
+        pct = int(round(100 * float(get(cfg, "field_data.fraction"))))
+        name += f"_{get(cfg, 'field_data.dataset')}_{pct:02d}pct"
+    if get(cfg, "debug.max_images_per_split"):
+        name += f"_debug{int(get(cfg, 'debug.max_images_per_split'))}"
+    return f"{name}_seed{cfg['seed']}"
+
+
+def _frames(cfg: dict, label_map: LabelMap) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Train/val frames for this run, following the field_data settings."""
+    splits_dir = cfg.get("splits_dir", "data/splits")
+    max_images = get(cfg, "debug.max_images_per_split")
+    lab = get(cfg, "task.train_dataset")
+    fd = cfg.get("field_data", {}) or {}
+    use_field = bool(fd.get("enabled"))
+    mode = fd.get("mode", "finetune")
+    if use_field and mode not in {"finetune", "mix"}:
+        raise ValueError(f"field_data.mode must be finetune or mix, got {mode!r}")
+
+    def tagged(ds, split, fraction=None):
+        frame, stats = load_task_frame(ds, split, label_map, splits_dir, fraction, max_images, cfg["seed"])
+        return frame.assign(dataset=ds, domain=get_spec(ds).domain), stats.as_dict()
+
+    train_parts, val_parts, info = [], [], {}
+    if not (use_field and mode == "finetune"):
+        f, info["lab_train"] = tagged(lab, "train")
+        train_parts.append(f)
+    if use_field:
+        frac = float(fd["fraction"])
+        f, info["field_train"] = tagged(fd["dataset"], "train", frac)
+        train_parts.append(f)
+    if use_field and fd.get("val_source", "field") == "field":
+        f, info["field_val"] = tagged(fd["dataset"], "val", float(fd["fraction"]))
+    else:
+        f, info["lab_val"] = tagged(lab, "val")
+    val_parts.append(f)
+    return pd.concat(train_parts, ignore_index=True), pd.concat(val_parts, ignore_index=True), info
+
+
+def _class_weights(targets: np.ndarray, num_classes: int) -> torch.Tensor:
+    counts = np.bincount(targets, minlength=num_classes).astype(np.float64)
+    w = np.where(counts > 0, counts.sum() / (num_classes * np.maximum(counts, 1)), 0.0)
+    return torch.tensor(w, dtype=torch.float32)
+
+
+def _lr_lambda(total_steps: int, warmup_steps: int):
+    def fn(step: int) -> float:
+        if step < warmup_steps:
+            return (step + 1) / max(1, warmup_steps)
+        progress = (step - warmup_steps) / max(1, total_steps - warmup_steps)
+        return 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress)))
+    return fn
+
+
+def train(cfg: dict, device: str | None = None) -> Path:
+    seed_everything(int(cfg["seed"]))
+    device = get_device(device)
+    run_dir = resolve_path(cfg.get("output_dir", "results/runs")) / run_name(cfg)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    save_config(cfg, run_dir / "config.yaml")
+    log = get_logger(log_file=run_dir / "train.log")
+    log.info("Run %s on %s", run_dir.name, device)
+
+    label_map = LabelMap.from_yaml(get(cfg, "task.label_map"))
+    mcfg = cfg["model"]
+    model = build_model(mcfg["name"], label_map.num_classes, mcfg.get("pretrained", True),
+                        mcfg.get("drop_rate", 0.0), mcfg.get("freeze_backbone", False))
+
+    fd = cfg.get("field_data", {}) or {}
+    if fd.get("enabled") and fd.get("mode", "finetune") == "finetune":
+        init = fd.get("init_checkpoint")
+        if not init:
+            raise ValueError("field_data.mode=finetune needs field_data.init_checkpoint (a baseline best.pt)")
+        ckpt = torch.load(resolve_path(init), map_location="cpu", weights_only=False)
+        if ckpt["class_names"] != label_map.classes:
+            raise ValueError("init_checkpoint was trained on a different label space")
+        if ckpt["model_name"] != mcfg["name"]:
+            raise ValueError(f"init_checkpoint is a {ckpt['model_name']}, config says {mcfg['name']}")
+        model.load_state_dict(ckpt["state_dict"])
+        log.info("Initialised from %s (epoch %s)", init, ckpt.get("epoch"))
+    model.to(device)
+
+    mean, std = normalization(model)
+    train_df, val_df, data_info = _frames(cfg, label_map)
+    save_json(data_info, run_dir / "data.json")
+    log.info("Train images: %d | val images: %d", len(train_df), len(val_df))
+
+    rb = None
+    if get(cfg, "augment.policy") == "heavy" and get(cfg, "augment.heavy.random_background.p", 0) > 0:
+        rbc = get(cfg, "augment.heavy.random_background")
+        rb = RandomBackground(rbc["backgrounds_dir"], p=rbc["p"])
+    seg = cfg.get("segmentation")
+    train_ds = LeafDataset(train_df, build_transforms(cfg, True, mean, std), seg, rb,
+                           get(cfg, "augment.heavy.random_background.mask_method", "color_threshold"))
+    val_ds = LeafDataset(val_df, build_transforms(cfg, False, mean, std), seg)
+
+    tcfg = cfg["train"]
+    g = torch.Generator().manual_seed(int(cfg["seed"]))
+    loader_kw = dict(num_workers=cfg.get("num_workers", 4), pin_memory=device.type == "cuda",
+                     worker_init_fn=seed_worker, persistent_workers=cfg.get("num_workers", 4) > 0)
+    train_loader = DataLoader(train_ds, batch_size=tcfg["batch_size"], shuffle=True,
+                              drop_last=len(train_ds) > tcfg["batch_size"], generator=g, **loader_kw)
+    val_loader = DataLoader(val_ds, batch_size=get(cfg, "eval.batch_size", 128), shuffle=False, **loader_kw)
+
+    weight = None
+    if tcfg.get("class_weights") == "inverse_freq":
+        weight = _class_weights(train_ds.targets, label_map.num_classes)
+    criterion = nn.CrossEntropyLoss(weight=weight.to(device) if weight is not None else None,
+                                    label_smoothing=tcfg.get("label_smoothing", 0.0))
+    optimizer = torch.optim.AdamW(param_groups(model, tcfg["lr"], tcfg["weight_decay"], tcfg.get("head_lr_mult", 1.0)))
+    epochs = int(tcfg["epochs"])
+    total_steps = epochs * len(train_loader)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(
+        optimizer, _lr_lambda(total_steps, int(tcfg.get("warmup_epochs", 0)) * len(train_loader)))
+    use_amp = bool(tcfg.get("amp", True)) and device.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+
+    select_metric = tcfg.get("select_metric", "macro_f1")
+    best, bad_epochs, history = -float("inf"), 0, []
+    for epoch in range(1, epochs + 1):
+        t0 = time.time()
+        model.train()
+        loss_sum, correct, seen = 0.0, 0, 0
+        for x, y in train_loader:
+            x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+            optimizer.zero_grad(set_to_none=True)
+            with torch.autocast(device_type=device.type, enabled=use_amp):
+                logits = model(x)
+                loss = criterion(logits, y)
+            scaler.scale(loss).backward()
+            if tcfg.get("grad_clip"):
+                scaler.unscale_(optimizer)
+                nn.utils.clip_grad_norm_(model.parameters(), tcfg["grad_clip"])
+            scaler.step(optimizer)
+            scaler.update()
+            scheduler.step()
+            loss_sum += loss.item() * len(y)
+            correct += (logits.argmax(1) == y).sum().item()
+            seen += len(y)
+
+        val = predict(model, val_loader, device, use_amp, criterion=criterion)
+        vm = classification_metrics(val["y_true"], val["y_pred"], label_map.classes, n_boot=0)
+        row = {"epoch": epoch, "train_loss": loss_sum / max(seen, 1), "train_acc": correct / max(seen, 1),
+               "val_loss": val["loss"], "val_acc": vm["accuracy"], "val_macro_f1": vm["macro_f1"],
+               "lr": optimizer.param_groups[0]["lr"], "seconds": time.time() - t0}
+        history.append(row)
+        pd.DataFrame(history).to_csv(run_dir / "history.csv", index=False)
+        log.info("epoch %d | train loss %.4f acc %.4f | val acc %.4f macro-F1 %.4f",
+                 epoch, row["train_loss"], row["train_acc"], row["val_acc"], row["val_macro_f1"])
+
+        score = vm[select_metric]
+        if score > best:
+            best, bad_epochs = score, 0
+            save_checkpoint(run_dir / "best.pt", model, mcfg["name"], label_map.classes, cfg, epoch,
+                            {"accuracy": vm["accuracy"], "macro_f1": vm["macro_f1"]})
+        else:
+            bad_epochs += 1
+            if bad_epochs >= int(tcfg.get("early_stopping_patience", epochs)):
+                log.info("Early stopping after %d epochs without improvement", bad_epochs)
+                break
+
+    log.info("Best val %s = %.4f; checkpoint at %s", select_metric, best, run_dir / "best.pt")
+    return run_dir

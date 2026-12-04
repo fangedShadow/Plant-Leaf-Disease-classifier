@@ -1,0 +1,15 @@
+# Stage 2, Fix 1: heavy augmentation (color jitter, random backgrounds, blur).
+# One change from baseline/resnet50_binary.yaml: augment.policy.
+_base_: ../_binary.yaml
+
+experiment:
+  name: fix_heavy_aug_binary
+  stage: fix
+  fix: heavy_aug
+  description: ResNet-50 baseline + heavy augmentation.
+
+model:
+  name: resnet50
+
+augment:
+  policy: heavy

@@ -1,0 +1,12 @@
+# Stage 1: second CNN baseline (proposal, Models: "ResNet-50 and EfficientNet as CNN baselines").
+# EfficientNet variant is unspecified in the proposal; B0 is a placeholder (see docs/DECISIONS.md).
+_base_: ../_multiclass.yaml
+
+experiment:
+  name: baseline_efficientnet_b0_multiclass
+  stage: baseline
+  fix: none
+  description: ImageNet EfficientNet-B0, standard augmentation, lab train only.
+
+model:
+  name: efficientnet_b0
