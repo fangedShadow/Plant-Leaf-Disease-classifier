@@ -5,7 +5,9 @@ DRAFT. Status of each section:
   [TEAM]     must be written by the team. The proposal's AI Use Plan says: "We will not use AI to
              choose experiments, interpret results, or write the analysis in the final report."
              These sections only list the facts and questions to address.
-Target length: 6 pages. Convert with e.g. `pandoc final_report.md -o final_report.pdf` or paste into Overleaf.
+Target length: 6 pages in the CVPR two-column template, references excluded (Fall 2023 CS 444 project page;
+check the current one). Trimmed 2026-12-08: in CVPR layout this draft fills about 3.7 pages, which leaves
+about 2 pages for the [TEAM] text. Paste into the CVPR Overleaf template, or convert with pandoc.
 -->
 
 # From Lab to Field: How Far Do Plant Leaf Disease Classifiers Fall on Field Photos, and Which Fixes Help?
@@ -20,16 +22,16 @@ scored 99.35% on its own test set and 31.4% on images taken under different cond
 photo is not a lab photo. It has a cluttered background, uneven light, several leaves, and the camera is
 held at an angle. An in-domain score says little about whether a model works in that setting.
 
-This project makes the lab-to-field gap the main quantity we measure. We train leaf disease classifiers on
-lab-style images (one leaf, plain background) and test them, without any field training data, on field
-photos of the same diseases. We then test four fixes **one at a time**, so each one's effect can be measured
-on its own: (1) heavy augmentation (colour jitter, random backgrounds, blur), (2) leaf segmentation to remove
+We make this lab-to-field gap the main quantity we measure: classifiers trained on lab-style images (one
+leaf, plain background) are tested, with no field training data, on field photos of the same diseases. We
+then test four fixes **one at a time**, so each one's effect is measured on its own: (1) heavy augmentation
+(colour jitter, random backgrounds, blur), (2) leaf segmentation to remove
 the background, (3) a pretrained vision transformer (ViT-B/16, DINOv2) instead of a CNN, and (4) fine-tuning
 on a small share (5–20%) of labelled field images. Finally we use Grad-CAM [7] to check whether each model
 attends to the leaf or to the background.
 
-**Related work.** Mohanty et al. [1] trained CNNs on PlantVillage (54k lab images, 38 classes) and showed
-the drop to 31.4% on differently-captured images. PlantDoc [2] collected 2,598 web images in 27 classes to
+**Related work.** PlantVillage [1] has 54k lab images in 38 classes. PlantDoc [2] collected 2,598 web
+images in 27 classes to
 provide a field test set; its authors reported that fine-tuning on PlantDoc raised InceptionResNetV2 accuracy
 from 39.87% to 70.53%. Plant Pathology [3] and Cassava [4] are field datasets from apple orchards and
 farmers' phones. More generally, deep networks are known to exploit shortcuts such as background
@@ -38,9 +40,9 @@ randomisation [9], and self-supervised features such as DINOv2 [10] are often re
 than supervised ImageNet features. What is missing is a controlled comparison of these remedies on the same
 lab→field pairs, which is what this project provides.
 
-**Summary of approach.** One fixed protocol (Section 3.4) is applied to every run; each fix differs from
-the ResNet-50 baseline in exactly one configuration block. Cross-domain macro-F1 on the field test split,
-with bootstrap 95% confidence intervals, is the main metric; in-domain accuracy is a sanity check.
+Every run follows one protocol (Section 2.5), and each fix differs from the ResNet-50 baseline in exactly one
+configuration block. The main metric is macro-F1 on the field test split, with bootstrap 95% confidence
+intervals; in-domain accuracy is a sanity check.
 
 ## 2. Approach [DRAFTED]
 
@@ -50,12 +52,11 @@ The two lab sets have different label spaces, so there are two tasks (Table 1).
 
 * **Multi-class (15 classes):** train on the figshare *Plant Leaf Diseases* set [6] (pepper, potato, tomato;
   PlantVillage folder names); test on PlantDoc, whose class names follow PlantVillage. 12 of the 15 lab
-  classes have a PlantDoc counterpart (`configs/label_maps/multiclass.yaml`); PlantDoc's other 15 classes
-  (other crops) are excluded.
+  classes have a PlantDoc counterpart; PlantDoc's other 15 classes (other crops) are excluded.
 * **Binary (healthy vs. diseased):** train on *Leaves Healthy or Diseased* [5]; test on PlantDoc, Plant
   Pathology 2021 and Cassava, whose classes all map to healthy/diseased.
 
-Table 1 — datasets after preparation (`dataset_loader.py`, short side resized to 320 px).
+Table 1 — datasets after preparation (short side resized to 320 px).
 
 | Dataset | Setting | Role | Images | Train / val / test | Classes used |
 |---|---|---|---|---|---|
@@ -72,30 +73,27 @@ PlantDoc numbers carry wide confidence intervals.
 
 * **Overlap with PlantVillage.** The figshare set uses PlantVillage's exact folder names; a perceptual-hash
   check (64-bit pHash, Hamming distance ≤ 6) found a PlantVillage image with an identical hash for all
-  19,012 of its images, i.e. it is a subset of PlantVillage. This does not invalidate the benchmark
-  (PlantVillage is lab data) but makes our in-domain numbers directly comparable to [1]. Within the
-  figshare set, 101 of 2,852 test images (3.5%) have a near-duplicate in train/val (PlantVillage
-  photographs the same leaf several times); this affects only the in-domain numbers and is not corrected.
-* **Lab ↔ field leakage.** Only 1 of 2,576 PlantDoc images has a near-duplicate in the figshare set (a
-  PlantDoc *train* image), so the cross-domain test is clean.
+  19,012 of its images, i.e. it is a subset of PlantVillage, so our in-domain numbers are directly
+  comparable to [1]. Within the figshare set, 101 of 2,852 test images (3.5%) have a near-duplicate in
+  train/val (PlantVillage photographs the same leaf several times); this affects only in-domain numbers.
+* **Lab ↔ field leakage.** Only 1 of 2,576 PlantDoc images (a *train* image) has a near-duplicate in the
+  figshare set, so the cross-domain test is clean.
 * **PlantDoc train/test leakage.** 15 of the 236 official test images have a near-duplicate in PlantDoc
-  train/val. We keep the official test split (for comparability with [2]) and remove the 16 matching
-  train/val images whenever PlantDoc is used for training (Fix 4). In 10 of those 16 pairs the two copies
-  carry *different* labels (e.g. the same image labelled potato early blight in test and tomato early
-  blight in train), so PlantDoc's test labels are themselves noisy.
-* **Portable file names.** PlantDoc contains file names that are illegal or collide on Windows; the loader
-  maps them deterministically so image IDs are identical on every OS.
+  train/val. We keep the official test split (for comparability with [2]) and drop the 16 matching
+  train/val images when PlantDoc is used for training (Fix 4). In 10 of the 16 pairs the copies carry
+  *different* labels (e.g. potato early blight in test, tomato early blight in train), so PlantDoc's test
+  labels are themselves noisy.
 
 ### 2.3 Models and training
 
 All models come from timm with pretrained weights: ResNet-50 (`resnet50.a1_in1k`) and EfficientNet-B0
 (`efficientnet_b0.ra_in1k`) as CNN baselines; ViT-B/16 (`vit_base_patch16_224.augreg2_in21k_ft_in1k`) and
 DINOv2 ViT-B/14 (`vit_base_patch14_dinov2.lvd142m`, self-supervised on LVD-142M rather than ImageNet) for
-Fix 3. We wrote our own training loop (`src/lab2field/engine/trainer.py`): AdamW (weight decay 0.05, head
+Fix 3. We wrote our own training loop: AdamW (weight decay 0.05, head
 learning rate ×10), linear warm-up then cosine decay, mixed precision, gradient clipping at 1.0, up to 30
 epochs with early stopping (patience 7) on **validation macro-F1 of the training domain**. Inputs are
 224×224; training uses random resized crops and horizontal flips ("standard" policy). DINOv2 uses
-gradient checkpointing to fit in 8 GB of GPU memory (identical gradients, recomputed activations).
+gradient checkpointing to fit in 8 GB of GPU memory.
 
 ### 2.4 The four fixes
 
@@ -113,13 +111,11 @@ Each fix changes one configuration block relative to the ResNet-50 baseline of t
    of PlantDoc test images keep more than 80% of the frame, because green foliage behind the target leaf
    passes the colour threshold.
 3. **Transformer backbone** (`model.name`): ViT-B/16 (lr 5e-5) or DINOv2 ViT-B/14 (lr 2e-5); the lower
-   learning rate is the only other change, as is standard for fine-tuning transformers.
+   learning rate, standard for fine-tuning transformers, is the only other change.
 4. **Field fine-tuning** (`field_data`): start from the baseline checkpoint of the same seed and fine-tune
    (lr 1e-4, batch 16) on a nested, stratified 5%, 10% or 20% subset of PlantDoc *train* (48, 90 and 173
    mapped images), for at least 300 optimizer steps and without early stopping (100, 60 and 30 epochs); the
-   checkpoint is selected on the same-fraction PlantDoc *val* subset (13, 20 and 34 images: with 5% labelled
-   field data, only 5% is available for validation too). The field *test* split is never used for training
-   or selection.
+   checkpoint is selected on the same-fraction PlantDoc *val* subset (13, 20 and 34 images).
 
 ### 2.5 Evaluation protocol
 
@@ -140,15 +136,11 @@ Each fix changes one configuration block relative to the ResNet-50 baseline of t
 
 Multi-class task only; the binary task needs the Kaggle datasets and is [[TODO: binary runs]]. Nine
 configurations (two baselines, heavy augmentation, segmentation, ViT-B/16, DINOv2, field fine-tuning at
-5/10/20%), each trained with seed 42 and repeated with seeds 0 and 1 (27 runs). Training: 13,308 lab
-images (validation 2,852); test: 2,852 lab images and the 102 PlantDoc test images of mapped classes.
-Hardware: one laptop GPU (NVIDIA RTX 5060 Laptop, 8 GB), PyTorch 2.11, CUDA 12.8. Median time per epoch:
-EfficientNet-B0 29 s, ResNet-50 50 s, ViT-B/16 119 s, DINOv2 204 s; a field fine-tuning run takes 1–2
-minutes. The lab-trained runs stopped early or reached the 30-epoch cap (epochs and best epochs in
-`reports/tables_multiclass.md`).
-Training is deterministic for a fixed seed: rerunning the 10% fine-tuning run reproduced every test
-number to four decimals. All numbers below are from `reports/tables_multiclass.md`, generated by
-`scripts/report_tables.py`.
+5/10/20%), each trained with seed 42 and repeated with seeds 0 and 1 (27 runs). Hardware: one laptop GPU
+(NVIDIA RTX 5060 Laptop, 8 GB), PyTorch 2.11, CUDA 12.8. Median time per epoch: EfficientNet-B0 29 s,
+ResNet-50 50 s, ViT-B/16 119 s, DINOv2 204 s; a field fine-tuning run takes 1–2 minutes. Training is
+deterministic for a fixed seed: rerunning the 10% fine-tuning run reproduced every test number to four
+decimals. All numbers below come from `reports/tables_multiclass.md` (`scripts/report_tables.py`).
 
 ### 3.2 The lab-to-field gap (Stage 1) [NUMBERS]
 
@@ -263,7 +255,7 @@ for the final submission. Summary:
 | Who | Tool | Used for | Not used for / human check |
 |---|---|---|---|
 | Team | Claude | Finding candidate datasets; drafting the proposal | Dataset facts checked against sources; text edited |
-| Ariaan | Claude Code (Opus) | Repository skeleton generated from the proposal (package layout, configs transcribing the proposal's experiment list, training/eval loops, docs); smoke-test script; Windows-portable file names in the data loader; PlantDoc train/test leakage exclusion; running the experiment configs and filling result tables/figures; first draft of Sections 1–2 and the result tables of this report | Experiment list fixed by the proposal; combined-model recipe chosen by the team (D10); Section 3 interpretation and Section 4 written by the team; all code covered by unit tests and reviewed |
+| Ariaan | Claude Code (Opus) | Repository skeleton generated from the proposal (package layout, configs transcribing the proposal's experiment list, training/eval loops, docs); smoke-test script; Windows-portable file names in the data loader; PlantDoc train/test leakage exclusion; running the experiment configs and filling result tables/figures; first draft of Sections 1–2 and the result tables of this report; trimming the report for length | Experiment list fixed by the proposal; combined-model recipe chosen by the team (D10); Section 3 interpretation and Section 4 written by the team; all code covered by unit tests and reviewed |
 | Bhavpreet | Codex | Data setup and debugging, consolidated download script, mask previews | Tests, checks on downloaded data, visual spot checks; duplicate/label review done by hand |
 | Arnav | [[TEAM]] | [[TEAM]] | [[TEAM]] |
 
