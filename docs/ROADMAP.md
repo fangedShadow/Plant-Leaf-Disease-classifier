@@ -30,24 +30,69 @@ Everyone shares the final report. Weekly meeting to review results; group chat i
 
 ### M1: Baseline (→ minimum goal, part 1)
 
-- [ ] Ariaan: smoke test (`scripts/smoke_test.py`) on each task. Multi-class passed locally on 2026-12-03 (figshare → PlantDoc, provisional splits); binary waits for `leaves_binary` (Kaggle) and should be rerun on the cluster with the final splits
-- [ ] Ariaan: ResNet-50 binary + multi-class; EfficientNet binary + multi-class
-- [ ] Ariaan: first `results/benchmark.md` with the lab-to-field gap
+"Multi-class ✅" below means: run locally on 2026-12-07 on the provisional seed-42 splits
+(`docs/EXPERIMENT_LOG.md`). If the splits change after M0 review, rerun with `scripts/run_campaign.sh`.
+
+- [ ] Ariaan: smoke test (`scripts/smoke_test.py`) on each task. Multi-class ✅ (2026-12-03); binary waits for `leaves_binary` (Kaggle)
+- [ ] Ariaan: ResNet-50 binary + multi-class; EfficientNet binary + multi-class. Multi-class ✅ (seed 42; seeds 0 and 1 running)
+- [ ] Ariaan: first `results/benchmark.md` with the lab-to-field gap. Multi-class ✅; binary rows missing
 
 ### M2: Fixes (→ minimum goal, part 2)
 
-- [ ] Bhavpreet: choose and fill `data/backgrounds/` (D8); Fix 1 runs
-- [ ] Bhavpreet: mask previews; Fix 2 runs (colour threshold, SAM if needed)
-- [ ] Arnav: Fix 3 runs (ViT-B/16, DINOv2; settle D2)
-- [ ] Ariaan: Fix 4 sweep (12 runs)
+- [ ] Bhavpreet: choose and fill `data/backgrounds/` (D8); Fix 1 runs. DTD used provisionally; multi-class ✅
+- [ ] Bhavpreet: mask previews; Fix 2 runs (colour threshold, SAM if needed). Colour threshold, multi-class ✅
+- [ ] Arnav: Fix 3 runs (ViT-B/16, DINOv2; settle D2). Multi-class ✅ (DINOv2 needs `grad_checkpointing` on 8 GB GPUs)
+- [ ] Ariaan: Fix 4 sweep (12 runs). Multi-class 3 of 12 ✅; the 9 binary runs (3 field sets × 3 fractions) remain
 
 ### M3: Analysis + maximum goal
 
-- [ ] Arnav: Grad-CAM on every run × field dataset; `cam_in_leaf` table
-- [ ] Ariaan: per-class error breakdown, confusion figures
+- [ ] Arnav: Grad-CAM on every run × field dataset; `cam_in_leaf` table. Multi-class statistics ✅; interpretation open
+- [ ] Ariaan: per-class error breakdown, confusion figures. Multi-class tables ✅ (`reports/tables_multiclass.md`)
 - [ ] Team: choose the combined-model recipe (D10); train and evaluate
 - [ ] Arnav: demo on the best field model
 
 ### M4: Report
 
-- [ ] Everyone: final report, figures from `reports/figures/`, AI-use statement from `AI_USAGE.md`
+- [ ] Everyone: final report, figures from `reports/figures/`, AI-use statement from `AI_USAGE.md`.
+  Draft: `reports/final_report.md` (sections marked [DRAFTED], [NUMBERS] or [TEAM])
+
+## Handoff, 2026-12-07 (open items after the local multi-class campaign)
+
+The multi-class task is run end to end. What is still open, by topic; whoever picks an item up says
+so in the group chat. The binary task could not run on Ariaan's laptop (no Kaggle credentials
+there), so it needs a machine with the Kaggle data.
+
+**Data and binary task**
+
+1. Kaggle data on the machine that will train: `kaggle auth login`, accept the Cassava competition
+   rules on kaggle.com, then `python dataset_loader.py --datasets leaves_binary cassava plant_pathology_2021 --data-dir <DATA>`.
+2. Leakage exclusions for the field sets (new in this branch; training skips the listed train/val images,
+   the test set is unchanged):
+   `python scripts/check_overlap.py --leakage <ds> --write-exclude --data-dir <DATA>` for
+   `plantdoc`, `plant_pathology_2021`, `cassava`.
+3. Masks and backgrounds: `python scripts/precompute_masks.py --datasets all --data-dir <DATA> --masks-dir <DATA>/processed/masks`,
+   and the DTD images in `<DATA>/backgrounds` (`data/backgrounds/README.md`). Confirm D8 (DTD) or replace it.
+4. Binary campaign: `DATA=<DATA> TASK=binary SEEDS="42 0 1" bash scripts/run_campaign.sh`
+   (15 trainings per seed; DINOv2 is the slowest). Then add the binary rows to the report
+   (`reports/tables_binary.md` is written at the end).
+5. Open M0 items above: the ☐ items in `docs/DATASETS.md` (incl. the "Tomato leaf yellow virus" mapping),
+   review the PlantDoc exclusion list (`<DATA>/splits/plantdoc_exclude.csv`: 10 of its 16 pairs
+   have conflicting labels), and freeze the splits. Fill the PlantVillage overlap number in the report (`[[TODO: Bhavpreet]]`).
+
+**Fix 3, Grad-CAM, demo**
+
+1. Check the Fix 3 runs and settle D2. The DINOv2 config now turns on gradient checkpointing
+   (same gradients, less memory; without it the run spilled out of an 8 GB GPU at 27 min/epoch).
+2. Interpret the Grad-CAM statistics (`reports/tables_multiclass.md`, Grad-CAM table) and the figures
+   `reports/figures/gradcam_compare_{plantdoc,lab}.png` for the report.
+3. Demo on the best field model: `python demo/app.py --checkpoint results/runs/<best_run>/best.pt`.
+4. Each member's row in the report's AI-use table (`[[TEAM]]`).
+
+**Report and combined model (per the AI Use Plan, the AI did not write these)**
+
+1. Results interpretation and §4 Discussion/Conclusions in `reports/final_report.md`.
+2. D10: choose the combined-model recipe from the fix results, then
+   `python scripts/train.py configs/experiments/combined/combined_<task>.yaml` (fill the config first).
+3. §5 Individual contributions.
+4. Review PR `ariaan/stage1-2-experiments` (code: leakage exclusions, `min_steps`, `grad_checkpointing`,
+   `report_tables.py`, `gradcam_compare.py`, `run_campaign.sh`).
