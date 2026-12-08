@@ -112,3 +112,26 @@ leaf_area is what a uniform heatmap would score. Same seeded images for every mo
 | No_segmentation (10% plant_pathology_2021) | 1307 | 284 | 2 | 15 | 10 |
 | No_segmentation (10% plantdoc) | 209 | 46 | 0 | 24 | 13 |
 | No_segmentation_lab | 3150 | 676 | 0 | 27 | 20 |
+
+### Binary validation and training record (seed 42; separate from test)
+
+Field validation uses the same nested 10% subsets: PlantDoc 46, Plant Pathology 284, Cassava 323; lab validation uses 676 images. Minutes sum epoch durations and exclude evaluation and any preceding lab training.
+
+| Run | Epochs | Best epoch | Minutes | Lab val F1 | PlantDoc val F1 | Pathology val F1 | Cassava val F1 |
+|---|---|---|---|---|---|---|---|
+| `baseline_efficientnet_b0_custom_binary_seed42` | 30 | 25 | 10.22 | 0.981 | 0.732 | 0.637 | 0.499 |
+| `ablation_no_seg_lab_binary_seed42` | 27 | 20 | 12.08 | 0.982 | 0.507 | 0.663 | 0.254 |
+| `ablation_field_only_binary_plantdoc_10pct_seed42` | 24 | 14 | 0.75 | 0.961 | 0.924 | 0.491 | 0.537 |
+| `ablation_no_seg_binary_plantdoc_10pct_seed42` | 24 | 13 | 0.94 | 0.933 | 0.927 | 0.835 | 0.572 |
+| `ablation_field_only_binary_plant_pathology_2021_10pct_seed42` | 15 | 5 | 2.33 | 0.951 | 0.635 | 0.966 | 0.530 |
+| `ablation_no_seg_binary_plant_pathology_2021_10pct_seed42` | 15 | 10 | 3.04 | 0.876 | 0.586 | 0.976 | 0.523 |
+| `ablation_field_only_binary_cassava_10pct_seed42` | 15 | 8 | 2.71 | 0.939 | 0.673 | 0.458 | 0.752 |
+| `ablation_no_seg_binary_cassava_10pct_seed42` | 15 | 14 | 3.58 | 0.916 | 0.588 | 0.668 | 0.781 |
+
+### A + F minus matched field-only model: test macro-F1 (2,000 paired resamples; seed 0)
+
+| Dataset | A + F − baseline [95% CI] | A + F − F [95% CI] |
+|---|---|---|
+| PlantDoc | +0.337 [+0.260, +0.412] | +0.015 [-0.027, +0.060] |
+| Plant Pathology | +0.313 [+0.293, +0.332] | +0.017 [+0.007, +0.027] |
+| Cassava | +0.239 [+0.211, +0.268] | +0.045 [+0.020, +0.070] |

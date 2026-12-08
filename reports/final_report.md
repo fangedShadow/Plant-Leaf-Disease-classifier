@@ -62,9 +62,9 @@ Table 1 — datasets after preparation (short side resized to 320 px).
 |---|---|---|---|---|---|
 | Plant Leaf Diseases (figshare) [6] | lab | multi-class training | 19,012 | 13,308 / 2,852 / 2,852 | 15 |
 | PlantDoc [2] | field, web | field test (both tasks); Fix 4 | 2,576 | 1,989 / 351 / 236 (official test) | 12 mapped (multi-class), 27 (binary) |
-| Leaves Healthy or Diseased [5] | lab | binary training | [[TODO: needs Kaggle]] | | 2 |
-| Plant Pathology 2021 [3] | field, apple | binary field test | [[TODO]] | | 2 |
-| Cassava [4] | field, phone | binary field test | [[TODO: needs Kaggle]] | | 2 |
+| Leaves Healthy or Diseased [5] | lab | binary training | 4,502 | 3,150 / 676 / 676 | 2 |
+| Plant Pathology 2021 [3] | field, apple | binary field test | 18,632 | 13,042 / 2,795 / 2,795 | 2 |
+| Cassava [4] | field, phone | binary field test | 21,397 | 14,977 / 3,210 / 3,210 | 2 |
 
 In the multi-class task only 102 of PlantDoc's 236 official test images belong to a mapped class, so all
 PlantDoc numbers carry wide confidence intervals.
@@ -134,13 +134,14 @@ Each fix changes one configuration block relative to the ResNet-50 baseline of t
 
 ### 3.1 Experimental setup [NUMBERS]
 
-Multi-class task only; the binary task needs the Kaggle datasets and is [[TODO: binary runs]]. Nine
+The original multi-class benchmark contains nine
 configurations (two baselines, heavy augmentation, segmentation, ViT-B/16, DINOv2, field fine-tuning at
 5/10/20%), each trained with seed 42 and repeated with seeds 0 and 1 (27 runs). Hardware: one laptop GPU
 (NVIDIA RTX 5060 Laptop, 8 GB), PyTorch 2.11, CUDA 12.8. Median time per epoch: EfficientNet-B0 29 s,
 ResNet-50 50 s, ViT-B/16 119 s, DINOv2 204 s; a field fine-tuning run takes 1–2 minutes. Training is
 deterministic for a fixed seed: rerunning the 10% fine-tuning run reproduced every test number to four
-decimals. All numbers below come from `reports/tables_multiclass.md` (`scripts/report_tables.py`).
+decimals. Multi-class tables use `reports/tables_multiclass.md`; binary tables use
+`reports/tables_binary.md` (`scripts/report_tables.py`).
 
 Six additional self-implemented EfficientNet-B0 configurations were completed with seed 42 on an
 RTX 3050 Ti Laptop GPU (4 GB), PyTorch 2.11 and CUDA 12.8. Their test results, ablations and
@@ -294,6 +295,61 @@ Full lab/test confidence intervals, validation confidence intervals and per-clas
 are in [the detailed result tables](tables_multiclass.md). Source artifacts are the
 `metrics.json`, `metrics_val.json`, `history.csv` and `gradcam/plantdoc/summary.json` files
 under each completed run in `results/runs/`.
+
+### 3.7 Binary combined model and ablations [NUMBERS]
+
+Eight seed-42 runs use the self-implemented EfficientNet-B0: a lab baseline, heavy augmentation
+without random-background replacement (A), and field-only (F) or A + F adaptation separately
+on each of the three field datasets. Segmentation is disabled. Each adaptation uses 10% of
+that dataset's train/validation split; it starts from the corresponding lab checkpoint.
+The A + F recipe was selected on validation before test evaluation. These are three separate
+field-adapted models, rather than a single model trained on all three field datasets.
+
+Table 9 — binary test results. F and A + F are adapted to the dataset named in each row;
+the lab baseline and A use no field training. Brackets are 95% image-bootstrap confidence
+intervals (1,000 resamples). All results use seed 42; intervals do not measure training-seed variation.
+
+| Field test set | n | Baseline F1 | A F1 | F F1 | A + F macro-F1 [95% CI] | A + F accuracy [95% CI] |
+|---|---|---|---|---|---|---|
+| PlantDoc | 236 | 0.560 | 0.752 | 0.882 | 0.897 [0.859, 0.939] | 0.903 [0.864, 0.945] |
+| Plant Pathology | 2,795 | 0.643 | 0.643 | 0.938 | 0.956 [0.947, 0.964] | 0.967 [0.960, 0.973] |
+| Cassava | 3,210 | 0.519 | 0.209 | 0.714 | 0.759 [0.736, 0.782] | 0.894 [0.883, 0.904] |
+
+Table 10 — paired test macro-F1 differences, A + F minus the named reference.
+Each comparison uses the same test IDs and labels; 2,000 paired resamples, RNG seed 0.
+
+| Adaptation/test dataset | A + F − baseline [95% CI] | A + F − F [95% CI] |
+|---|---|---|
+| PlantDoc | +0.337 [+0.260, +0.412] | +0.015 [-0.027, +0.060] |
+| Plant Pathology | +0.313 [+0.293, +0.332] | +0.017 [+0.007, +0.027] |
+| Cassava | +0.239 [+0.211, +0.268] | +0.045 [+0.020, +0.070] |
+
+Table 11 — Grad-CAM energy inside the colour-threshold mask, using the same seeded eight
+healthy and eight diseased test images per dataset for all four models (seed 0).
+`leaf_area` is the image share covered by the mask; a uniform heatmap has that score.
+The sample is balanced by binary class, rather than representative of test class proportions.
+
+| Field test set | n | leaf_area | Baseline | A | F | A + F |
+|---|---|---|---|---|---|---|
+| PlantDoc | 16 | 0.740 | 0.660 | 0.735 | 0.757 | 0.763 |
+| Plant Pathology | 16 | 0.989 | 0.987 | 0.984 | 0.997 | 0.987 |
+| Cassava | 16 | 0.703 | 0.734 | 0.780 | 0.734 | 0.772 |
+
+Lab test accuracy before adaptation is 0.984 (baseline) and 0.975 (A), on 676 Leaves images.
+After A + F adaptation, it is 0.932 (PlantDoc), 0.858 (Plant Pathology) and 0.925 (Cassava).
+The corresponding lab macro-F1 values are 0.984, 0.975, 0.932, 0.856 and 0.924.
+
+Binary split exclusions contain 24 Plant Pathology images (23 train, one val) and two Cassava
+train images; the historical 16-image PlantDoc exclusion list is unchanged. Leaves has no
+confirmed exclusions: 61 inspected pHash candidate pairs were different leaves and 6,294 pairs
+remain unconfirmed. The binary data review is incomplete. Split and exclusion SHA256 values
+match the saved training manifests for these runs.
+
+Full test confidence intervals, per-class scores, cross-dataset transfer results, and Grad-CAM
+correct/wrong breakdowns are in [the binary tables](tables_binary.md). Each run retains separate
+`metrics.json` (test) and `metrics_val.json` (validation), prediction CSVs, and Grad-CAM grids.
+These runs cover augmentation and 10% fine-tuning; binary segmentation, transformer comparisons,
+and 5%/20% fine-tuning are not included in these results.
 
 ## 4. Discussion and conclusions [TEAM]
 
