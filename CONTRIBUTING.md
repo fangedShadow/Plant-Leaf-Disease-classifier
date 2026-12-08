@@ -6,13 +6,12 @@
 2. **Every reported number comes from a config.** Put a new run in `configs/experiments/` (or use `--set` on an existing one). Never edit hyperparameters inside Python for a run you will report.
 3. **One change per fix.** A fix config differs from its baseline in one block. If it needs more (e.g. transformers need a lower LR), say why in a comment.
 4. **Field test data is for testing only.** Do not use it for tuning, backgrounds, or picking checkpoints.
-5. **Log AI use** in [AI_USAGE.md](AI_USAGE.md) when you commit AI-assisted code (proposal, AI Use Plan).
 
 ## Branches and PRs
 
 - `main` must always run. Work on `<name>/<topic>` branches, e.g. `bhavpreet/label-maps`, and open a PR.
 - Each PR gets one teammate review. Run `pytest` and `ruff check .` before asking.
-- Do not commit data, checkpoints or `results/runs/`; `.gitignore` covers them.
+- Do not commit generated datasets or checkpoints. Run configs, metrics, predictions, and logs may be committed with the reported results.
 
 ## Naming
 

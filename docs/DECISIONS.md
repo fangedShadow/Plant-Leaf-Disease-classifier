@@ -39,7 +39,7 @@ This file records places where the proposal leaves something open, or where the 
 
 **D9. Lesion vs. background.** None of the datasets has lesion masks. The quantitative proxy is `cam_in_leaf`: the share of Grad-CAM energy inside the leaf mask, compared with the leaf's share of the image. Lesion focus is judged qualitatively from overlays.
 
-**D10. Combined model.** Left blank on purpose. Choosing which fixes to combine is an experiment choice, and the proposal's AI Use Plan says AI is not used for that.
+**D10. Combined model.** Left blank on purpose. The team will choose which fixes to combine after reviewing the single-fix results.
 
 **D11. Demo framework.** The proposal names no framework. The skeleton uses Gradio (`demo/app.py`) because image upload, label output and heatmap output are each one line.
 

@@ -2,7 +2,7 @@
 # baseline on field images by a clear margin").
 #
 # TODO(team): fill this in only after every single-fix run is done. Which fixes to combine
-# is the team's decision (proposal, AI Use Plan: AI is not used to choose experiments),
+# is the team's decision,
 # so the values below are intentionally left at the baseline.
 _base_: ../_binary.yaml
 

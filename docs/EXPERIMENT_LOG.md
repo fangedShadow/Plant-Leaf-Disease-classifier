@@ -1,7 +1,7 @@
 # Experiment log
 
 What was run, in which order, what went wrong and what was changed. Facts only; interpretation
-belongs to the team (proposal, AI Use Plan). Newest cycle last.
+belongs to the team. Newest cycle last.
 
 ## Local campaign, 2026-12-07 (multi-class task)
 

@@ -257,8 +257,8 @@ To be written by the team (AI Use Plan). Facts and questions to cover:
 ## 6. Statement on AI use [DRAFTED — each member to check their own rows and add samples]
 
 Our proposal committed to using AI assistants "for boilerplate code, debugging, and plotting" and not "to
-choose experiments, interpret results, or write the analysis". Every AI-assisted change is logged in
-`AI_USAGE.md` in the repository. Summary:
+choose experiments, interpret results, or write the analysis". This section documents AI assistance
+for the final submission. Summary:
 
 | Who | Tool | Used for | Not used for / human check |
 |---|---|---|---|

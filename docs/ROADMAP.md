@@ -53,7 +53,7 @@ Everyone shares the final report. Weekly meeting to review results; group chat i
 
 ### M4: Report
 
-- [ ] Everyone: final report, figures from `reports/figures/`, AI-use statement from `AI_USAGE.md`.
+- [ ] Everyone: final report and figures from `reports/figures/`.
   Draft: `reports/final_report.md` (sections marked [DRAFTED], [NUMBERS] or [TEAM])
 
 ## Handoff, 2026-12-07 (open items after the local multi-class campaign)
@@ -86,9 +86,8 @@ there), so it needs a machine with the Kaggle data.
 2. Interpret the Grad-CAM statistics (`reports/tables_multiclass.md`, Grad-CAM table) and the figures
    `reports/figures/gradcam_compare_{plantdoc,lab}.png` for the report.
 3. Demo on the best field model: `python demo/app.py --checkpoint results/runs/<best_run>/best.pt`.
-4. Each member's row in the report's AI-use table (`[[TEAM]]`).
 
-**Report and combined model (per the AI Use Plan, the AI did not write these)**
+**Report and combined model**
 
 1. Results interpretation and §4 Discussion/Conclusions in `reports/final_report.md`.
 2. D10: choose the combined-model recipe from the fix results, then

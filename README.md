@@ -63,10 +63,9 @@ Before training, both lab sets are checked for overlap with PlantVillage. The fi
 ├── scripts/                           training, evaluation, overlap checks, masks + Slurm jobs
 ├── demo/app.py                        upload a leaf photo -> diagnosis + Grad-CAM heatmap
 ├── data/                              generated downloads, processed images, and splits (git-ignored)
-├── results/                           runs (git-ignored), benchmark tables (committed)
+├── results/                           run metadata, predictions, logs, and benchmark tables; checkpoints ignored
 ├── reports/                           final report + figures
 ├── docs/                              DATASETS, EXPERIMENTS, DECISIONS, ROADMAP
-├── notebooks/                         exploration only
 └── tests/
 ```
 
@@ -110,7 +109,14 @@ python scripts/build_benchmark.py          # -> results/benchmark.md, reports/fi
 python demo/app.py --checkpoint results/runs/<best_run>/best.pt
 ```
 
-`scripts/run_pipeline.sh` lists every run in order. `scripts/slurm/` has the cluster jobs, including the 12-run Fix 4 sweep as a job array. The full protocol and run checklist are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+`scripts/run_campaign.sh` runs training, evaluation, Grad-CAM, and report tables for one task:
+
+```bash
+DATA=data TASK=binary SEEDS="42" bash scripts/run_campaign.sh
+DATA=data TASK=multiclass SEEDS="42" bash scripts/run_campaign.sh
+```
+
+Prepare the reviewed splits and exclusions, segmentation masks, and augmentation backgrounds before starting a campaign. `scripts/slurm/` has the cluster jobs, including the 12-run Fix 4 sweep as a job array. The full protocol and run checklist are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
 The loader reuses existing images and splits. For cluster scratch storage, use
 `python dataset_loader.py --data-dir /scratch/<your-project>/data`; pass the resulting split
@@ -132,7 +138,7 @@ Milestones and owners: [docs/ROADMAP.md](docs/ROADMAP.md). Open questions: [docs
 | Bhavpreet Singh | Data: downloading, cleaning, mapping labels across datasets, augmentation and segmentation |
 | Arnav Samdyan   | Transformer models, Grad-CAM analysis, demo                                                |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the working rules (frozen splits, config-only runs, one change per fix) and [AI_USAGE.md](AI_USAGE.md) for the AI use log.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the working rules (frozen splits, config-only runs, one change per fix).
 
 ## References
 
