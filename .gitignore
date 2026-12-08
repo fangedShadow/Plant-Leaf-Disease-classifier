@@ -24,7 +24,8 @@ data/backgrounds/*
 
 # Results: run directories (checkpoints, predictions) stay local or on the cluster.
 # Commit only the aggregated benchmark and figures.
-results/runs/
+# Run folders are committed (configs, metrics, predictions, logs); checkpoints are not (*.pt below).
+results/runs/*/gradcam/*/grid_*.jpg
 results/smoke/
 results/overlap/**/*_pairs.csv
 results/overlap/previews/

@@ -1,0 +1,23 @@
+2026-12-07 14:06:09,316 | INFO | Run fix_vit_b16_multiclass_seed42 on cuda
+2026-12-07 14:06:11,146 | INFO | Train images: 13308 | val images: 2852
+2026-12-07 14:09:35,747 | INFO | epoch 1 | train loss 0.6046 acc 0.8136 | val acc 0.9558 macro-F1 0.9323
+2026-12-07 14:11:39,016 | INFO | epoch 2 | train loss 0.0876 acc 0.9740 | val acc 0.9751 macro-F1 0.9258
+2026-12-07 14:13:45,494 | INFO | epoch 3 | train loss 0.0801 acc 0.9774 | val acc 0.9814 macro-F1 0.9415
+2026-12-07 14:15:47,393 | INFO | epoch 4 | train loss 0.0536 acc 0.9857 | val acc 0.9674 macro-F1 0.9498
+2026-12-07 14:17:48,019 | INFO | epoch 5 | train loss 0.0477 acc 0.9875 | val acc 0.9842 macro-F1 0.9596
+2026-12-07 14:19:48,030 | INFO | epoch 6 | train loss 0.0350 acc 0.9897 | val acc 0.9937 macro-F1 0.9680
+2026-12-07 14:21:47,237 | INFO | epoch 7 | train loss 0.0324 acc 0.9917 | val acc 0.9909 macro-F1 0.9409
+2026-12-07 14:23:47,513 | INFO | epoch 8 | train loss 0.0224 acc 0.9943 | val acc 0.9954 macro-F1 0.9908
+2026-12-07 14:25:48,252 | INFO | epoch 9 | train loss 0.0179 acc 0.9956 | val acc 0.9954 macro-F1 0.9960
+2026-12-07 14:27:48,175 | INFO | epoch 10 | train loss 0.0195 acc 0.9950 | val acc 0.9947 macro-F1 0.9773
+2026-12-07 14:29:46,898 | INFO | epoch 11 | train loss 0.0131 acc 0.9965 | val acc 0.9930 macro-F1 0.9769
+2026-12-07 14:31:45,062 | INFO | epoch 12 | train loss 0.0183 acc 0.9954 | val acc 0.9912 macro-F1 0.9817
+2026-12-07 14:33:42,742 | INFO | epoch 13 | train loss 0.0078 acc 0.9980 | val acc 0.9961 macro-F1 0.9847
+2026-12-07 14:35:39,975 | INFO | epoch 14 | train loss 0.0056 acc 0.9986 | val acc 0.9954 macro-F1 0.9756
+2026-12-07 14:37:37,141 | INFO | epoch 15 | train loss 0.0042 acc 0.9989 | val acc 0.9982 macro-F1 0.9876
+2026-12-07 14:39:34,405 | INFO | epoch 16 | train loss 0.0030 acc 0.9990 | val acc 0.9975 macro-F1 0.9870
+2026-12-07 14:39:34,405 | INFO | Early stopping after 7 epochs without improvement
+2026-12-07 14:39:34,405 | INFO | Best val macro_f1 = 0.9960; checkpoint at C:\Users\ariaa\UIUC_MCS\Fall_2026\CS444_Deep_Learning_Computer_Vision\Final_Project\Plant-Leaf-Disease-classifier\results\runs\fix_vit_b16_multiclass_seed42\best.pt
+2026-12-07 14:40:57,813 | INFO | plant_leaf_diseases      test   in_domain    n=2852  acc=0.9940 macro-F1=0.9948
+2026-12-07 14:40:57,826 | INFO | plantdoc/test: 134 of 236 images have no multiclass class and are excluded
+2026-12-07 14:41:44,915 | INFO | plantdoc                 test   cross_domain n=102   acc=0.3627 macro-F1=0.2989

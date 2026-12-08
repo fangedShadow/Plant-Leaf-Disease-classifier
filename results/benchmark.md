@@ -1,0 +1,11 @@
+| task       | fix            | model           | run                                                 |   in_domain accuracy |   in_domain macro_f1 |   plantdoc accuracy |   plantdoc macro_f1 |
+|:-----------|:---------------|:----------------|:----------------------------------------------------|---------------------:|---------------------:|--------------------:|--------------------:|
+| multiclass | none           | efficientnet_b0 | baseline_efficientnet_b0_multiclass_seed42          |                0.994 |                0.977 |               0.265 |               0.216 |
+| multiclass | none           | resnet50        | baseline_resnet50_multiclass_seed42                 |                0.995 |                0.985 |               0.255 |               0.204 |
+| multiclass | heavy_aug      | resnet50        | fix_heavy_aug_multiclass_seed42                     |                0.996 |                0.991 |               0.353 |               0.298 |
+| multiclass | segmentation   | resnet50        | fix_segmentation_multiclass_seed42                  |                0.992 |                0.981 |               0.382 |               0.327 |
+| multiclass | transformer    | dinov2_vitb14   | fix_dinov2_multiclass_seed42                        |                0.999 |                0.999 |               0.373 |               0.287 |
+| multiclass | transformer    | vit_b16         | fix_vit_b16_multiclass_seed42                       |                0.994 |                0.995 |               0.363 |               0.299 |
+| multiclass | field_finetune | resnet50        | fix_field_finetune_multiclass_plantdoc_05pct_seed42 |                0.737 |                0.579 |               0.343 |               0.319 |
+| multiclass | field_finetune | resnet50        | fix_field_finetune_multiclass_plantdoc_10pct_seed42 |                0.734 |                0.596 |               0.441 |               0.428 |
+| multiclass | field_finetune | resnet50        | fix_field_finetune_multiclass_plantdoc_20pct_seed42 |                0.764 |                0.627 |               0.422 |               0.401 |

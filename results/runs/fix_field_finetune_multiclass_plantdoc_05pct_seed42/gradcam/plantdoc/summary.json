@@ -1,0 +1,74 @@
+{
+  "run": "fix_field_finetune_multiclass_plantdoc_05pct_seed42",
+  "dataset": "plantdoc",
+  "split": "test",
+  "n": 92,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.8669572976498824,
+  "leaf_area_mean": 0.7618762391165705,
+  "cam_in_leaf_correct": 0.9455841044584911,
+  "cam_in_leaf_wrong": 0.8289120685489427,
+  "per_class": {
+    "Pepper__bell___Bacterial_spot": {
+      "cam_in_leaf": 0.9190489649772644,
+      "leaf_area": 0.7795808753188777,
+      "correct": 0.625
+    },
+    "Pepper__bell___healthy": {
+      "cam_in_leaf": 0.9284462481737137,
+      "leaf_area": 0.8484434789540817,
+      "correct": 0.875
+    },
+    "Potato___Early_blight": {
+      "cam_in_leaf": 0.9805621653795242,
+      "leaf_area": 0.7750443439094389,
+      "correct": 0.125
+    },
+    "Potato___Late_blight": {
+      "cam_in_leaf": 0.9672466889023781,
+      "leaf_area": 0.8676135004783163,
+      "correct": 0.375
+    },
+    "Tomato_Bacterial_spot": {
+      "cam_in_leaf": 0.8760506547987461,
+      "leaf_area": 0.7812774035395407,
+      "correct": 0.125
+    },
+    "Tomato_Early_blight": {
+      "cam_in_leaf": 0.788480531424284,
+      "leaf_area": 0.6949288504464285,
+      "correct": 0.375
+    },
+    "Tomato_Late_blight": {
+      "cam_in_leaf": 0.7576413825154305,
+      "leaf_area": 0.7063910036670917,
+      "correct": 0.25
+    },
+    "Tomato_Leaf_Mold": {
+      "cam_in_leaf": 0.7106096399948001,
+      "leaf_area": 0.6066080729166666,
+      "correct": 0.16666666666666666
+    },
+    "Tomato_Septoria_leaf_spot": {
+      "cam_in_leaf": 0.9144201725721359,
+      "leaf_area": 0.8099738919005102,
+      "correct": 0.375
+    },
+    "Tomato__Tomato_YellowLeaf__Curl_Virus": {
+      "cam_in_leaf": 0.9332652489344279,
+      "leaf_area": 0.7836747980442178,
+      "correct": 0.5
+    },
+    "Tomato__Tomato_mosaic_virus": {
+      "cam_in_leaf": 0.7983172815293074,
+      "leaf_area": 0.7466667330994898,
+      "correct": 0.125
+    },
+    "Tomato_healthy": {
+      "cam_in_leaf": 0.8068886660039425,
+      "leaf_area": 0.7089445153061225,
+      "correct": 0.0
+    }
+  }
+}

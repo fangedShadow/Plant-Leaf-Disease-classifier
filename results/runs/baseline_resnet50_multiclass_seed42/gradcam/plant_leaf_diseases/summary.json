@@ -1,0 +1,89 @@
+{
+  "run": "baseline_resnet50_multiclass_seed42",
+  "dataset": "plant_leaf_diseases",
+  "split": "test",
+  "n": 119,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.7822412221121187,
+  "leaf_area_mean": 0.528903972303207,
+  "cam_in_leaf_correct": 0.7846678968357004,
+  "cam_in_leaf_wrong": 0.7124743238091469,
+  "per_class": {
+    "Pepper__bell___Bacterial_spot": {
+      "cam_in_leaf": 0.9416781067848206,
+      "leaf_area": 0.6663145727040818,
+      "correct": 1.0
+    },
+    "Pepper__bell___healthy": {
+      "cam_in_leaf": 0.9106059744954109,
+      "leaf_area": 0.6864487005739796,
+      "correct": 1.0
+    },
+    "Potato___Early_blight": {
+      "cam_in_leaf": 0.8141555935144424,
+      "leaf_area": 0.6998639787946429,
+      "correct": 1.0
+    },
+    "Potato___Late_blight": {
+      "cam_in_leaf": 0.768698412925005,
+      "leaf_area": 0.5306994379783163,
+      "correct": 1.0
+    },
+    "Potato___healthy": {
+      "cam_in_leaf": 0.916926272213459,
+      "leaf_area": 0.6278549505739797,
+      "correct": 1.0
+    },
+    "Tomato_Bacterial_spot": {
+      "cam_in_leaf": 0.7777097672224045,
+      "leaf_area": 0.606452786192602,
+      "correct": 1.0
+    },
+    "Tomato_Early_blight": {
+      "cam_in_leaf": 0.6814664248377085,
+      "leaf_area": 0.4494579081632653,
+      "correct": 0.875
+    },
+    "Tomato_Late_blight": {
+      "cam_in_leaf": 0.6578308381140232,
+      "leaf_area": 0.35520717075892855,
+      "correct": 1.0
+    },
+    "Tomato_Leaf_Mold": {
+      "cam_in_leaf": 0.8229652121663094,
+      "leaf_area": 0.6035505022321428,
+      "correct": 1.0
+    },
+    "Tomato_Septoria_leaf_spot": {
+      "cam_in_leaf": 0.7053544670343399,
+      "leaf_area": 0.4705710897640306,
+      "correct": 0.875
+    },
+    "Tomato_Spider_mites_Two_spotted_spider_mite": {
+      "cam_in_leaf": 0.8643360648836408,
+      "leaf_area": 0.4759816873177843,
+      "correct": 0.7142857142857143
+    },
+    "Tomato__Target_Spot": {
+      "cam_in_leaf": 0.7473504953086376,
+      "leaf_area": 0.5151192801339285,
+      "correct": 1.0
+    },
+    "Tomato__Tomato_YellowLeaf__Curl_Virus": {
+      "cam_in_leaf": 0.8710343986749649,
+      "leaf_area": 0.5589225924744898,
+      "correct": 1.0
+    },
+    "Tomato__Tomato_mosaic_virus": {
+      "cam_in_leaf": 0.7438989281654358,
+      "leaf_area": 0.37570750956632654,
+      "correct": 1.0
+    },
+    "Tomato_healthy": {
+      "cam_in_leaf": 0.5198692306876183,
+      "leaf_area": 0.30479213169642855,
+      "correct": 1.0
+    }
+  }
+}
