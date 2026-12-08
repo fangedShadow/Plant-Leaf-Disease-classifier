@@ -11,4 +11,3 @@ Everyone writes the final report together (proposal, Member Roles).
   4. Grad-CAM: lesion or background? `cam_in_leaf` per model, plus qualitative grids.
   5. Per-class error breakdown.
   6. PlantVillage overlap check results.
-  7. AI use statement: see [../AI_USAGE.md](../AI_USAGE.md).

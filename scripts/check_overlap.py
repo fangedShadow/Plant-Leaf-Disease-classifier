@@ -10,7 +10,7 @@
 
 2) Train/test leakage inside one dataset (run after dataset_loader.py):
 
-    python scripts/check_overlap.py --leakage plantdoc
+    python scripts/check_overlap.py --leakage plantdoc --write-exclude
 
 Results go to results/overlap/. Record the outcome in docs/DATASETS.md: overlap with
 PlantVillage does not invalidate the lab-to-field benchmark (PlantVillage is lab data too), but
@@ -27,9 +27,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from lab2field.config import resolve_path  # noqa: E402
-from lab2field.data.dedup import overlap_report, split_overlap_report  # noqa: E402
+from lab2field.data.dedup import leakage_exclusions, overlap_report, split_overlap_report  # noqa: E402
 from lab2field.data.registry import get_spec, load_index  # noqa: E402
-from lab2field.data.splits import load_splits  # noqa: E402
+from lab2field.data.splits import exclude_path, load_splits  # noqa: E402
 from lab2field.utils import get_logger, save_json  # noqa: E402
 
 log = get_logger()
@@ -40,6 +40,9 @@ def main() -> None:
     ap.add_argument("--a", help="dataset to check (each image gets its nearest match in --b)")
     ap.add_argument("--b", help="reference dataset")
     ap.add_argument("--leakage", help="check test vs. train+val, and val vs. train")
+    ap.add_argument("--write-exclude", action="store_true",
+                    help="with --leakage: write <splits_dir>/<name>_exclude.csv listing train/val images that "
+                         "near-duplicate a test image; training then skips them (the test split is unchanged)")
     ap.add_argument("--splits-dir", help="defaults to <data-dir>/splits")
     ap.add_argument("--data-dir", help="data location used by dataset_loader.py")
     ap.add_argument("--threshold", type=int, default=6, help="max Hamming distance of 64-bit pHash")
@@ -50,9 +53,16 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     if args.leakage:
-        df = load_splits(args.leakage, args.splits_dir or resolve_path(args.data_dir or "data") / "splits")
+        splits_dir = args.splits_dir or resolve_path(args.data_dir or "data") / "splits"
+        df = load_splits(args.leakage, splits_dir)
         pairs, summary = split_overlap_report(df, args.threshold, args.workers)
         tag = f"leakage_{args.leakage}"
+        if args.write_exclude:
+            excl = leakage_exclusions(df, args.threshold, args.workers)
+            excl.to_csv(exclude_path(args.leakage, splits_dir), index=False)
+            summary["n_train_val_excluded"] = len(excl)
+            log.info("%s: %d train/val images near-duplicate a test image -> %s (dropped from training)",
+                     args.leakage, len(excl), exclude_path(args.leakage, splits_dir))
     elif args.a and args.b:
         pa = load_index(get_spec(args.a, args.data_dir))["path"].tolist()
         pb = load_index(get_spec(args.b, args.data_dir))["path"].tolist()

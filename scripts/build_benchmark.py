@@ -34,6 +34,8 @@ def main() -> None:
     ap.add_argument("--runs-dir", default="results/runs")
     ap.add_argument("--metric", default="macro_f1", choices=["macro_f1", "accuracy"])
     ap.add_argument("--no-confusion", action="store_true")
+    ap.add_argument("--seed", type=int, default=42,
+                    help="seed of the runs in benchmark.md and the figures (benchmark_long.csv keeps every run)")
     args = ap.parse_args()
 
     results = resolve_path("results")
@@ -44,6 +46,7 @@ def main() -> None:
     if long.empty:
         raise SystemExit(f"No metrics.json under {args.runs_dir}; train and evaluate some runs first")
     long.to_csv(results / "benchmark_long.csv", index=False)
+    long = long[long["run"].str.endswith(f"_seed{args.seed}")]  # one seed per table/figure; spread: report_tables.py
     wide = benchmark_table(long)
     wide.to_csv(results / "benchmark.csv", index=False)
     (results / "benchmark.md").write_text(to_markdown(wide), encoding="utf-8")
@@ -60,6 +63,8 @@ def main() -> None:
         cdir.mkdir(exist_ok=True)
         for mpath in sorted(resolve_path(args.runs_dir).glob("*/metrics.json")):
             m = load_json(mpath)
+            if not m["run"].endswith(f"_seed{args.seed}"):
+                continue
             for key, ev in m["eval"].items():
                 if "confusion_matrix" in ev:
                     names = list(ev["per_class"].keys())

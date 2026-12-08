@@ -1,0 +1,301 @@
+<!--
+DRAFT. Status of each section:
+  [DRAFTED]  written with AI help from the proposal, the code and the configs; team must review and edit.
+  [NUMBERS]  tables/figures filled from results/ by script or by hand; numbers are factual, no interpretation.
+  [TEAM]     must be written by the team. The proposal's AI Use Plan says: "We will not use AI to
+             choose experiments, interpret results, or write the analysis in the final report."
+             These sections only list the facts and questions to address.
+Target length: 6 pages. Convert with e.g. `pandoc final_report.md -o final_report.pdf` or paste into Overleaf.
+-->
+
+# From Lab to Field: How Far Do Plant Leaf Disease Classifiers Fall on Field Photos, and Which Fixes Help?
+
+Ariaan Ghatate · Arnav Samdyan · Bhavpreet Singh — CS 444 / ECE 494, Fall 2026
+
+## 1. Introduction [DRAFTED]
+
+Plant disease classifiers routinely report near-perfect accuracy, but almost always on a held-out split of
+the same curated dataset they were trained on. The best-known case is PlantVillage: a CNN trained on it
+scored 99.35% on its own test set and 31.4% on images taken under different conditions [1]. A farmer's
+photo is not a lab photo. It has a cluttered background, uneven light, several leaves, and the camera is
+held at an angle. An in-domain score says little about whether a model works in that setting.
+
+This project makes the lab-to-field gap the main quantity we measure. We train leaf disease classifiers on
+lab-style images (one leaf, plain background) and test them, without any field training data, on field
+photos of the same diseases. We then test four fixes **one at a time**, so each one's effect can be measured
+on its own: (1) heavy augmentation (colour jitter, random backgrounds, blur), (2) leaf segmentation to remove
+the background, (3) a pretrained vision transformer (ViT-B/16, DINOv2) instead of a CNN, and (4) fine-tuning
+on a small share (5–20%) of labelled field images. Finally we use Grad-CAM [7] to check whether each model
+attends to the leaf or to the background.
+
+**Related work.** Mohanty et al. [1] trained CNNs on PlantVillage (54k lab images, 38 classes) and showed
+the drop to 31.4% on differently-captured images. PlantDoc [2] collected 2,598 web images in 27 classes to
+provide a field test set; its authors reported that fine-tuning on PlantDoc raised InceptionResNetV2 accuracy
+from 39.87% to 70.53%. Plant Pathology [3] and Cassava [4] are field datasets from apple orchards and
+farmers' phones. More generally, deep networks are known to exploit shortcuts such as background
+statistics that do not transfer across domains [8]; random-background pasting is a form of domain
+randomisation [9], and self-supervised features such as DINOv2 [10] are often reported to transfer better
+than supervised ImageNet features. What is missing is a controlled comparison of these remedies on the same
+lab→field pairs, which is what this project provides.
+
+**Summary of approach.** One fixed protocol (Section 3.4) is applied to every run; each fix differs from
+the ResNet-50 baseline in exactly one configuration block. Cross-domain macro-F1 on the field test split,
+with bootstrap 95% confidence intervals, is the main metric; in-domain accuracy is a sanity check.
+
+## 2. Approach [DRAFTED]
+
+### 2.1 Tasks and datasets
+
+The two lab sets have different label spaces, so there are two tasks (Table 1).
+
+* **Multi-class (15 classes):** train on the figshare *Plant Leaf Diseases* set [6] (pepper, potato, tomato;
+  PlantVillage folder names); test on PlantDoc, whose class names follow PlantVillage. 12 of the 15 lab
+  classes have a PlantDoc counterpart (`configs/label_maps/multiclass.yaml`); PlantDoc's other 15 classes
+  (other crops) are excluded.
+* **Binary (healthy vs. diseased):** train on *Leaves Healthy or Diseased* [5]; test on PlantDoc, Plant
+  Pathology 2021 and Cassava, whose classes all map to healthy/diseased.
+
+Table 1 — datasets after preparation (`dataset_loader.py`, short side resized to 320 px).
+
+| Dataset | Setting | Role | Images | Train / val / test | Classes used |
+|---|---|---|---|---|---|
+| Plant Leaf Diseases (figshare) [6] | lab | multi-class training | 19,012 | 13,308 / 2,852 / 2,852 | 15 |
+| PlantDoc [2] | field, web | field test (both tasks); Fix 4 | 2,576 | 1,989 / 351 / 236 (official test) | 12 mapped (multi-class), 27 (binary) |
+| Leaves Healthy or Diseased [5] | lab | binary training | [[TODO: needs Kaggle]] | | 2 |
+| Plant Pathology 2021 [3] | field, apple | binary field test | [[TODO]] | | 2 |
+| Cassava [4] | field, phone | binary field test | [[TODO: needs Kaggle]] | | 2 |
+
+In the multi-class task only 102 of PlantDoc's 236 official test images belong to a mapped class, so all
+PlantDoc numbers carry wide confidence intervals.
+
+### 2.2 Data checks
+
+* **Overlap with PlantVillage.** The figshare set uses PlantVillage's exact folder names; a perceptual-hash
+  check (64-bit pHash, Hamming distance ≤ 6) found a PlantVillage image with an identical hash for all
+  19,012 of its images, i.e. it is a subset of PlantVillage. This does not invalidate the benchmark
+  (PlantVillage is lab data) but makes our in-domain numbers directly comparable to [1]. Within the
+  figshare set, 101 of 2,852 test images (3.5%) have a near-duplicate in train/val (PlantVillage
+  photographs the same leaf several times); this affects only the in-domain numbers and is not corrected.
+* **Lab ↔ field leakage.** Only 1 of 2,576 PlantDoc images has a near-duplicate in the figshare set (a
+  PlantDoc *train* image), so the cross-domain test is clean.
+* **PlantDoc train/test leakage.** 15 of the 236 official test images have a near-duplicate in PlantDoc
+  train/val. We keep the official test split (for comparability with [2]) and remove the 16 matching
+  train/val images whenever PlantDoc is used for training (Fix 4). In 10 of those 16 pairs the two copies
+  carry *different* labels (e.g. the same image labelled potato early blight in test and tomato early
+  blight in train), so PlantDoc's test labels are themselves noisy.
+* **Portable file names.** PlantDoc contains file names that are illegal or collide on Windows; the loader
+  maps them deterministically so image IDs are identical on every OS.
+
+### 2.3 Models and training
+
+All models come from timm with pretrained weights: ResNet-50 (`resnet50.a1_in1k`) and EfficientNet-B0
+(`efficientnet_b0.ra_in1k`) as CNN baselines; ViT-B/16 (`vit_base_patch16_224.augreg2_in21k_ft_in1k`) and
+DINOv2 ViT-B/14 (`vit_base_patch14_dinov2.lvd142m`, self-supervised on LVD-142M rather than ImageNet) for
+Fix 3. We wrote our own training loop (`src/lab2field/engine/trainer.py`): AdamW (weight decay 0.05, head
+learning rate ×10), linear warm-up then cosine decay, mixed precision, gradient clipping at 1.0, up to 30
+epochs with early stopping (patience 7) on **validation macro-F1 of the training domain**. Inputs are
+224×224; training uses random resized crops and horizontal flips ("standard" policy). DINOv2 uses
+gradient checkpointing to fit in 8 GB of GPU memory (identical gradients, recomputed activations).
+
+### 2.4 The four fixes
+
+Each fix changes one configuration block relative to the ResNet-50 baseline of the same task.
+
+1. **Heavy augmentation** (`augment.policy: heavy`): random resized crop (scale 0.3–1), rotation ±30°,
+   colour jitter (brightness/contrast/saturation 0.4, hue 0.1), Gaussian blur, and with p = 0.5 the leaf is
+   cut out with a colour-threshold mask and pasted onto a random crop of a background image. Backgrounds
+   come from the Describable Textures Dataset [11] (5,640 images, all 47 categories); no field image is used.
+2. **Leaf segmentation** (`segmentation.enabled: true`): a colour-threshold mask (Otsu threshold on HSV
+   saturation, OR excess-green index, then morphological opening/closing, hole filling and the largest
+   connected component; falls back to the full image if the mask covers < 2%) is applied to *train and
+   test* images, and pixels outside the leaf are replaced by the ImageNet mean colour. Measured on the test
+   splits, the mask covers on average 42% of a lab image but 62% of a PlantDoc image (median 66%), and 39%
+   of PlantDoc test images keep more than 80% of the frame, because green foliage behind the target leaf
+   passes the colour threshold.
+3. **Transformer backbone** (`model.name`): ViT-B/16 (lr 5e-5) or DINOv2 ViT-B/14 (lr 2e-5); the lower
+   learning rate is the only other change, as is standard for fine-tuning transformers.
+4. **Field fine-tuning** (`field_data`): start from the baseline checkpoint of the same seed and fine-tune
+   (lr 1e-4, batch 16) on a nested, stratified 5%, 10% or 20% subset of PlantDoc *train* (48, 90 and 173
+   mapped images), for at least 300 optimizer steps and without early stopping (100, 60 and 30 epochs); the
+   checkpoint is selected on the same-fraction PlantDoc *val* subset (13, 20 and 34 images: with 5% labelled
+   field data, only 5% is available for validation too). The field *test* split is never used for training
+   or selection.
+
+### 2.5 Evaluation protocol
+
+* Every model is evaluated on the fixed **test** split of its training domain (in-domain) and of every
+  field dataset that shares its label space (cross-domain). The field test split is never used for tuning.
+* Metrics: top-1 accuracy and macro-F1 over the classes present in each test set. 95% confidence intervals
+  come from 1,000 bootstrap resamples of the test images. Differences to the ResNet-50 baseline use a
+  paired bootstrap (2,000 resamples of the same test images for both models). Repeats with seeds 0 and 1
+  change only initialisation and data order (same splits, same few-shot subsets).
+* Grad-CAM [7] on the last convolutional stage (CNNs) or the last block's tokens (ViTs), on a fixed seeded
+  sample of test images per class. As there are no lesion masks, we report `cam_in_leaf`: the share of
+  heatmap energy inside the colour-threshold leaf mask, next to the leaf's share of the image (`leaf_area`).
+  A model that ignores the leaf has `cam_in_leaf ≈ leaf_area`.
+
+## 3. Results
+
+### 3.1 Experimental setup [NUMBERS]
+
+Multi-class task only; the binary task needs the Kaggle datasets and is [[TODO: binary runs]]. Nine
+configurations (two baselines, heavy augmentation, segmentation, ViT-B/16, DINOv2, field fine-tuning at
+5/10/20%), each trained with seed 42 and repeated with seeds 0 and 1 (27 runs). Training: 13,308 lab
+images (validation 2,852); test: 2,852 lab images and the 102 PlantDoc test images of mapped classes.
+Hardware: one laptop GPU (NVIDIA RTX 5060 Laptop, 8 GB), PyTorch 2.11, CUDA 12.8. Median time per epoch:
+EfficientNet-B0 29 s, ResNet-50 50 s, ViT-B/16 119 s, DINOv2 204 s; a field fine-tuning run takes 1–2
+minutes. The lab-trained runs stopped early or reached the 30-epoch cap (epochs and best epochs in
+`reports/tables_multiclass.md`).
+Training is deterministic for a fixed seed: rerunning the 10% fine-tuning run reproduced every test
+number to four decimals. All numbers below are from `reports/tables_multiclass.md`, generated by
+`scripts/report_tables.py`.
+
+### 3.2 The lab-to-field gap (Stage 1) [NUMBERS]
+
+Table 2 — baselines, seed 42, test splits, 95% bootstrap CIs.
+
+| Model | Lab acc | Lab macro-F1 | PlantDoc acc | PlantDoc macro-F1 |
+|---|---|---|---|---|
+| ResNet-50 | 0.995 [0.993, 0.998] | 0.985 [0.958, 0.997] | 0.255 [0.176, 0.333] | 0.204 [0.124, 0.268] |
+| EfficientNet-B0 | 0.994 [0.991, 0.997] | 0.977 [0.945, 0.995] | 0.265 [0.176, 0.353] | 0.216 [0.139, 0.279] |
+
+Across seeds (mean ± std, 3 seeds), PlantDoc macro-F1: ResNet-50 [[after Cycle 4]], EfficientNet-B0
+[[after Cycle 4]].
+
+[[TEAM: describe the size of the gap in your own words; compare with Mohanty et al. 31.4% and PlantDoc's 39.87%.]]
+
+### 3.3 Fixes, one at a time (Stage 2) [NUMBERS]
+
+Table 3 — each fix on PlantDoc test (n = 102), seed 42. Δ: paired bootstrap difference to the ResNet-50
+baseline. † saw labelled PlantDoc *train* images.
+
+| Model | Lab acc | PlantDoc acc | PlantDoc macro-F1 | Δ macro-F1 [95% CI] | Macro-F1, 3 seeds |
+|---|---|---|---|---|---|
+| ResNet-50 (baseline) | 0.995 | 0.255 | 0.204 | — | [[after Cycle 4]] |
+| + heavy augmentation | 0.996 | 0.353 | 0.298 | +0.093 [+0.014, +0.169] | [[after Cycle 4]] |
+| + leaf segmentation | 0.992 | 0.382 | 0.327 | +0.123 [+0.043, +0.201] | [[after Cycle 4]] |
+| ViT-B/16 | 0.994 | 0.363 | 0.299 | +0.094 [+0.003, +0.177] | [[after Cycle 4]] |
+| DINOv2 ViT-B/14 | 0.999 | 0.373 | 0.287 | +0.083 [+0.000, +0.162] | [[after Cycle 4]] |
+| + 5% PlantDoc † | 0.737 | 0.343 | 0.319 | +0.114 [+0.021, +0.199] | [[after Cycle 4]] |
+| + 10% PlantDoc † | 0.734 | 0.441 | 0.428 | +0.224 [+0.122, +0.313] | [[after Cycle 4]] |
+| + 20% PlantDoc † | 0.764 | 0.422 | 0.401 | +0.197 [+0.090, +0.286] | [[after Cycle 4]] |
+
+After field fine-tuning the lab test accuracy is 0.73–0.76 (macro-F1 0.58–0.63): the fine-tuned model is
+trained on PlantDoc images only and is not re-trained on lab data.
+
+![Lab-to-field gap](figures/gap_multiclass.png)
+*Figure 1 — macro-F1 on the lab test split and on PlantDoc test, with 95% CIs (seed 42).*
+
+![Few-shot curve](figures/fewshot_multiclass.png)
+*Figure 2 — PlantDoc macro-F1 against the share of PlantDoc train images used for fine-tuning (0% = baseline).*
+
+[[TEAM: which fixes help, by how much, and is the difference larger than the CI and the seed spread?]]
+
+### 3.4 Where do the models look? (Stage 3) [NUMBERS]
+
+Table 4 — Grad-CAM energy inside the colour-threshold leaf mask (`cam_in_leaf`), on 8 seeded test images
+per class (lab: 119, PlantDoc: 92; the same images for every model). A heatmap spread uniformly over the
+image would score `leaf_area`: 0.529 (lab) and 0.762 (PlantDoc).
+
+| Model | Lab `cam_in_leaf` | PlantDoc `cam_in_leaf` | PlantDoc, correct / wrong predictions |
+|---|---|---|---|
+| ResNet-50 (baseline) | 0.782 | 0.811 | 0.890 / 0.785 |
+| EfficientNet-B0 | 0.636 | 0.805 | 0.853 / 0.788 |
+| + heavy augmentation | 0.822 | 0.857 | 0.927 / 0.824 |
+| + leaf segmentation | 0.861 | 0.899 | 0.933 / 0.881 |
+| ViT-B/16 | 0.667 | 0.821 | 0.889 / 0.786 |
+| DINOv2 ViT-B/14 | 0.583 | 0.788 | 0.818 / 0.772 |
+| + 5% PlantDoc | 0.785 | 0.867 | 0.946 / 0.829 |
+| + 10% PlantDoc | 0.765 | 0.855 | 0.893 / 0.827 |
+| + 20% PlantDoc | 0.759 | 0.852 | 0.916 / 0.809 |
+
+![Grad-CAM comparison](figures/gradcam_compare_plantdoc.png)
+*Figure 3 — Grad-CAM on one PlantDoc test image per class (seeded), for six models; ✓/✗ = correct/wrong.*
+
+[[TEAM: interpret; note the mask limitation from §2.4 (green foliage behind the leaf counts as leaf).]]
+
+### 3.5 Per-class errors [NUMBERS]
+
+Table 5 — per-class F1 on PlantDoc test, seed 42 (support = test images of the class).
+
+| Class | n | R50 | EffB0 | +Aug | +Seg | ViT | DINOv2 | +5% | +10% | +20% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Pepper bacterial spot | 9 | 0.29 | 0.15 | 0.74 | 0.35 | 0.57 | 0.56 | 0.56 | 0.62 | 0.59 |
+| Pepper healthy | 8 | 0.40 | 0.42 | 0.78 | 0.84 | 0.44 | 0.59 | 0.67 | 0.78 | 0.80 |
+| Potato early blight | 8 | 0.15 | 0.31 | 0.33 | 0.40 | 0.33 | 0.00 | 0.20 | 0.29 | 0.40 |
+| Potato late blight | 8 | 0.31 | 0.00 | 0.15 | 0.18 | 0.00 | 0.31 | 0.25 | 0.24 | 0.24 |
+| Tomato bacterial spot | 9 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.12 | 0.25 | 0.22 |
+| Tomato early blight | 9 | 0.43 | 0.34 | 0.33 | 0.40 | 0.44 | 0.48 | 0.43 | 0.40 | 0.38 |
+| Tomato late blight | 10 | 0.12 | 0.21 | 0.26 | 0.38 | 0.40 | 0.38 | 0.27 | 0.33 | 0.29 |
+| Tomato leaf mold | 6 | 0.00 | 0.25 | 0.00 | 0.17 | 0.25 | 0.00 | 0.13 | 0.50 | 0.50 |
+| Tomato Septoria leaf spot | 11 | 0.39 | 0.41 | 0.61 | 0.48 | 0.50 | 0.40 | 0.46 | 0.53 | 0.52 |
+| Tomato yellow leaf curl virus | 6 | 0.36 | 0.50 | 0.22 | 0.73 | 0.46 | 0.55 | 0.43 | 0.57 | 0.50 |
+| Tomato mosaic virus | 10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.00 | 0.31 | 0.43 | 0.17 |
+| Tomato healthy | 8 | 0.00 | 0.00 | 0.15 | 0.00 | 0.00 | 0.00 | 0.00 | 0.20 | 0.22 |
+
+The ResNet-50 baseline assigns 76 of the 102 PlantDoc test images to three classes (tomato early blight
+28, Septoria leaf spot 25, late blight 23; these classes have 30 test images together) and never predicts
+tomato mosaic virus or tomato healthy. After fine-tuning on 10% PlantDoc the same three classes receive
+39 predictions. Full counts: `reports/tables_multiclass.md`; confusion matrices: `reports/figures/confusion/`.
+
+[[TEAM: interpret the per-class pattern.]]
+
+## 4. Discussion and conclusions [TEAM]
+
+To be written by the team (AI Use Plan). Facts and questions to cover:
+
+* [[TEAM]]
+
+## 5. Statement of individual contributions [TEAM]
+
+| Member | Contributions |
+|---|---|
+| Ariaan Ghatate | [[TEAM]] Planned role: training and evaluation pipeline, CNN baselines, cross-domain experiments. |
+| Bhavpreet Singh | [[TEAM]] Planned role: data downloading, cleaning, label mapping, augmentation and segmentation. |
+| Arnav Samdyan | [[TEAM]] Planned role: transformer models, Grad-CAM analysis, demo. |
+
+## 6. Statement on AI use [DRAFTED — each member to check their own rows and add samples]
+
+Our proposal committed to using AI assistants "for boilerplate code, debugging, and plotting" and not "to
+choose experiments, interpret results, or write the analysis". This section documents AI assistance
+for the final submission. Summary:
+
+| Who | Tool | Used for | Not used for / human check |
+|---|---|---|---|
+| Team | Claude | Finding candidate datasets; drafting the proposal | Dataset facts checked against sources; text edited |
+| Ariaan | Claude Code (Opus) | Repository skeleton generated from the proposal (package layout, configs transcribing the proposal's experiment list, training/eval loops, docs); smoke-test script; Windows-portable file names in the data loader; PlantDoc train/test leakage exclusion; running the experiment configs and filling result tables/figures; first draft of Sections 1–2 and the result tables of this report | Experiment list fixed by the proposal; combined-model recipe chosen by the team (D10); Section 3 interpretation and Section 4 written by the team; all code covered by unit tests and reviewed |
+| Bhavpreet | Codex | Data setup and debugging, consolidated download script, mask previews | Tests, checks on downloaded data, visual spot checks; duplicate/label review done by hand |
+| Arnav | [[TEAM]] | [[TEAM]] | [[TEAM]] |
+
+**Sample interactions** (verbatim prompts; responses summarised):
+
+* Ariaan → Claude Code: *"based on the project proposal in this folder create a skeleton for this github
+  repository. make it detailed and fleshed out and most importantly accurate to the original proposal"* →
+  generated the package, configs and docs; each configuration cites the proposal sentence it implements.
+* Ariaan → Claude Code: *"pull the latest changes to the git repo. what has been done? what is a logical
+  next step for me to implement? implement that step."* → proposed and wrote the M1 smoke test; running it
+  exposed that PlantDoc could not be prepared on Windows (illegal, case-colliding and over-long file names),
+  which it fixed in the loader.
+* Ariaan → Claude Code: *"…proceed to implement the codes based on the plans. iterate and evaluate in cycles.
+  draft the final report."* → ran the Stage 1–2 configs, added the PlantDoc leakage exclusion after finding 16
+  train/val near-duplicates of test images, and drafted this report's non-analysis sections. Per our AI Use
+  Plan it left the interpretation and the combined-model choice to us.
+* [[TEAM: add one sample each from Bhavpreet and Arnav]]
+
+## References
+
+1. S. P. Mohanty, D. P. Hughes, M. Salathé. Using Deep Learning for Image-Based Plant Disease Detection. *Frontiers in Plant Science* 7:1419, 2016. https://arxiv.org/abs/1604.03169
+2. D. Singh, N. Jain, P. Jain, P. Kayal, S. Kumawat, N. Batra. PlantDoc: A Dataset for Visual Plant Disease Detection. CoDS-COMAD 2020. https://arxiv.org/abs/1911.10317 — data: https://github.com/pratikkayal/PlantDoc-Dataset
+3. R. Thapa, N. Snavely, S. Belongie, A. Khan. The Plant Pathology 2020 Challenge Dataset to Classify Foliar Disease of Apples. 2020. https://arxiv.org/abs/2004.11958 — data (Plant Pathology 2021, FGVC8): https://huggingface.co/datasets/timm/plant-pathology-2021
+4. E. Mwebaze, T. Gebru, A. Frome, S. Nsumba, J. Tusubira. iCassava 2019 Fine-Grained Visual Categorization Challenge. 2019. https://arxiv.org/abs/1908.02900 — data: https://www.kaggle.com/c/cassava-leaf-disease-classification
+5. P. Satpathy. Leaves Healthy or Diseased. Kaggle. https://www.kaggle.com/datasets/prasanshasatpathy/leaves-healthy-or-diseased
+6. M. Gokila. Plant Leaf Diseases Dataset. figshare, 2025. https://figshare.com/articles/dataset/Plant_leaf_diseases_Dataset_zip/30061279
+7. R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, D. Batra. Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization. ICCV 2017. https://arxiv.org/abs/1610.02391 — code: https://github.com/jacobgil/pytorch-grad-cam
+8. R. Geirhos, J.-H. Jacobsen, C. Michaelis, R. Zemel, W. Brendel, M. Bethge, F. A. Wichmann. Shortcut Learning in Deep Neural Networks. *Nature Machine Intelligence* 2:665–673, 2020. https://arxiv.org/abs/2004.07780
+9. J. Tobin, R. Fong, A. Ray, J. Schneider, W. Zaremba, P. Abbeel. Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. IROS 2017. https://arxiv.org/abs/1703.06907
+10. M. Oquab et al. DINOv2: Learning Robust Visual Features without Supervision. TMLR 2024. https://arxiv.org/abs/2304.07193
+11. M. Cimpoi, S. Maji, I. Kokkinos, S. Mohamed, A. Vedaldi. Describing Textures in the Wild. CVPR 2014. https://www.robots.ox.ac.uk/~vgg/data/dtd/
+12. K. He, X. Zhang, S. Ren, J. Sun. Deep Residual Learning for Image Recognition. CVPR 2016. https://arxiv.org/abs/1512.03385
+13. M. Tan, Q. V. Le. EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. ICML 2019. https://arxiv.org/abs/1905.11946
+14. A. Dosovitskiy et al. An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. ICLR 2021. https://arxiv.org/abs/2010.11929
+15. R. Wightman. PyTorch Image Models (timm). https://github.com/huggingface/pytorch-image-models

@@ -69,7 +69,7 @@ Approximate subset sizes: PlantDoc train ≈ 1,990 images (5% ≈ 100); Cassava 
 
 ## Stage 2/3: Combined model (maximum goal)
 
-`combined/combined_{binary,multiclass}.yaml` is left at the baseline on purpose. After all single-fix runs are in, **the team** decides which fixes to combine (proposal, AI Use Plan: AI is not used to choose experiments). "Beats the baseline by a clear margin" should mean the 95% CIs on the field test sets do not overlap, or another criterion the team agrees on before looking at the combined result.
+`combined/combined_{binary,multiclass}.yaml` is left at the baseline on purpose. After all single-fix runs are in, **the team** decides which fixes to combine. "Beats the baseline by a clear margin" should mean the 95% CIs on the field test sets do not overlap, or another criterion the team agrees on before looking at the combined result.
 
 ## Stage 3: Analysis (owner: Arnav)
 

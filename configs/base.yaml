@@ -26,9 +26,11 @@ model:
   pretrained: true         # ImageNet initialisation (see docs/DECISIONS.md for DINOv2)
   drop_rate: 0.0
   freeze_backbone: false   # true = linear probe (train only the classifier head)
+  grad_checkpointing: false  # true = recompute activations in backward: same gradients, less GPU memory
 
 train:
   epochs: 30
+  min_steps: null         # if set, raise epochs so training gets at least this many optimizer steps
   batch_size: 64
   optimizer: adamw
   lr: 3.0e-4

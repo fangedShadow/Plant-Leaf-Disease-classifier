@@ -69,9 +69,10 @@ def main() -> None:
     mean, std = normalization(model)
 
     frame, _ = load_task_frame(args.dataset, args.split, label_map, cfg.get("splits_dir", "data/splits"))
-    sample = (frame.groupby("target", group_keys=False)
-              .apply(lambda g: g.sample(min(len(g), args.per_class), random_state=args.seed))
-              .reset_index(drop=True))
+    # Up to --per-class random images per class. (groupby().apply() drops the "target" column in
+    # pandas >= 2.2/3.0, so shuffle once and take the first k of each class instead.)
+    sample = (frame.sample(frac=1, random_state=args.seed).groupby("target").head(args.per_class)
+              .sort_values("target", kind="stable").reset_index(drop=True))
     ds = LeafDataset(sample, build_transforms(cfg, False, mean, std), cfg.get("segmentation"), return_path=True)
     explainer = GradCamExplainer(model, ckpt["model_name"], args.method)
 
@@ -85,8 +86,9 @@ def main() -> None:
             pred = int(model(xb).argmax(1).item())
         cam = explainer(xb)[0]  # explains the predicted class
         rgb = denormalize(x, mean, std)
-        # Mask of the same eval crop: build it on the raw image, then apply the eval resize/crop.
-        raw = ds.load_pil(i)
+        # Mask of the same eval crop: build it on the original photo (not ds.load_pil, which has the
+        # background already removed for Fix 2 runs), then apply the eval resize/crop.
+        raw = Image.open(resolve_path(path)).convert("RGB")
         mask_full = get_mask(path, args.mask_method, None, raw)
         mask_rgb = Image.fromarray(mask_full.astype(np.uint8) * 255).convert("RGB")
         mask_img = build_transforms(cfg, False, (0, 0, 0), (1, 1, 1))(mask_rgb)

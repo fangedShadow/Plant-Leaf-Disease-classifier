@@ -10,6 +10,9 @@ experiment:
 
 model:
   name: dinov2_vitb14
+  # Memory only, not a method change: at batch 64 DINOv2 (256 tokens) needs more than an 8 GB GPU,
+  # and on Windows the overflow goes to system RAM (27 min/epoch instead of ~3, 2026-12-07).
+  grad_checkpointing: true
 
 train:
   lr: 2.0e-5

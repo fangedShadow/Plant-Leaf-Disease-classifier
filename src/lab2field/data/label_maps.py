@@ -51,15 +51,8 @@ class LabelMap:
     def num_classes(self) -> int:
         return len(self.classes)
 
-    @property
-    def datasets(self) -> list[str]:
-        return list(self._lookup)
-
     def supports(self, dataset: str) -> bool:
         return dataset in self._lookup
-
-    def raw_labels(self, dataset: str) -> set[str]:
-        return set(self._lookup[dataset])
 
     def map_label(self, dataset: str, raw: str, multilabel: bool = False) -> int | None:
         """Task class index for one raw label, or None if it is not covered.

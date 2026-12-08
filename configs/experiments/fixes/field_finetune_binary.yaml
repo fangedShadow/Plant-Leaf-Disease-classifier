@@ -25,6 +25,14 @@ field_data:
   val_source: field
 
 train:
+  # 5% of PlantDoc is ~48 images (multi-class): with epochs alone, 15 epochs of batch 64 were
+  # 15 optimizer steps and the model barely moved (train loss 2.1 at the end, found 2026-12-07).
+  # So: smaller batches and at least min_steps optimizer steps for every fraction.
   epochs: 15
+  min_steps: 300
+  batch_size: 16
   lr: 1.0e-4
   warmup_epochs: 1
+  # Off: the field val subset is tiny (13 images at 5%), so early stopping would react to noise.
+  # The checkpoint is still selected on field val macro-F1.
+  early_stopping_patience: 100000

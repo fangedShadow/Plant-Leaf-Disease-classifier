@@ -1,0 +1,103 @@
+path,label,pred,confidence
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/00.jpg,Pepper__bell___Bacterial_spot,Potato___Early_blight,0.91357887
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/000.jpg,Pepper__bell___Bacterial_spot,Tomato_Septoria_leaf_spot,0.5493834
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/01.jpg,Pepper__bell___Bacterial_spot,Tomato_Late_blight,0.65163076
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/Bacterial-spot-pepper2.jpg,Pepper__bell___Bacterial_spot,Tomato_Septoria_leaf_spot,0.99171454
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/CMVpepperLeafShock-copy-50QUALITY-1ge8umw.jpg,Pepper__bell___Bacterial_spot,Tomato_Late_blight,0.7822857
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/H5w92.jpg,Pepper__bell___Bacterial_spot,Pepper__bell___Bacterial_spot,0.9888314
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/bacterial_leaf_spot_pepper_l.jpg,Pepper__bell___Bacterial_spot,Pepper__bell___Bacterial_spot,0.9998223
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/pepper-spot.jpg,Pepper__bell___Bacterial_spot,Pepper__bell___Bacterial_spot,0.9429492
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf spot/pepper_bacterial-spot_03_zoom.jpg,Pepper__bell___Bacterial_spot,Tomato_Late_blight,0.32137075
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf/10148582-green-leaf-of-pepper.jpg,Pepper__bell___healthy,Pepper__bell___healthy,0.9999429
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf/4825902504_5fa80b65b8_z.jpg,Pepper__bell___healthy,Pepper__bell___healthy,0.99991155
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf/GREEN%20BELL%20PLANT%20YELLOW%20LEAF.JPG.jpg,Pepper__bell___healthy,Pepper__bell___healthy,0.48582217
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf/IMG_1629.JPG_1507122477.jpg,Pepper__bell___healthy,Pepper__bell___healthy,0.946544
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf/RnGnC.jpg,Pepper__bell___healthy,Pepper__bell___healthy,0.99592954
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf/e33155.jpg,Pepper__bell___healthy,Pepper__bell___healthy,0.9910034
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf/pepper_leaf.jpg,Pepper__bell___healthy,Pepper__bell___healthy,0.99998415
+C:/l2f/data/processed/plantdoc/images/test/Bell_pepper leaf/why-are-my-pepper-plants-yellow-yellow-pepper-plants-yellow-leaves-green-veins-pepper-p_6dc157c4.jpg,Pepper__bell___healthy,Pepper__bell___healthy,0.99775404
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf early blight/3023.jpg,Potato___Early_blight,Potato___Early_blight,0.9852496
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf early blight/backus-056-potato-blight.jpg,Potato___Early_blight,Potato___Early_blight,0.938287
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf early blight/early-blight-alternaria-alternata-leaf-spotting-on-potato-leaf-X91XJE.jpg,Potato___Early_blight,Potato___Early_blight,0.99107355
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf early blight/early-blight-or-target-spot-alternaria-solani-lesions-on-a-tomato-AXK6AY.jpg,Potato___Early_blight,Tomato_Septoria_leaf_spot,0.9997961
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf early blight/earlyblightpotato.jpg,Potato___Early_blight,Potato___Early_blight,0.9926779
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf early blight/potato-blight-phytophthora-infestans-close-up-of-upper-surface-of-BMMRXC.jpg,Potato___Early_blight,Potato___Late_blight,0.99999964
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf early blight/potato-early-blight-alternaria-alternata-lesion-on-a-potato-leaf-a1w1em.jpg,Potato___Early_blight,Tomato_Septoria_leaf_spot,0.93944794
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf early blight/potatobd001.jpg,Potato___Early_blight,Pepper__bell___Bacterial_spot,0.5975281
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf late blight/1421_0.jpeg_itok=FMtmgePj.jpg,Potato___Late_blight,Potato___Early_blight,0.9942251
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf late blight/20090710-lateblight.jpg,Potato___Late_blight,Tomato_Late_blight,0.9822547
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf late blight/2540_600.jpg,Potato___Late_blight,Tomato_Late_blight,0.94387585
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf late blight/5816740026_d42ef24413_Phytophthora-Infestans.jpg,Potato___Late_blight,Tomato_Late_blight,0.9999907
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf late blight/B2750109-Late_blight_on_a_potato_plant-SPL.jpg,Potato___Late_blight,Potato___Late_blight,0.6910282
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf late blight/LateBlight04.jpg,Potato___Late_blight,Tomato_Septoria_leaf_spot,0.8174802
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf late blight/irish-blight-symptoms-on-potato-leaves-atmf8b.jpg,Potato___Late_blight,Tomato_Septoria_leaf_spot,0.9570976
+C:/l2f/data/processed/plantdoc/images/test/Potato leaf late blight/potato-late-blight.jpg,Potato___Late_blight,Tomato_Late_blight,0.9999629
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/039b47d574bc4bb8a14259a1cd96a741.jpg,Tomato_Early_blight,Tomato_Leaf_Mold,0.9964617
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/100983448.jpg,Tomato_Early_blight,Tomato_Early_blight,0.99934477
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/1234080-Early-Blight.jpg,Tomato_Early_blight,Tomato_Early_blight,0.9969843
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/Shoemaker_7068.JPG.jpg,Tomato_Early_blight,Tomato_Early_blight,0.7425816
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/bugs-and-blight-061.jpg,Tomato_Early_blight,Tomato_Early_blight,0.94252753
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/dscn3175.jpg,Tomato_Early_blight,Potato___Early_blight,0.7067924
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/early_blight1-150x150.jpg,Tomato_Early_blight,Tomato_Leaf_Mold,0.53978354
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/earlyblight21_.jpg,Tomato_Early_blight,Pepper__bell___Bacterial_spot,0.8662521
+C:/l2f/data/processed/plantdoc/images/test/Tomato Early blight leaf/tomato_early-blight_01_zoom.jpg,Tomato_Early_blight,Tomato_Early_blight,0.9995491
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/0.jpg,Tomato_Septoria_leaf_spot,Tomato_Septoria_leaf_spot,0.85958815
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/2STEM.jpg,Tomato_Septoria_leaf_spot,Tomato_Septoria_leaf_spot,0.9453302
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/2septoria-tomato.jpg,Tomato_Septoria_leaf_spot,Tomato_Septoria_leaf_spot,0.9874263
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/55830b60a7cf2.image.jpg,Tomato_Septoria_leaf_spot,Pepper__bell___Bacterial_spot,0.37946925
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/6134794031202304.jpeg.jpg,Tomato_Septoria_leaf_spot,Tomato_Septoria_leaf_spot,0.99996746
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/636227737977191231-septoria-leaf-spot-VT.jpg,Tomato_Septoria_leaf_spot,Tomato_Septoria_leaf_spot,0.992288
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/6447731_orig.jpg,Tomato_Septoria_leaf_spot,Tomato_Septoria_leaf_spot,0.9999968
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/7-17-Photo3_Septoria-MARY.jpg,Tomato_Septoria_leaf_spot,Potato___Early_blight,0.54818404
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/RARZ4.jpg,Tomato_Septoria_leaf_spot,Tomato_Early_blight,0.9999602
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/early-blight-septoria-ls-fig-3.jpg,Tomato_Septoria_leaf_spot,Tomato_Septoria_leaf_spot,0.7267473
+C:/l2f/data/processed/plantdoc/images/test/Tomato Septoria leaf spot/sept4disease-019.jpg,Tomato_Septoria_leaf_spot,Tomato_Early_blight,0.99900657
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/%2320+Bacterial+Spot+and+Speck.jpg,Tomato_Bacterial_spot,Tomato_Septoria_leaf_spot,0.26959953
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/07.17.18-Common_Tomato_Diseases_Canker-258x300.jpg,Tomato_Bacterial_spot,Pepper__bell___Bacterial_spot,0.9595889
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/Bacterial_spots563.jpg,Tomato_Bacterial_spot,Potato___Early_blight,0.8353747
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/Tom_Bact3.jpg,Tomato_Bacterial_spot,Tomato_Late_blight,0.992145
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/Tom_Bact7.jpg,Tomato_Bacterial_spot,Tomato_Septoria_leaf_spot,0.86912036
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/Tomato%2BBacterial%2BSpot%2Bon%2BLeaves.jpg,Tomato_Bacterial_spot,Potato___Early_blight,0.6660934
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/bact-spot-fig-1.jpg,Tomato_Bacterial_spot,Pepper__bell___Bacterial_spot,0.99976975
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/tomato_V8.jpg,Tomato_Bacterial_spot,Potato___Early_blight,0.7822504
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf bacterial spot/tomato_bacterial-speck_01_zoom.jpg,Tomato_Bacterial_spot,Tomato_Septoria_leaf_spot,0.999985
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/110822-206-Tomato-blight.jpg,Tomato_Late_blight,Tomato_Late_blight,0.99989855
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/18c.jpg,Tomato_Late_blight,Tomato_Late_blight,0.8358983
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/636368370164094909-late-blight-15-.jpg,Tomato_Late_blight,Tomato_Late_blight,0.8012786
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/70.jpg,Tomato_Late_blight,Tomato_Early_blight,0.9998648
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/E%29Tomato-late-blight-foliar.jpg,Tomato_Late_blight,Tomato_Late_blight,0.8419403
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/IMG_5808.jpg,Tomato_Late_blight,Tomato_Late_blight,0.7149673
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/LateBlt09_06.jpg,Tomato_Late_blight,Tomato_Early_blight,0.91504806
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/dsc_8148cs.jpg,Tomato_Late_blight,Potato___Late_blight,0.7416803
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/image.jpg,Tomato_Late_blight,Tomato_Late_blight,0.99970526
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf late blight/late_blight_tomato_leaf_spore1x1200.jpg,Tomato_Late_blight,Tomato_Leaf_Mold,0.9784814
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/9511.img.jpg,Tomato__Tomato_mosaic_virus,Tomato_Early_blight,0.94296277
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/D%29AlfMov.jpg,Tomato__Tomato_mosaic_virus,Tomato_Late_blight,0.7982446
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/Tomato-Mosaic-1wdr2jx-300x225.jpg,Tomato__Tomato_mosaic_virus,Tomato_Late_blight,0.528525
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/everystockphoto-21099455-l.jpg,Tomato__Tomato_mosaic_virus,Pepper__bell___healthy,0.7474125
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/ill-tomato-of-tomato-mosaic-virus-DBE17N.jpg,Tomato__Tomato_mosaic_virus,Tomato_Early_blight,0.9968528
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/page_2.jpg,Tomato__Tomato_mosaic_virus,Tomato__Tomato_YellowLeaf__Curl_Virus,0.74322766
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/tmv-tomato-34.jpg,Tomato__Tomato_mosaic_virus,Tomato_Septoria_leaf_spot,0.7704352
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/tmv-tomato-9.jpg,Tomato__Tomato_mosaic_virus,Tomato_Late_blight,0.9999763
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/toma_TMV.jpg,Tomato__Tomato_mosaic_virus,Tomato_Septoria_leaf_spot,0.58092034
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf mosaic virus/tomato_virus_04_zoom.jpg,Tomato__Tomato_mosaic_virus,Tomato_Leaf_Mold,0.45690742
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf yellow virus/11-40580_5.jpg,Tomato__Tomato_YellowLeaf__Curl_Virus,Tomato__Tomato_YellowLeaf__Curl_Virus,0.9989121
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf yellow virus/17fc47.jpg,Tomato__Tomato_YellowLeaf__Curl_Virus,Potato___Early_blight,0.6574019
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf yellow virus/8226402877_9abf151b5b_b.jpg,Tomato__Tomato_YellowLeaf__Curl_Virus,Tomato__Tomato_YellowLeaf__Curl_Virus,0.96457666
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf yellow virus/fwa2013313115151.jpg,Tomato__Tomato_YellowLeaf__Curl_Virus,Tomato__Tomato_YellowLeaf__Curl_Virus,0.92047834
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf yellow virus/glyphosate.jpg,Tomato__Tomato_YellowLeaf__Curl_Virus,Tomato_Bacterial_spot,0.98290277
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf yellow virus/tylcv-seminar-1-638.jpg,Tomato__Tomato_YellowLeaf__Curl_Virus,Tomato__Tomato_YellowLeaf__Curl_Virus,0.9562433
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf/1684.jpg,Tomato_healthy,Pepper__bell___healthy,0.50481427
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf/2013-08-20-06.jpg,Tomato_healthy,Tomato_Leaf_Mold,0.5513601
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf/90e2c0.jpg,Tomato_healthy,Tomato_Early_blight,0.9998554
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf/DSCN1015.JPG.jpg,Tomato_healthy,Tomato_Late_blight,0.99999774
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf/IMG_1246.jpg,Tomato_healthy,Tomato_Late_blight,0.99503565
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf/Tomato59.JPG.jpg,Tomato_healthy,Tomato_Early_blight,0.9871974
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf/Tomato_leaf.jpg,Tomato_healthy,Pepper__bell___healthy,0.89451456
+C:/l2f/data/processed/plantdoc/images/test/Tomato leaf/main-qimg-d9c2a93f60568485c989670d9bbf703b.jpg,Tomato_healthy,Tomato_Late_blight,0.5443908
+C:/l2f/data/processed/plantdoc/images/test/Tomato mold leaf/49%20Leafmold%20Bottom.jpg,Tomato_Leaf_Mold,Tomato_Late_blight,0.94547546
+C:/l2f/data/processed/plantdoc/images/test/Tomato mold leaf/50%20Leafmold%20Top.jpg,Tomato_Leaf_Mold,Tomato_Leaf_Mold,0.99950993
+C:/l2f/data/processed/plantdoc/images/test/Tomato mold leaf/BIGSD.jpg,Tomato_Leaf_Mold,Tomato_Early_blight,0.9202376
+C:/l2f/data/processed/plantdoc/images/test/Tomato mold leaf/black_leaf_mold_in_zina_tina.jpg,Tomato_Leaf_Mold,Tomato_Early_blight,0.98879856
+C:/l2f/data/processed/plantdoc/images/test/Tomato mold leaf/dscn6689.jpg,Tomato_Leaf_Mold,Tomato_Late_blight,0.43114805
+C:/l2f/data/processed/plantdoc/images/test/Tomato mold leaf/fungus-univ-of-minnesoeta.jpg,Tomato_Leaf_Mold,Tomato_Early_blight,0.8610688

@@ -1,0 +1,74 @@
+{
+  "run": "fix_vit_b16_multiclass_seed42",
+  "dataset": "plantdoc",
+  "split": "test",
+  "n": 92,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.8209026354648497,
+  "leaf_area_mean": 0.7618762391165705,
+  "cam_in_leaf_correct": 0.8889818576074415,
+  "cam_in_leaf_wrong": 0.7863049979825489,
+  "per_class": {
+    "Pepper__bell___Bacterial_spot": {
+      "cam_in_leaf": 0.9230370223522186,
+      "leaf_area": 0.7795808753188777,
+      "correct": 0.625
+    },
+    "Pepper__bell___healthy": {
+      "cam_in_leaf": 0.9764259681105614,
+      "leaf_area": 0.8484434789540817,
+      "correct": 0.75
+    },
+    "Potato___Early_blight": {
+      "cam_in_leaf": 0.9219338670372963,
+      "leaf_area": 0.7750443439094389,
+      "correct": 0.25
+    },
+    "Potato___Late_blight": {
+      "cam_in_leaf": 0.8832956608384848,
+      "leaf_area": 0.8676135004783163,
+      "correct": 0.0
+    },
+    "Tomato_Bacterial_spot": {
+      "cam_in_leaf": 0.8343528546392918,
+      "leaf_area": 0.7812774035395407,
+      "correct": 0.0
+    },
+    "Tomato_Early_blight": {
+      "cam_in_leaf": 0.7051762044429779,
+      "leaf_area": 0.6949288504464285,
+      "correct": 0.625
+    },
+    "Tomato_Late_blight": {
+      "cam_in_leaf": 0.6893863566219807,
+      "leaf_area": 0.7063910036670917,
+      "correct": 0.5
+    },
+    "Tomato_Leaf_Mold": {
+      "cam_in_leaf": 0.6175915747880936,
+      "leaf_area": 0.6066080729166666,
+      "correct": 0.16666666666666666
+    },
+    "Tomato_Septoria_leaf_spot": {
+      "cam_in_leaf": 0.8865229114890099,
+      "leaf_area": 0.8099738919005102,
+      "correct": 0.5
+    },
+    "Tomato__Tomato_YellowLeaf__Curl_Virus": {
+      "cam_in_leaf": 0.8586819618940353,
+      "leaf_area": 0.7836747980442178,
+      "correct": 0.5
+    },
+    "Tomato__Tomato_mosaic_virus": {
+      "cam_in_leaf": 0.7416811157017946,
+      "leaf_area": 0.7466667330994898,
+      "correct": 0.125
+    },
+    "Tomato_healthy": {
+      "cam_in_leaf": 0.7713631941005588,
+      "leaf_area": 0.7089445153061225,
+      "correct": 0.0
+    }
+  }
+}

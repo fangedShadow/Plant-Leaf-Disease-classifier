@@ -94,8 +94,3 @@ def load_json(path: str | Path) -> Any:
 
 def is_image(path: str | Path) -> bool:
     return Path(path).suffix.lower() in IMAGE_EXTENSIONS
-
-
-def to_posix_rel(path: str | Path, root: str | Path) -> str:
-    """Path relative to ``root`` with forward slashes, so split CSVs are identical on Windows and Linux."""
-    return Path(os.path.relpath(Path(path).resolve(), Path(root).resolve())).as_posix()

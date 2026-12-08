@@ -17,6 +17,23 @@ from lab2field.config import resolve_path
 from lab2field.utils import load_json
 
 FIX_ORDER = ["none", "heavy_aug", "segmentation", "transformer", "field_finetune", "combined"]
+MODEL_NAMES = {"resnet50": "ResNet-50", "efficientnet_b0": "EfficientNet-B0", "vit_b16": "ViT-B/16",
+               "dinov2_vitb14": "DINOv2"}
+
+
+def short_label(row: pd.Series) -> str:
+    """Figure label for a run, e.g. 'ResNet-50', '+Segmentation', 'DINOv2', '+10% plantdoc'."""
+    model = MODEL_NAMES.get(row["model"], row["model"])
+    fix = row["fix"]
+    if fix == "heavy_aug":
+        return "+Heavy aug"
+    if fix == "segmentation":
+        return "+Segmentation"
+    if fix == "field_finetune":
+        return f"+{int(round(100 * float(row['field_fraction'])))}% {row['field_dataset']}"
+    if fix == "combined":
+        return "Combined"
+    return model
 
 
 def collect_runs(runs_dir: str | Path = "results/runs", include_debug: bool = False) -> pd.DataFrame:
@@ -73,17 +90,22 @@ def plot_gap(long: pd.DataFrame, task: str, metric: str = "macro_f1", out: str |
     df = long[(long["task"] == task) & (long["split"] == "test")]
     if df.empty:
         return None
-    runs = list(dict.fromkeys(df["run"]))
+    meta = df.drop_duplicates("run").copy()
+    meta["_o"] = meta["fix"].map({f: i for i, f in enumerate(FIX_ORDER)}).fillna(len(FIX_ORDER))
+    meta["_base"] = ~((meta["fix"] == "none") & (meta["model"] == "resnet50"))  # ResNet-50 baseline first
+    meta = meta.sort_values(["_o", "_base", "field_fraction", "run"])
+    runs = list(meta["run"])
+    labels = [short_label(r) for _, r in meta.iterrows()]
     sets = ["in_domain"] + sorted(df.loc[df["domain"] == "cross_domain", "eval_dataset"].unique())
     width = 0.8 / len(sets)
-    fig, ax = plt.subplots(figsize=(max(6, 1.2 * len(runs)), 4))
+    fig, ax = plt.subplots(figsize=(max(6, 0.9 * len(runs)), 3.5))
     for k, s in enumerate(sets):
         sub = df[df["domain"] == "in_domain"] if s == "in_domain" else df[df["eval_dataset"] == s]
         sub = sub.set_index("run").reindex(runs)
         y = sub[metric].to_numpy()
         err = np.vstack([y - sub[f"{metric}_lo"].to_numpy(), sub[f"{metric}_hi"].to_numpy() - y])
         ax.bar(np.arange(len(runs)) + k * width, y, width, yerr=np.nan_to_num(err), capsize=2, label=s)
-    ax.set_xticks(np.arange(len(runs)) + width * (len(sets) - 1) / 2, runs, rotation=30, ha="right")
+    ax.set_xticks(np.arange(len(runs)) + width * (len(sets) - 1) / 2, labels, rotation=30, ha="right")
     ax.set_ylabel(metric.replace("_", "-"))
     ax.set_ylim(0, 1)
     ax.set_title(f"Lab-to-field gap ({task})")
