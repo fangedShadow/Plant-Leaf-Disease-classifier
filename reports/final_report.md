@@ -159,8 +159,8 @@ Table 2 — baselines, seed 42, test splits, 95% bootstrap CIs.
 | ResNet-50 | 0.995 [0.993, 0.998] | 0.985 [0.958, 0.997] | 0.255 [0.176, 0.333] | 0.204 [0.124, 0.268] |
 | EfficientNet-B0 | 0.994 [0.991, 0.997] | 0.977 [0.945, 0.995] | 0.265 [0.176, 0.353] | 0.216 [0.139, 0.279] |
 
-Across seeds (mean ± std, 3 seeds), PlantDoc macro-F1: ResNet-50 [[after Cycle 4]], EfficientNet-B0
-[[after Cycle 4]].
+Across seeds (mean ± std, 3 seeds), PlantDoc macro-F1: ResNet-50 0.227 ± 0.021, EfficientNet-B0
+0.228 ± 0.047 (lab macro-F1: 0.987 ± 0.004 and 0.987 ± 0.009).
 
 [[TEAM: describe the size of the gap in your own words; compare with Mohanty et al. 31.4% and PlantDoc's 39.87%.]]
 
@@ -171,14 +171,14 @@ baseline. † saw labelled PlantDoc *train* images.
 
 | Model | Lab acc | PlantDoc acc | PlantDoc macro-F1 | Δ macro-F1 [95% CI] | Macro-F1, 3 seeds |
 |---|---|---|---|---|---|
-| ResNet-50 (baseline) | 0.995 | 0.255 | 0.204 | — | [[after Cycle 4]] |
-| + heavy augmentation | 0.996 | 0.353 | 0.298 | +0.093 [+0.014, +0.169] | [[after Cycle 4]] |
-| + leaf segmentation | 0.992 | 0.382 | 0.327 | +0.123 [+0.043, +0.201] | [[after Cycle 4]] |
-| ViT-B/16 | 0.994 | 0.363 | 0.299 | +0.094 [+0.003, +0.177] | [[after Cycle 4]] |
-| DINOv2 ViT-B/14 | 0.999 | 0.373 | 0.287 | +0.083 [+0.000, +0.162] | [[after Cycle 4]] |
-| + 5% PlantDoc † | 0.737 | 0.343 | 0.319 | +0.114 [+0.021, +0.199] | [[after Cycle 4]] |
-| + 10% PlantDoc † | 0.734 | 0.441 | 0.428 | +0.224 [+0.122, +0.313] | [[after Cycle 4]] |
-| + 20% PlantDoc † | 0.764 | 0.422 | 0.401 | +0.197 [+0.090, +0.286] | [[after Cycle 4]] |
+| ResNet-50 (baseline) | 0.995 | 0.255 | 0.204 | — | 0.227 ± 0.021 |
+| + heavy augmentation | 0.996 | 0.353 | 0.298 | +0.093 [+0.014, +0.169] | 0.356 ± 0.056 |
+| + leaf segmentation | 0.992 | 0.382 | 0.327 | +0.123 [+0.043, +0.201] | 0.305 ± 0.026 |
+| ViT-B/16 | 0.994 | 0.363 | 0.299 | +0.094 [+0.003, +0.177] | 0.324 ± 0.024 |
+| DINOv2 ViT-B/14 | 0.999 | 0.373 | 0.287 | +0.083 [+0.000, +0.162] | 0.307 ± 0.017 |
+| + 5% PlantDoc † | 0.737 | 0.343 | 0.319 | +0.114 [+0.021, +0.199] | 0.338 ± 0.017 |
+| + 10% PlantDoc † | 0.734 | 0.441 | 0.428 | +0.224 [+0.122, +0.313] | 0.405 ± 0.062 |
+| + 20% PlantDoc † | 0.764 | 0.422 | 0.401 | +0.197 [+0.090, +0.286] | 0.402 ± 0.013 |
 
 After field fine-tuning the lab test accuracy is 0.73–0.76 (macro-F1 0.58–0.63): the fine-tuned model is
 trained on PlantDoc images only and is not re-trained on lab data.

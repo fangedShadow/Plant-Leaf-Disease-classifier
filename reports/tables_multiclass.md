@@ -102,3 +102,17 @@ leaf_area is what a uniform heatmap would score. Same seeded images for every mo
 | + field fine-tuning (5% plantdoc) | 48 | 13 | 0 | 100 | 43 |
 | + field fine-tuning (10% plantdoc) | 90 | 20 | 0 | 60 | 51 |
 | + field fine-tuning (20% plantdoc) | 173 | 34 | 2 | 30 | 15 |
+
+### Across seeds: mean ± standard deviation over training seeds
+
+| Model | seeds | plant_leaf_diseases acc | plant_leaf_diseases macro-F1 | plantdoc acc | plantdoc macro-F1 |
+|---|---|---|---|---|---|
+| ResNet-50 (baseline) | 0, 1, 42 | 0.996 ± 0.001 | 0.987 ± 0.004 | 0.275 ± 0.020 | 0.227 ± 0.021 |
+| EfficientNet-B0 | 0, 1, 42 | 0.996 ± 0.001 | 0.987 ± 0.009 | 0.278 ± 0.032 | 0.228 ± 0.047 |
+| + heavy augmentation | 0, 1, 42 | 0.990 ± 0.010 | 0.980 ± 0.022 | 0.399 ± 0.044 | 0.356 ± 0.056 |
+| + leaf segmentation | 0, 1, 42 | 0.989 ± 0.003 | 0.977 ± 0.006 | 0.376 ± 0.011 | 0.305 ± 0.026 |
+| DINOv2 ViT-B/14 | 0, 1, 42 | 0.996 ± 0.006 | 0.991 ± 0.011 | 0.386 ± 0.015 | 0.307 ± 0.017 |
+| ViT-B/16 | 0, 1, 42 | 0.997 ± 0.002 | 0.995 ± 0.002 | 0.389 ± 0.037 | 0.324 ± 0.024 |
+| + field fine-tuning (5% plantdoc) | 0, 1, 42 | 0.724 ± 0.024 | 0.593 ± 0.018 | 0.359 ± 0.015 | 0.338 ± 0.017 |
+| + field fine-tuning (10% plantdoc) | 0, 1, 42 | 0.736 ± 0.029 | 0.600 ± 0.033 | 0.415 ± 0.054 | 0.405 ± 0.062 |
+| + field fine-tuning (20% plantdoc) | 0, 1, 42 | 0.753 ± 0.029 | 0.622 ± 0.040 | 0.412 ± 0.017 | 0.402 ± 0.013 |

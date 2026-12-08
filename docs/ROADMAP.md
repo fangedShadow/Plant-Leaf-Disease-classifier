@@ -34,7 +34,7 @@ Everyone shares the final report. Weekly meeting to review results; group chat i
 (`docs/EXPERIMENT_LOG.md`). If the splits change after M0 review, rerun with `scripts/run_campaign.sh`.
 
 - [ ] Ariaan: smoke test (`scripts/smoke_test.py`) on each task. Multi-class ✅ (2026-12-03); binary waits for `leaves_binary` (Kaggle)
-- [ ] Ariaan: ResNet-50 binary + multi-class; EfficientNet binary + multi-class. Multi-class ✅ (seed 42; seeds 0 and 1 running)
+- [ ] Ariaan: ResNet-50 binary + multi-class; EfficientNet binary + multi-class. Multi-class ✅ (seeds 42, 0, 1)
 - [ ] Ariaan: first `results/benchmark.md` with the lab-to-field gap. Multi-class ✅; binary rows missing
 
 ### M2: Fixes (→ minimum goal, part 2)

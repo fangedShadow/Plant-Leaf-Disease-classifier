@@ -100,5 +100,25 @@ regenerate them from the checkpoints.
 
 Seeds 0 and 1 for every multi-class config (seed 42 = cycles 1–3). Fix 4 fine-tunes from the
 baseline of the same seed. The few-shot subsets are the same for every seed (fixed `fewshot_q`), so
-the spread reflects initialisation and data order only. Started 18:13; results are added to
-`reports/tables_multiclass.md` (across-seeds table) when it finishes.
+the spread reflects initialisation and data order only.
+
+Run 2026-12-07 18:13, paused after the seed-0 baseline and Fix 4 runs, resumed 23:40 (finished runs
+are skipped), done 2026-12-08 05:55. All 18 runs exited normally; no config changes in this cycle.
+
+PlantDoc test macro-F1 (n = 102) per seed:
+
+| Run | seed 42 | seed 0 | seed 1 | mean ± std |
+|---|---|---|---|---|
+| ResNet-50 | 0.204 | 0.233 | 0.245 | 0.227 ± 0.021 |
+| EfficientNet-B0 | 0.216 | 0.187 | 0.280 | 0.228 ± 0.047 |
+| + heavy augmentation | 0.298 | 0.410 | 0.359 | 0.356 ± 0.056 |
+| + leaf segmentation | 0.327 | 0.310 | 0.276 | 0.305 ± 0.026 |
+| ViT-B/16 | 0.299 | 0.326 | 0.347 | 0.324 ± 0.024 |
+| DINOv2 ViT-B/14 | 0.287 | 0.319 | 0.315 | 0.307 ± 0.017 |
+| Fix 4, 5% | 0.319 | 0.351 | 0.345 | 0.338 ± 0.017 |
+| Fix 4, 10% | 0.428 | 0.335 | 0.452 | 0.405 ± 0.062 |
+| Fix 4, 20% | 0.401 | 0.390 | 0.416 | 0.402 ± 0.013 |
+
+Lab-test numbers and accuracy: `reports/tables_multiclass.md` (across-seeds table). The other tables
+there, `results/benchmark.md` and the figures stay seed 42; `results/benchmark_long.csv` has every run.
+Grad-CAM was not repeated for seeds 0 and 1.

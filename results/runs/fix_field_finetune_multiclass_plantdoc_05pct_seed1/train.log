@@ -1,0 +1,110 @@
+2026-12-08 03:21:53,371 | INFO | Run fix_field_finetune_multiclass_plantdoc_05pct_seed1 on cuda
+2026-12-08 03:21:54,291 | INFO | Initialised from results/runs/baseline_resnet50_multiclass_seed1/best.pt (epoch 17)
+2026-12-08 03:21:54,501 | INFO | plantdoc/train: 64 of 112 images have no multiclass class and are excluded
+2026-12-08 03:21:54,506 | INFO | plantdoc/val: 16 of 29 images have no multiclass class and are excluded
+2026-12-08 03:21:54,508 | INFO | Train images: 48 | val images: 13
+2026-12-08 03:21:54,511 | INFO | min_steps=300 with 3 steps/epoch -> 100 epochs
+2026-12-08 03:22:42,288 | INFO | epoch 1 | train loss 4.0290 acc 0.3125 | val acc 0.1538 macro-F1 0.0889
+2026-12-08 03:22:42,826 | INFO | epoch 2 | train loss 4.3805 acc 0.3542 | val acc 0.2308 macro-F1 0.1389
+2026-12-08 03:22:43,262 | INFO | epoch 3 | train loss 3.6002 acc 0.4583 | val acc 0.3077 macro-F1 0.2278
+2026-12-08 03:22:43,723 | INFO | epoch 4 | train loss 3.4509 acc 0.3958 | val acc 0.3077 macro-F1 0.2361
+2026-12-08 03:22:44,220 | INFO | epoch 5 | train loss 2.6687 acc 0.4375 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:44,729 | INFO | epoch 6 | train loss 2.4194 acc 0.5000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:45,073 | INFO | epoch 7 | train loss 2.4218 acc 0.5000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:45,409 | INFO | epoch 8 | train loss 1.6722 acc 0.5833 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:45,781 | INFO | epoch 9 | train loss 1.8768 acc 0.4792 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:46,284 | INFO | epoch 10 | train loss 1.2613 acc 0.6667 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:46,632 | INFO | epoch 11 | train loss 1.4243 acc 0.6667 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:46,969 | INFO | epoch 12 | train loss 0.9905 acc 0.6667 | val acc 0.2308 macro-F1 0.1944
+2026-12-08 03:22:47,309 | INFO | epoch 13 | train loss 0.7460 acc 0.7917 | val acc 0.2308 macro-F1 0.2222
+2026-12-08 03:22:47,634 | INFO | epoch 14 | train loss 0.5636 acc 0.8125 | val acc 0.2308 macro-F1 0.2222
+2026-12-08 03:22:47,970 | INFO | epoch 15 | train loss 0.4454 acc 0.8542 | val acc 0.2308 macro-F1 0.2222
+2026-12-08 03:22:48,294 | INFO | epoch 16 | train loss 0.5746 acc 0.7292 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:48,615 | INFO | epoch 17 | train loss 0.4071 acc 0.8333 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:48,931 | INFO | epoch 18 | train loss 0.5122 acc 0.8542 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:49,252 | INFO | epoch 19 | train loss 0.2788 acc 0.9167 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:49,579 | INFO | epoch 20 | train loss 0.2912 acc 0.9167 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:49,905 | INFO | epoch 21 | train loss 0.2743 acc 0.9375 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:50,253 | INFO | epoch 22 | train loss 0.2457 acc 0.8958 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:50,603 | INFO | epoch 23 | train loss 0.0713 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:50,942 | INFO | epoch 24 | train loss 0.2236 acc 0.9375 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:51,269 | INFO | epoch 25 | train loss 0.0884 acc 0.9792 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:51,605 | INFO | epoch 26 | train loss 0.1401 acc 0.9375 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:51,918 | INFO | epoch 27 | train loss 0.0800 acc 0.9583 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:52,244 | INFO | epoch 28 | train loss 0.1147 acc 0.9583 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:52,601 | INFO | epoch 29 | train loss 0.0809 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:52,951 | INFO | epoch 30 | train loss 0.0338 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:53,292 | INFO | epoch 31 | train loss 0.0506 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:53,641 | INFO | epoch 32 | train loss 0.0212 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:53,994 | INFO | epoch 33 | train loss 0.0534 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:54,325 | INFO | epoch 34 | train loss 0.0283 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:54,661 | INFO | epoch 35 | train loss 0.0241 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:54,992 | INFO | epoch 36 | train loss 0.0080 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:55,332 | INFO | epoch 37 | train loss 0.0230 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:55,653 | INFO | epoch 38 | train loss 0.0227 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:55,984 | INFO | epoch 39 | train loss 0.0168 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:56,317 | INFO | epoch 40 | train loss 0.0249 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:56,656 | INFO | epoch 41 | train loss 0.0115 acc 1.0000 | val acc 0.3077 macro-F1 0.2778
+2026-12-08 03:22:56,998 | INFO | epoch 42 | train loss 0.0109 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:57,340 | INFO | epoch 43 | train loss 0.0817 acc 0.9583 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:57,687 | INFO | epoch 44 | train loss 0.0169 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:58,042 | INFO | epoch 45 | train loss 0.0414 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:58,375 | INFO | epoch 46 | train loss 0.0071 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:58,699 | INFO | epoch 47 | train loss 0.0215 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:59,042 | INFO | epoch 48 | train loss 0.0110 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:59,369 | INFO | epoch 49 | train loss 0.0788 acc 0.9792 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:59,675 | INFO | epoch 50 | train loss 0.0209 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:22:59,991 | INFO | epoch 51 | train loss 0.0136 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:00,311 | INFO | epoch 52 | train loss 0.0077 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:00,648 | INFO | epoch 53 | train loss 0.0228 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:00,968 | INFO | epoch 54 | train loss 0.0158 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:01,309 | INFO | epoch 55 | train loss 0.0180 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:01,647 | INFO | epoch 56 | train loss 0.0112 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:01,990 | INFO | epoch 57 | train loss 0.0137 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:02,333 | INFO | epoch 58 | train loss 0.0292 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:02,645 | INFO | epoch 59 | train loss 0.0149 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:02,946 | INFO | epoch 60 | train loss 0.0163 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:03,295 | INFO | epoch 61 | train loss 0.0048 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:03,629 | INFO | epoch 62 | train loss 0.0058 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:03,940 | INFO | epoch 63 | train loss 0.0138 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:04,265 | INFO | epoch 64 | train loss 0.0023 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:04,617 | INFO | epoch 65 | train loss 0.0088 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:04,938 | INFO | epoch 66 | train loss 0.0339 acc 0.9792 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:05,231 | INFO | epoch 67 | train loss 0.0121 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:05,572 | INFO | epoch 68 | train loss 0.0032 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:05,923 | INFO | epoch 69 | train loss 0.0050 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:06,268 | INFO | epoch 70 | train loss 0.0117 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:06,617 | INFO | epoch 71 | train loss 0.0053 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:06,960 | INFO | epoch 72 | train loss 0.0171 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:07,271 | INFO | epoch 73 | train loss 0.0197 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:07,565 | INFO | epoch 74 | train loss 0.0152 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:07,906 | INFO | epoch 75 | train loss 0.0073 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:08,250 | INFO | epoch 76 | train loss 0.0104 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:08,592 | INFO | epoch 77 | train loss 0.0261 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:08,930 | INFO | epoch 78 | train loss 0.0025 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:09,269 | INFO | epoch 79 | train loss 0.0156 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:09,611 | INFO | epoch 80 | train loss 0.0415 acc 0.9792 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:09,953 | INFO | epoch 81 | train loss 0.0019 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:10,285 | INFO | epoch 82 | train loss 0.0085 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:10,605 | INFO | epoch 83 | train loss 0.0037 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:10,951 | INFO | epoch 84 | train loss 0.0157 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:11,298 | INFO | epoch 85 | train loss 0.0597 acc 0.9792 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:11,603 | INFO | epoch 86 | train loss 0.0066 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:11,903 | INFO | epoch 87 | train loss 0.0013 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:12,242 | INFO | epoch 88 | train loss 0.0051 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:12,566 | INFO | epoch 89 | train loss 0.0029 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:12,908 | INFO | epoch 90 | train loss 0.0126 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:13,260 | INFO | epoch 91 | train loss 0.0068 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:13,600 | INFO | epoch 92 | train loss 0.0027 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:13,962 | INFO | epoch 93 | train loss 0.0067 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:14,288 | INFO | epoch 94 | train loss 0.0041 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:14,602 | INFO | epoch 95 | train loss 0.0243 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:14,914 | INFO | epoch 96 | train loss 0.0040 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:15,275 | INFO | epoch 97 | train loss 0.0073 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:15,617 | INFO | epoch 98 | train loss 0.0093 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:15,962 | INFO | epoch 99 | train loss 0.0554 acc 0.9792 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:16,292 | INFO | epoch 100 | train loss 0.0100 acc 1.0000 | val acc 0.3077 macro-F1 0.2500
+2026-12-08 03:23:16,293 | INFO | Best val macro_f1 = 0.2778; checkpoint at C:\Users\ariaa\UIUC_MCS\Fall_2026\CS444_Deep_Learning_Computer_Vision\Final_Project\Plant-Leaf-Disease-classifier\results\runs\fix_field_finetune_multiclass_plantdoc_05pct_seed1\best.pt
+2026-12-08 03:24:09,619 | INFO | plant_leaf_diseases      test   in_domain    n=2852  acc=0.6957 macro-F1=0.5868
+2026-12-08 03:24:09,623 | INFO | plantdoc/test: 134 of 236 images have no multiclass class and are excluded
+2026-12-08 03:24:54,706 | INFO | plantdoc                 test   cross_domain n=102   acc=0.3627 macro-F1=0.3449
