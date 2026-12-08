@@ -1,6 +1,8 @@
 #!/bin/bash
 # End-to-end order of operations, stage by stage. Read before running; each block can be run
 # on its own. On the cluster, swap `python scripts/train.py CFG` for `sbatch scripts/slurm/train.sbatch CFG`.
+# To run stages 1-3 of one task unattended (data dir, several seeds, report tables at the end),
+# use scripts/run_campaign.sh instead.
 set -euo pipefail
 
 # --- 0. Data (owner: Bhavpreet) -------------------------------------------------------
