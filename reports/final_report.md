@@ -71,9 +71,11 @@ PlantDoc numbers carry wide confidence intervals.
 ### 2.2 Data checks
 
 * **Overlap with PlantVillage.** The figshare set uses PlantVillage's exact folder names; a perceptual-hash
-  check (64-bit pHash, Hamming distance ≤ 6) found it to be PlantVillage images [[TODO: Bhavpreet — cite the
-  number from docs/DATASETS.md]]. This does not invalidate the benchmark (PlantVillage is lab data) but
-  makes our in-domain numbers directly comparable to [1].
+  check (64-bit pHash, Hamming distance ≤ 6) found a PlantVillage image with an identical hash for all
+  19,012 of its images, i.e. it is a subset of PlantVillage. This does not invalidate the benchmark
+  (PlantVillage is lab data) but makes our in-domain numbers directly comparable to [1]. Within the
+  figshare set, 101 of 2,852 test images (3.5%) have a near-duplicate in train/val (PlantVillage
+  photographs the same leaf several times); this affects only the in-domain numbers and is not corrected.
 * **Lab ↔ field leakage.** Only 1 of 2,576 PlantDoc images has a near-duplicate in the figshare set (a
   PlantDoc *train* image), so the cross-domain test is clean.
 * **PlantDoc train/test leakage.** 15 of the 236 official test images have a near-duplicate in PlantDoc
@@ -92,7 +94,8 @@ DINOv2 ViT-B/14 (`vit_base_patch14_dinov2.lvd142m`, self-supervised on LVD-142M 
 Fix 3. We wrote our own training loop (`src/lab2field/engine/trainer.py`): AdamW (weight decay 0.05, head
 learning rate ×10), linear warm-up then cosine decay, mixed precision, gradient clipping at 1.0, up to 30
 epochs with early stopping (patience 7) on **validation macro-F1 of the training domain**. Inputs are
-224×224; training uses random resized crops and horizontal flips ("standard" policy).
+224×224; training uses random resized crops and horizontal flips ("standard" policy). DINOv2 uses
+gradient checkpointing to fit in 8 GB of GPU memory (identical gradients, recomputed activations).
 
 ### 2.4 The four fixes
 
@@ -111,17 +114,21 @@ Each fix changes one configuration block relative to the ResNet-50 baseline of t
    passes the colour threshold.
 3. **Transformer backbone** (`model.name`): ViT-B/16 (lr 5e-5) or DINOv2 ViT-B/14 (lr 2e-5); the lower
    learning rate is the only other change, as is standard for fine-tuning transformers.
-4. **Field fine-tuning** (`field_data`): start from the baseline checkpoint and fine-tune for up to 15
-   epochs (lr 1e-4) on a nested, stratified 5%, 10% or 20% subset of PlantDoc *train*; the checkpoint is
-   selected on the same-fraction PlantDoc *val* subset (a realistic setting: with 5% labelled field data,
-   only 5% is available for validation too). The field *test* split is never used for training or selection.
+4. **Field fine-tuning** (`field_data`): start from the baseline checkpoint of the same seed and fine-tune
+   (lr 1e-4, batch 16) on a nested, stratified 5%, 10% or 20% subset of PlantDoc *train* (48, 90 and 173
+   mapped images), for at least 300 optimizer steps and without early stopping (100, 60 and 30 epochs); the
+   checkpoint is selected on the same-fraction PlantDoc *val* subset (13, 20 and 34 images: with 5% labelled
+   field data, only 5% is available for validation too). The field *test* split is never used for training
+   or selection.
 
 ### 2.5 Evaluation protocol
 
 * Every model is evaluated on the fixed **test** split of its training domain (in-domain) and of every
   field dataset that shares its label space (cross-domain). The field test split is never used for tuning.
 * Metrics: top-1 accuracy and macro-F1 over the classes present in each test set. 95% confidence intervals
-  come from 1,000 bootstrap resamples of the test images.
+  come from 1,000 bootstrap resamples of the test images. Differences to the ResNet-50 baseline use a
+  paired bootstrap (2,000 resamples of the same test images for both models). Repeats with seeds 0 and 1
+  change only initialisation and data order (same splits, same few-shot subsets).
 * Grad-CAM [7] on the last convolutional stage (CNNs) or the last block's tokens (ViTs), on a fixed seeded
   sample of test images per class. As there are no lesion masks, we report `cam_in_leaf`: the share of
   heatmap energy inside the colour-threshold leaf mask, next to the leaf's share of the image (`leaf_area`).
@@ -131,27 +138,107 @@ Each fix changes one configuration block relative to the ResNet-50 baseline of t
 
 ### 3.1 Experimental setup [NUMBERS]
 
-[[TODO: fill after runs — hardware, run time, number of runs, seeds]]
+Multi-class task only; the binary task needs the Kaggle datasets and is [[TODO: binary runs]]. Nine
+configurations (two baselines, heavy augmentation, segmentation, ViT-B/16, DINOv2, field fine-tuning at
+5/10/20%), each trained with seed 42 and repeated with seeds 0 and 1 (27 runs). Training: 13,308 lab
+images (validation 2,852); test: 2,852 lab images and the 102 PlantDoc test images of mapped classes.
+Hardware: one laptop GPU (NVIDIA RTX 5060 Laptop, 8 GB), PyTorch 2.11, CUDA 12.8. Median time per epoch:
+EfficientNet-B0 29 s, ResNet-50 50 s, ViT-B/16 119 s, DINOv2 204 s; a field fine-tuning run takes 1–2
+minutes. The lab-trained runs stopped early or reached the 30-epoch cap (epochs and best epochs in
+`reports/tables_multiclass.md`).
+Training is deterministic for a fixed seed: rerunning the 10% fine-tuning run reproduced every test
+number to four decimals. All numbers below are from `reports/tables_multiclass.md`, generated by
+`scripts/report_tables.py`.
 
 ### 3.2 The lab-to-field gap (Stage 1) [NUMBERS]
 
-[[TODO: Table 2 — baseline in-domain vs PlantDoc, accuracy and macro-F1 with 95% CIs]]
+Table 2 — baselines, seed 42, test splits, 95% bootstrap CIs.
+
+| Model | Lab acc | Lab macro-F1 | PlantDoc acc | PlantDoc macro-F1 |
+|---|---|---|---|---|
+| ResNet-50 | 0.995 [0.993, 0.998] | 0.985 [0.958, 0.997] | 0.255 [0.176, 0.333] | 0.204 [0.124, 0.268] |
+| EfficientNet-B0 | 0.994 [0.991, 0.997] | 0.977 [0.945, 0.995] | 0.265 [0.176, 0.353] | 0.216 [0.139, 0.279] |
+
+Across seeds (mean ± std, 3 seeds), PlantDoc macro-F1: ResNet-50 [[after Cycle 4]], EfficientNet-B0
+[[after Cycle 4]].
 
 [[TEAM: describe the size of the gap in your own words; compare with Mohanty et al. 31.4% and PlantDoc's 39.87%.]]
 
 ### 3.3 Fixes, one at a time (Stage 2) [NUMBERS]
 
-[[TODO: Table 3 — each fix vs baseline on PlantDoc; Figure — gap bars; Figure — few-shot curve]]
+Table 3 — each fix on PlantDoc test (n = 102), seed 42. Δ: paired bootstrap difference to the ResNet-50
+baseline. † saw labelled PlantDoc *train* images.
 
-[[TEAM: which fixes help, by how much, and is the difference larger than the CI?]]
+| Model | Lab acc | PlantDoc acc | PlantDoc macro-F1 | Δ macro-F1 [95% CI] | Macro-F1, 3 seeds |
+|---|---|---|---|---|---|
+| ResNet-50 (baseline) | 0.995 | 0.255 | 0.204 | — | [[after Cycle 4]] |
+| + heavy augmentation | 0.996 | 0.353 | 0.298 | +0.093 [+0.014, +0.169] | [[after Cycle 4]] |
+| + leaf segmentation | 0.992 | 0.382 | 0.327 | +0.123 [+0.043, +0.201] | [[after Cycle 4]] |
+| ViT-B/16 | 0.994 | 0.363 | 0.299 | +0.094 [+0.003, +0.177] | [[after Cycle 4]] |
+| DINOv2 ViT-B/14 | 0.999 | 0.373 | 0.287 | +0.083 [+0.000, +0.162] | [[after Cycle 4]] |
+| + 5% PlantDoc † | 0.737 | 0.343 | 0.319 | +0.114 [+0.021, +0.199] | [[after Cycle 4]] |
+| + 10% PlantDoc † | 0.734 | 0.441 | 0.428 | +0.224 [+0.122, +0.313] | [[after Cycle 4]] |
+| + 20% PlantDoc † | 0.764 | 0.422 | 0.401 | +0.197 [+0.090, +0.286] | [[after Cycle 4]] |
+
+After field fine-tuning the lab test accuracy is 0.73–0.76 (macro-F1 0.58–0.63): the fine-tuned model is
+trained on PlantDoc images only and is not re-trained on lab data.
+
+![Lab-to-field gap](figures/gap_multiclass.png)
+*Figure 1 — macro-F1 on the lab test split and on PlantDoc test, with 95% CIs (seed 42).*
+
+![Few-shot curve](figures/fewshot_multiclass.png)
+*Figure 2 — PlantDoc macro-F1 against the share of PlantDoc train images used for fine-tuning (0% = baseline).*
+
+[[TEAM: which fixes help, by how much, and is the difference larger than the CI and the seed spread?]]
 
 ### 3.4 Where do the models look? (Stage 3) [NUMBERS]
 
-[[TODO: Table 4 — cam_in_leaf vs leaf_area per model; Figure — Grad-CAM grid]]
+Table 4 — Grad-CAM energy inside the colour-threshold leaf mask (`cam_in_leaf`), on 8 seeded test images
+per class (lab: 119, PlantDoc: 92; the same images for every model). A heatmap spread uniformly over the
+image would score `leaf_area`: 0.529 (lab) and 0.762 (PlantDoc).
+
+| Model | Lab `cam_in_leaf` | PlantDoc `cam_in_leaf` | PlantDoc, correct / wrong predictions |
+|---|---|---|---|
+| ResNet-50 (baseline) | 0.782 | 0.811 | 0.890 / 0.785 |
+| EfficientNet-B0 | 0.636 | 0.805 | 0.853 / 0.788 |
+| + heavy augmentation | 0.822 | 0.857 | 0.927 / 0.824 |
+| + leaf segmentation | 0.861 | 0.899 | 0.933 / 0.881 |
+| ViT-B/16 | 0.667 | 0.821 | 0.889 / 0.786 |
+| DINOv2 ViT-B/14 | 0.583 | 0.788 | 0.818 / 0.772 |
+| + 5% PlantDoc | 0.785 | 0.867 | 0.946 / 0.829 |
+| + 10% PlantDoc | 0.765 | 0.855 | 0.893 / 0.827 |
+| + 20% PlantDoc | 0.759 | 0.852 | 0.916 / 0.809 |
+
+![Grad-CAM comparison](figures/gradcam_compare_plantdoc.png)
+*Figure 3 — Grad-CAM on one PlantDoc test image per class (seeded), for six models; ✓/✗ = correct/wrong.*
+
+[[TEAM: interpret; note the mask limitation from §2.4 (green foliage behind the leaf counts as leaf).]]
 
 ### 3.5 Per-class errors [NUMBERS]
 
-[[TODO: confusion matrix figure; per-class F1 table]]
+Table 5 — per-class F1 on PlantDoc test, seed 42 (support = test images of the class).
+
+| Class | n | R50 | EffB0 | +Aug | +Seg | ViT | DINOv2 | +5% | +10% | +20% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Pepper bacterial spot | 9 | 0.29 | 0.15 | 0.74 | 0.35 | 0.57 | 0.56 | 0.56 | 0.62 | 0.59 |
+| Pepper healthy | 8 | 0.40 | 0.42 | 0.78 | 0.84 | 0.44 | 0.59 | 0.67 | 0.78 | 0.80 |
+| Potato early blight | 8 | 0.15 | 0.31 | 0.33 | 0.40 | 0.33 | 0.00 | 0.20 | 0.29 | 0.40 |
+| Potato late blight | 8 | 0.31 | 0.00 | 0.15 | 0.18 | 0.00 | 0.31 | 0.25 | 0.24 | 0.24 |
+| Tomato bacterial spot | 9 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.12 | 0.25 | 0.22 |
+| Tomato early blight | 9 | 0.43 | 0.34 | 0.33 | 0.40 | 0.44 | 0.48 | 0.43 | 0.40 | 0.38 |
+| Tomato late blight | 10 | 0.12 | 0.21 | 0.26 | 0.38 | 0.40 | 0.38 | 0.27 | 0.33 | 0.29 |
+| Tomato leaf mold | 6 | 0.00 | 0.25 | 0.00 | 0.17 | 0.25 | 0.00 | 0.13 | 0.50 | 0.50 |
+| Tomato Septoria leaf spot | 11 | 0.39 | 0.41 | 0.61 | 0.48 | 0.50 | 0.40 | 0.46 | 0.53 | 0.52 |
+| Tomato yellow leaf curl virus | 6 | 0.36 | 0.50 | 0.22 | 0.73 | 0.46 | 0.55 | 0.43 | 0.57 | 0.50 |
+| Tomato mosaic virus | 10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.00 | 0.31 | 0.43 | 0.17 |
+| Tomato healthy | 8 | 0.00 | 0.00 | 0.15 | 0.00 | 0.00 | 0.00 | 0.00 | 0.20 | 0.22 |
+
+The ResNet-50 baseline assigns 76 of the 102 PlantDoc test images to three classes (tomato early blight
+28, Septoria leaf spot 25, late blight 23; these classes have 30 test images together) and never predicts
+tomato mosaic virus or tomato healthy. After fine-tuning on 10% PlantDoc the same three classes receive
+39 predictions. Full counts: `reports/tables_multiclass.md`; confusion matrices: `reports/figures/confusion/`.
+
+[[TEAM: interpret the per-class pattern.]]
 
 ## 4. Discussion and conclusions [TEAM]
 
