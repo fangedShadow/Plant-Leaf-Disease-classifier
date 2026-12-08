@@ -35,7 +35,7 @@ class FrameStats:
     mapped: int      # rows that map into the task's label space
     excluded: int    # rows dropped because their label has no counterpart
     used: int = -1   # rows actually used (< mapped only when a debug image limit is set)
-    leakage_excluded: int = 0  # train/val rows skipped as near-duplicates of test images
+    leakage_excluded: int = 0  # confirmed cross-split copies skipped using the exclusion list
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
@@ -66,12 +66,12 @@ def load_task_frame(dataset: str, split: str, label_map: LabelMap, splits_dir: s
     spec = get_spec(dataset)
     df = select(load_splits(dataset, splits_dir), split, fraction)
     leaked = 0
-    if split != "test":  # train/val near-duplicates of test images (check_overlap.py --write-exclude)
+    if split != "test":  # reviewed cross-split copies (priority test > val > train)
         drop = df["image_id"].astype(str).isin(load_exclusions(dataset, splits_dir))
         leaked = int(drop.sum())
         df = df[~drop]
         if leaked:
-            log.info("%s/%s: %d images skipped as near-duplicates of test images", dataset, split, leaked)
+            log.info("%s/%s: %d images skipped by the cross-split exclusion list", dataset, split, leaked)
     df = df.assign(target=label_map.map_series(dataset, df["label"], spec.is_multilabel))
     mapped = df.dropna(subset=["target"]).astype({"target": int}).reset_index(drop=True)
     used = limit_images(mapped, max_images, seed)
