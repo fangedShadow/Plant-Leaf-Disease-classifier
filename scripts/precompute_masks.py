@@ -63,7 +63,8 @@ def main() -> None:
             if p in preview:
                 prev_dir.mkdir(parents=True, exist_ok=True)
                 side = np.concatenate([np.asarray(img), np.asarray(apply_mask(img, mask))], axis=1)
-                Image.fromarray(side).save(prev_dir / (Path(p).stem + ".jpg"))
+                # short name: PlantDoc stems reach 100 characters, too long for Windows paths here
+                Image.fromarray(side).save(prev_dir / (Path(p).stem[:60] + ".jpg"))
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ from torch.utils.data import Dataset
 from lab2field.config import REPO_ROOT
 from lab2field.data.label_maps import LabelMap
 from lab2field.data.registry import get_spec
-from lab2field.data.splits import load_splits, select
+from lab2field.data.splits import load_exclusions, load_splits, select
 from lab2field.data.transforms import IMAGENET_MEAN, RandomBackground
 from lab2field.segmentation import apply_mask, get_mask
 from lab2field.utils import get_logger
@@ -35,6 +35,7 @@ class FrameStats:
     mapped: int      # rows that map into the task's label space
     excluded: int    # rows dropped because their label has no counterpart
     used: int = -1   # rows actually used (< mapped only when a debug image limit is set)
+    leakage_excluded: int = 0  # train/val rows skipped as near-duplicates of test images
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
@@ -64,10 +65,17 @@ def load_task_frame(dataset: str, split: str, label_map: LabelMap, splits_dir: s
     """
     spec = get_spec(dataset)
     df = select(load_splits(dataset, splits_dir), split, fraction)
+    leaked = 0
+    if split != "test":  # train/val near-duplicates of test images (check_overlap.py --write-exclude)
+        drop = df["image_id"].astype(str).isin(load_exclusions(dataset, splits_dir))
+        leaked = int(drop.sum())
+        df = df[~drop]
+        if leaked:
+            log.info("%s/%s: %d images skipped as near-duplicates of test images", dataset, split, leaked)
     df = df.assign(target=label_map.map_series(dataset, df["label"], spec.is_multilabel))
     mapped = df.dropna(subset=["target"]).astype({"target": int}).reset_index(drop=True)
     used = limit_images(mapped, max_images, seed)
-    stats = FrameStats(dataset, split, len(df), len(mapped), len(df) - len(mapped), len(used))
+    stats = FrameStats(dataset, split, len(df), len(mapped), len(df) - len(mapped), len(used), leaked)
     if stats.excluded:
         log.info("%s/%s: %d of %d images have no %s class and are excluded",
                  dataset, split, stats.excluded, stats.total, label_map.name)

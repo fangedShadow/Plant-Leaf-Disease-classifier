@@ -20,6 +20,6 @@ a colour-threshold mask and pastes it onto a random crop of an image from this f
 
 | Source | # images | License | Added by |
 |--------|----------|---------|----------|
-|        |          |         |          |
+| [Describable Textures Dataset (DTD)](https://www.robots.ox.ac.uk/~vgg/data/dtd/), Cimpoi et al. CVPR 2014; all 47 categories, no selection. Download: `python -c "from torchvision.datasets import DTD; DTD('data/backgrounds', download=True)"` | 5,640 | Research use (see DTD page) | Ariaan, 2026-12-07, **provisional**: used for the local Fix 1 runs; Bhavpreet to confirm (D8) |
 
 The folder contents are git-ignored. Only this README is committed.

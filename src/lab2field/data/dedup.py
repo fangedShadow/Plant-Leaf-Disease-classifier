@@ -101,3 +101,30 @@ def split_overlap_report(frame: pd.DataFrame, threshold: int = 6, workers: int =
     val_pairs, summary["val_vs_train"] = compare("val", ["train"])
     summary["n_split_images_with_match"] = len(test_pairs) + len(val_pairs)
     return pd.concat([test_pairs, val_pairs], ignore_index=True), summary
+
+
+def leakage_exclusions(frame: pd.DataFrame, threshold: int = 6, workers: int = 8,
+                       hashes: np.ndarray | None = None) -> pd.DataFrame:
+    """Train/val images that are near-duplicates of *any* test image (the test split is kept).
+
+    Unlike ``split_overlap_report`` (closest match per test image), this lists every train/val
+    image within ``threshold`` of some test image, so none of them can be used for training or
+    checkpoint selection. Columns: image_id, split, hamming, test_image_id, test_label, label.
+    """
+    if hashes is None:
+        hashes = hash_paths(frame["path"].tolist(), workers)
+    test = frame["split"].eq("test").to_numpy()
+    rest = ~test
+    cols = ["image_id", "split", "label", "hamming", "test_image_id", "test_label"]
+    if not test.any() or not rest.any():
+        return pd.DataFrame(columns=cols)
+    d = hamming_matrix(hashes[rest], hashes[test])  # (n_rest, n_test)
+    nearest = d.argmin(axis=1)
+    dist = d[np.arange(len(nearest)), nearest]
+    hit = dist <= threshold
+    rest_rows, test_rows = frame[rest].reset_index(drop=True), frame[test].reset_index(drop=True)
+    out = rest_rows.loc[hit, ["image_id", "split", "label"]].reset_index(drop=True)
+    out["hamming"] = dist[hit].astype(int)
+    out["test_image_id"] = test_rows["image_id"].to_numpy()[nearest[hit]]
+    out["test_label"] = test_rows["label"].to_numpy()[nearest[hit]]
+    return out[cols]

@@ -23,6 +23,18 @@ def load_splits(name: str, splits_dir: str | Path = "data/splits") -> pd.DataFra
     return pd.read_csv(path, keep_default_na=False, na_values={"fewshot_q": [""]})
 
 
+def exclude_path(name: str, splits_dir: str | Path = "data/splits") -> Path:
+    """Optional list of train/val images to skip (written by check_overlap.py --write-exclude)."""
+    return resolve_path(splits_dir) / f"{name}_exclude.csv"
+
+
+def load_exclusions(name: str, splits_dir: str | Path = "data/splits") -> set[str]:
+    path = exclude_path(name, splits_dir)
+    if not path.exists():
+        return set()
+    return set(pd.read_csv(path)["image_id"].astype(str))
+
+
 def select(df: pd.DataFrame, split: str, fraction: float | None = None) -> pd.DataFrame:
     """Rows of one split, optionally restricted to the nested few-shot subset."""
     out = df[df["split"] == split]

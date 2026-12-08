@@ -101,11 +101,12 @@ Completed overlap checks and outstanding checks:
 |---|---:|---:|---|
 | plant_leaf_diseases vs. PlantVillage | 19,012 vs. 54,305 | 19,012 (100%) | All nearest matches have identical pHash; see `results/overlap/plant_leaf_diseases_vs_plantvillage_summary.json` |
 | leaves_binary vs. PlantVillage | 4,502 vs. 54,305 | 22 candidates (0.49%) | No identical pHash matches; visually inspected examples were different leaves, so do not infer PlantVillage overlap from this count |
-| Leakage: plantdoc train+val vs. test | | | |
+| Lab vs. field: plantdoc vs. plant_leaf_diseases | 2,576 vs. 19,012 | 1 (0.04%) | One PlantDoc *train* image (`TomatoLateBlightTop.jpg`, Hamming 6); no test image. Cross-domain numbers are not inflated by lab overlap (2026-12-07) |
+| Leakage: plantdoc train+val vs. test | 236 vs. 2,340 | 15 test images (6.4%) | 13 identical hashes. 16 train/val images are within the threshold of a test image; **10 of them carry a different label from their test copy** (e.g. tomato vs. potato early blight). They are listed in `<splits_dir>/plantdoc_exclude.csv` (`check_overlap.py --leakage plantdoc --write-exclude`) and skipped for training/validation; the official test split is unchanged (2026-12-07) |
+| Leakage: plant_leaf_diseases train+val vs. test | 2,852 vs. 16,160 | 101 test images (3.5%) | 2 identical hashes; PlantVillage photographs the same leaf several times. Affects only the in-domain sanity check; not excluded (2026-12-07) |
 | Leakage: plant_pathology_2021 | | | |
 | Leakage: cassava | | | |
 | Leakage: leaves_binary | | | |
-| Leakage: plant_leaf_diseases | | | |
 
 If a lab set has near-duplicates *within itself* across our train/test split, the in-domain number is inflated. Either drop the duplicates before `dataset_loader.py` or group them into the same split, and note it here.
 

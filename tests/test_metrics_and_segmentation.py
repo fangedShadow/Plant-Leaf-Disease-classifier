@@ -40,3 +40,24 @@ def test_hamming_and_duplicates():
     assert hamming_matrix(a, b).tolist() == [[1, 64], [3, 60]]
     pairs = find_near_duplicates(a, b, threshold=3)
     assert pairs[["idx_a", "idx_b", "hamming"]].values.tolist() == [[0, 0, 1], [1, 0, 3]]
+
+
+def test_leakage_exclusions_lists_every_train_val_copy_of_a_test_image():
+    import numpy as np
+    import pandas as pd
+
+    from lab2field.data.dedup import leakage_exclusions
+
+    frame = pd.DataFrame({
+        "image_id": ["t0", "t1", "a", "b", "c", "d"],
+        "split": ["test", "test", "train", "train", "val", "train"],
+        "label": ["x", "y", "x", "z", "x", "y"],
+        "path": [""] * 6,
+    })
+    #                  t0      t1        a (=t0)  b (far)  c (~t0)  d (~t1)
+    hashes = np.array([0, 0xFFFF0000, 0, 0x0F0F0F0F0F0F, 0b111, 0xFFFF0001], dtype=np.uint64)
+    out = leakage_exclusions(frame, threshold=6, hashes=hashes)
+    assert out["image_id"].tolist() == ["a", "c", "d"]  # every copy, not just the closest one
+    assert out["test_image_id"].tolist() == ["t0", "t0", "t1"]
+    assert out["hamming"].tolist() == [0, 3, 1]
+    assert out.loc[out["image_id"] == "d", "label"].item() == "y"
