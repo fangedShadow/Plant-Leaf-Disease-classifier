@@ -103,6 +103,9 @@ def train(cfg: dict, device: str | None = None) -> Path:
     mcfg = cfg["model"]
     model = build_model(mcfg["name"], label_map.num_classes, mcfg.get("pretrained", True),
                         mcfg.get("drop_rate", 0.0), mcfg.get("freeze_backbone", False))
+    if mcfg.get("grad_checkpointing"):  # same gradients, less memory (recomputes activations); training only
+        model.set_grad_checkpointing(True)
+        log.info("Gradient checkpointing on")
 
     fd = cfg.get("field_data", {}) or {}
     if fd.get("enabled") and fd.get("mode", "finetune") == "finetune":
@@ -147,6 +150,9 @@ def train(cfg: dict, device: str | None = None) -> Path:
                                     label_smoothing=tcfg.get("label_smoothing", 0.0))
     optimizer = torch.optim.AdamW(param_groups(model, tcfg["lr"], tcfg["weight_decay"], tcfg.get("head_lr_mult", 1.0)))
     epochs = int(tcfg["epochs"])
+    if tcfg.get("min_steps"):  # tiny training sets (few-shot field data): train for at least this many steps
+        epochs = max(epochs, math.ceil(int(tcfg["min_steps"]) / len(train_loader)))
+        log.info("min_steps=%s with %d steps/epoch -> %d epochs", tcfg["min_steps"], len(train_loader), epochs)
     total_steps = epochs * len(train_loader)
     scheduler = torch.optim.lr_scheduler.LambdaLR(
         optimizer, _lr_lambda(total_steps, int(tcfg.get("warmup_epochs", 0)) * len(train_loader)))

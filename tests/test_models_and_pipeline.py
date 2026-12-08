@@ -84,6 +84,13 @@ def test_end_to_end_tiny_run(tmp_path, make_leaf, monkeypatch):
     assert run_dir.name in runs and smoke_dir.name not in runs
     assert smoke_dir.name in set(collect_runs(tmp_path / "runs", include_debug=True)["run"])
 
+    # min_steps: 12 train images / batch 4 = 3 steps per epoch, so 7 steps need 3 epochs.
+    cfg["debug"] = {"max_images_per_split": None}
+    cfg["train"].update(min_steps=7, early_stopping_patience=100)
+    cfg["output_dir"] = (tmp_path / "runs_min_steps").as_posix()
+    steps_dir = train(cfg, device="cpu")
+    assert len(pd.read_csv(steps_dir / "history.csv")) == 3
+
 
 def test_limit_images_is_deterministic_and_round_robin():
     from lab2field.data.dataset import limit_images
@@ -95,3 +102,18 @@ def test_limit_images_is_deterministic_and_round_robin():
     counts = a["target"].value_counts().to_dict()
     assert counts[2] == 2 and min(counts[0], counts[1]) == 3  # round-robin; class 2 has only 2 images
     assert limit_images(frame, None) is frame and len(limit_images(frame, 100)) == 30
+
+
+def test_exclusion_list_drops_train_val_rows_but_never_test(tmp_path):
+    from lab2field.data.dataset import load_task_frame
+    from lab2field.data.label_maps import LabelMap
+
+    rows = [{"image_id": f"{s}/{i}.jpg", "path": f"{s}/{i}.jpg", "label": "Tomato leaf", "split": s,
+             "fewshot_q": 0.0 if s != "test" else float("nan")} for s in ("train", "test") for i in range(4)]
+    pd.DataFrame(rows).to_csv(tmp_path / "plantdoc.csv", index=False)
+    pd.DataFrame({"image_id": ["train/1.jpg", "test/2.jpg"]}).to_csv(tmp_path / "plantdoc_exclude.csv", index=False)
+    lm = LabelMap.from_yaml("configs/label_maps/binary.yaml")
+    train, stats = load_task_frame("plantdoc", "train", lm, tmp_path)
+    assert "train/1.jpg" not in set(train["image_id"]) and len(train) == 3 and stats.leakage_excluded == 1
+    test, stats = load_task_frame("plantdoc", "test", lm, tmp_path)
+    assert len(test) == 4 and stats.leakage_excluded == 0  # the test split is never changed
