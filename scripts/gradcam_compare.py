@@ -35,11 +35,8 @@ from lab2field.data.transforms import build_transforms  # noqa: E402
 from lab2field.engine import load_checkpoint  # noqa: E402
 from lab2field.explain import GradCamExplainer, denormalize, overlay  # noqa: E402
 from lab2field.models import normalization  # noqa: E402
+from lab2field.reporting import INK, pretty_class  # noqa: E402
 from lab2field.utils import get_device  # noqa: E402
-
-
-def short(name: str) -> str:
-    return name.replace("Tomato__Tomato_", "Tomato_").replace("Pepper__bell___", "Pepper_").replace("___", "_")
 
 
 def main() -> None:
@@ -88,17 +85,18 @@ def main() -> None:
     for i in range(n_rows):
         truth = label_map.classes[int(sample.loc[i, "target"])]
         axes[i, 0].imshow(columns[0][i][0])
-        axes[i, 0].set_title(f"true: {short(truth)}", fontsize=6.5)
+        axes[i, 0].set_title(f"true: {pretty_class(truth)}", fontsize=6.5, color=INK)
         for j, col in enumerate(columns, start=1):
             _, ov, pred = col[i]
             axes[i, j].imshow(ov)
             ok = pred == truth
-            axes[i, j].set_title(("✓ " if ok else "✗ ") + short(pred), fontsize=6.5,
+            axes[i, j].set_title(("✓ " if ok else "✗ ") + pretty_class(pred), fontsize=6.5,
                                  color="#1a7f37" if ok else "#b42318")
         for ax in axes[i]:
             ax.axis("off")
-    for j, t in enumerate(["input"] + titles):
-        axes[0, j].annotate(t, (0.5, 1.28), xycoords="axes fraction", ha="center", fontsize=8, weight="bold")
+    for j, t in enumerate(["Input"] + titles):
+        axes[0, j].annotate(t, (0.5, 1.17), xycoords="axes fraction", ha="center", fontsize=8, weight="bold",
+                            color=INK)
     fig.tight_layout()
     out = resolve_path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

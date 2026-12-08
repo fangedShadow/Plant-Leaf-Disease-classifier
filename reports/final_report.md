@@ -184,10 +184,10 @@ After field fine-tuning the lab test accuracy is 0.73–0.76 (macro-F1 0.58–0.
 trained on PlantDoc images only and is not re-trained on lab data.
 
 ![Lab-to-field gap](figures/gap_multiclass.png)
-*Figure 1 — macro-F1 on the lab test split and on PlantDoc test, with 95% CIs (seed 42).*
+*Figure 1 — macro-F1 on the lab test split and on PlantDoc test. Bars: mean over seeds 42, 0 and 1; whiskers: ±1 SD over seeds; dots: single seeds. Test-set bootstrap 95% CIs (seed 42) are in Tables 2–3.*
 
 ![Few-shot curve](figures/fewshot_multiclass.png)
-*Figure 2 — PlantDoc macro-F1 against the share of PlantDoc train images used for fine-tuning (0% = baseline).*
+*Figure 2 — PlantDoc test macro-F1 against the share of PlantDoc train images used for fine-tuning (0% = the ResNet-50 baseline each fine-tuning run starts from). Mean ± 1 SD over 3 seeds; dots: single seeds.*
 
 [[TEAM: which fixes help, by how much, and is the difference larger than the CI and the seed spread?]]
 

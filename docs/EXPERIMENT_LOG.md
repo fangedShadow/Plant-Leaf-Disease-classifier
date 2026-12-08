@@ -120,5 +120,25 @@ PlantDoc test macro-F1 (n = 102) per seed:
 | Fix 4, 20% | 0.401 | 0.390 | 0.416 | 0.402 ± 0.013 |
 
 Lab-test numbers and accuracy: `reports/tables_multiclass.md` (across-seeds table). The other tables
-there, `results/benchmark.md` and the figures stay seed 42; `results/benchmark_long.csv` has every run.
+there and `results/benchmark.md` stay seed 42; `results/benchmark_long.csv` has every run.
 Grad-CAM was not repeated for seeds 0 and 1.
+
+### Figures, 2026-12-08
+
+`gap_multiclass.png` and `fewshot_multiclass.png` now use all three seeds (bar or point = mean,
+whisker = ±1 SD over seeds, dots = single seeds); `scripts/build_benchmark.py` draws them, and the
+tables it writes are unchanged. `gap_multiclass.png` is now horizontal, uses the report's labels and
+order (ViT-B/16 before DINOv2), and separates the runs fine-tuned on PlantDoc. The Grad-CAM figures
+show readable class names; same images and predictions as before (seed 42 checkpoints):
+
+```bash
+R=results/runs
+python scripts/gradcam_compare.py $R/baseline_resnet50_multiclass_seed42 $R/fix_heavy_aug_multiclass_seed42 \
+  $R/fix_segmentation_multiclass_seed42 $R/fix_vit_b16_multiclass_seed42 $R/fix_dinov2_multiclass_seed42 \
+  $R/fix_field_finetune_multiclass_plantdoc_20pct_seed42 --dataset plantdoc --n 6 \
+  --labels "ResNet-50" "+ heavy aug." "+ leaf seg." "ViT-B/16" "DINOv2" "+ 20% PlantDoc" \
+  --out reports/figures/gradcam_compare_plantdoc.png
+python scripts/gradcam_compare.py $R/baseline_resnet50_multiclass_seed42 $R/fix_segmentation_multiclass_seed42 \
+  $R/fix_dinov2_multiclass_seed42 --dataset plant_leaf_diseases --n 4 \
+  --labels "ResNet-50" "+ leaf seg." "DINOv2" --out reports/figures/gradcam_compare_lab.png
+```
