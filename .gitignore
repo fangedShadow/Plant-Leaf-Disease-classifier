@@ -20,6 +20,7 @@ data/processed/*
 data/splits/*
 data/backgrounds/*
 !data/**/README.md
+!data/splits/*.csv
 
 # Run folders are committed (configs, metrics, predictions, logs); checkpoints are not (*.pt below).
 results/runs/*/gradcam/*/grid_*.jpg

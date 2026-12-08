@@ -62,8 +62,8 @@ Existing split CSVs are preserved, including when a different seed is supplied.
 `--short-side 0` keeps original resolution; changing image size requires reprocessing.
 `--splits-dir` can save provisional splits elsewhere during duplicate review.
 
-Downloads, processed images, and split CSVs are all git-ignored. Share reviewed splits
-through the cluster and keep seed 42 consistent across teammates. Never use field
+Downloads and processed images are git-ignored; the split CSVs and exclusion list in `data/splits/`
+are committed (see `data/splits/README.md`). Keep seed 42 consistent across teammates. Never use field
 validation/test images for training, augmentation backgrounds, or tuning. Duplicate
 review is separate from downloading; `scripts/check_overlap.py` remains available.
 Dataset details and pending review items: [docs/DATASETS.md](../docs/DATASETS.md).

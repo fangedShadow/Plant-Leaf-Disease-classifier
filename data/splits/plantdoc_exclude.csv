@@ -1,0 +1,17 @@
+image_id,split,label,hamming,test_image_id,test_label
+train/Blueberry leaf/blueberry-leaves-normal-above-and-iron-deficient-below-bgahf8.jpg,val,Blueberry leaf,0,test/Blueberry leaf/blueberry-leaves-normal-above-and-iron-deficient-below-bgahf8.jpg,Blueberry leaf
+train/Corn Gray leaf spot/2015070295153021.jpg,train,Corn Gray leaf spot,0,test/Corn leaf blight/2015070295153021.jpg,Corn leaf blight
+train/Corn Gray leaf spot/corn-gray-leaf-spot-f4.jpg,train,Corn Gray leaf spot,0,test/Corn leaf blight/corn-gray-leaf-spot-f4.jpg,Corn leaf blight
+train/Corn leaf blight/IMG_42231.jpg,train,Corn leaf blight,0,test/Corn Gray leaf spot/IMG_42231.jpg,Corn Gray leaf spot
+train/Potato leaf early blight/1421_0.jpeg_itok=FMtmgePj.jpg,train,Potato leaf early blight,0,test/Potato leaf late blight/1421_0.jpeg_itok=FMtmgePj.jpg,Potato leaf late blight
+train/Potato leaf early blight/5816740026_d42ef24413_Phytophthora-Infestans.jpg,train,Potato leaf early blight,0,test/Potato leaf late blight/5816740026_d42ef24413_Phytophthora-Infestans.jpg,Potato leaf late blight
+train/Potato leaf early blight/irish-blight-symptoms-on-potato-leaves-atmf8b.jpg,train,Potato leaf early blight,0,test/Potato leaf late blight/irish-blight-symptoms-on-potato-leaves-atmf8b.jpg,Potato leaf late blight
+train/Potato leaf late blight/backus-056-potato-blight.jpg,train,Potato leaf late blight,0,test/Potato leaf early blight/backus-056-potato-blight.jpg,Potato leaf early blight
+train/Tomato Early blight leaf/earlyblightpotato.jpg,train,Tomato Early blight leaf,0,test/Potato leaf early blight/earlyblightpotato.jpg,Potato leaf early blight
+train/Tomato Septoria leaf spot/early-blight-septoria-ls-fig-3.jpg,train,Tomato Septoria leaf spot,0,test/Tomato Septoria leaf spot/early-blight-septoria-ls-fig-3.jpg,Tomato Septoria leaf spot
+train/Tomato Septoria leaf spot/tomato_V8.jpg,train,Tomato Septoria leaf spot,0,test/Tomato leaf bacterial spot/tomato_V8.jpg,Tomato leaf bacterial spot
+train/Tomato leaf bacterial spot/bacterial-canker3x2400-2ia1kgd.jpg,train,Tomato leaf bacterial spot,0,test/Tomato leaf bacterial spot/07.17.18-Common_Tomato_Diseases_Canker-258x300.jpg,Tomato leaf bacterial spot
+train/Tomato leaf late blight/late_blight1.jpg,train,Tomato leaf late blight,2,test/Tomato leaf late blight/18c.jpg,Tomato leaf late blight
+train/Tomato leaf late blight/tomato-late-blight-foliar-lesions_Scot-Nelson_CC-BY-SA-2.0.jpg,train,Tomato leaf late blight,0,test/Potato leaf late blight/5816740026_d42ef24413_Phytophthora-Infestans.jpg,Potato leaf late blight
+train/Tomato leaf yellow virus/tylcv-seminar-1-638.jpg,train,Tomato leaf yellow virus,0,test/Tomato leaf yellow virus/tylcv-seminar-1-638.jpg,Tomato leaf yellow virus
+train/grape leaf/grape-leave-clipping-path-3817989.jpg,val,grape leaf,6,test/grape leaf/depositphotos_6898486-stock-photo-grape-leaves.jpg,grape leaf

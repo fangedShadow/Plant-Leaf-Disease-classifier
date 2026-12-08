@@ -120,7 +120,7 @@ Source revisions downloaded for reproducibility:
 - Plant Pathology Hugging Face revision: `ce9371685ebc24cf250bd02a8e0f6274b0c775d3`. Extracted metadata contains 18,632 images and 12 label combinations; the binary map covers all of them (4,624 healthy, 14,008 diseased).
 
 The initial diagnostic seed-42 assignments are produced by `dataset_loader.py`
-under `data/splits/`, which is git-ignored. Local images, splits, and generated review
+under `data/splits/` (committed since 2026-12-07; see `data/splits/README.md`). Local images and generated review
 outputs were cleared on 2026-12-02 for a manual fresh-start test; the counts below
 record the earlier run. Duplicate and label review remain pending after reloading.
 

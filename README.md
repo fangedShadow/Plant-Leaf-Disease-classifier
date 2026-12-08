@@ -62,7 +62,7 @@ Before training, both lab sets are checked for overlap with PlantVillage. The fi
 ├── dataset_loader.py                  download, process images, create train/val/test splits
 ├── scripts/                           training, evaluation, overlap checks, masks + Slurm jobs
 ├── demo/app.py                        upload a leaf photo -> diagnosis + Grad-CAM heatmap
-├── data/                              generated downloads, processed images, and splits (git-ignored)
+├── data/                              downloads and processed images (git-ignored); splits/ is committed
 ├── results/                           run metadata, predictions, logs, and benchmark tables; checkpoints ignored
 ├── reports/                           final report + figures
 ├── docs/                              DATASETS, EXPERIMENTS, DECISIONS, ROADMAP

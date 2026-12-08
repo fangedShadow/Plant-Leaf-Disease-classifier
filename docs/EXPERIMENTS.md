@@ -9,7 +9,7 @@ This turns the proposal's three stages into concrete runs. **Cross-domain accura
 | Input size | 224×224 | Proposal, Resources |
 | Initialisation | ImageNet weights via timm (DINOv2: see [DECISIONS.md](DECISIONS.md)) | Proposal, Models |
 | Training loop | our own (`src/lab2field/engine/trainer.py`) | Proposal, Resources |
-| Splits | fixed per dataset, seed 42, generated in `data/splits/` and shared through the cluster (git-ignored) | Team workflow |
+| Splits | fixed per dataset, seed 42, committed in `data/splits/` (with `plantdoc_exclude.csv`) | Team workflow |
 | Model selection | best validation macro-F1 on the *training* domain's val split (field val subset for Fix 4) | ours |
 | Metrics | top-1 accuracy and macro-F1, in-domain and cross-domain | Proposal, Metrics |
 | Uncertainty | bootstrap 95% CI over test images (1,000 resamples) | ours: PlantDoc test is 236 images |
