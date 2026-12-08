@@ -100,5 +100,45 @@ regenerate them from the checkpoints.
 
 Seeds 0 and 1 for every multi-class config (seed 42 = cycles 1–3). Fix 4 fine-tunes from the
 baseline of the same seed. The few-shot subsets are the same for every seed (fixed `fewshot_q`), so
-the spread reflects initialisation and data order only. Started 18:13; results are added to
-`reports/tables_multiclass.md` (across-seeds table) when it finishes.
+the spread reflects initialisation and data order only.
+
+Run 2026-12-07 18:13, paused after the seed-0 baseline and Fix 4 runs, resumed 23:40 (finished runs
+are skipped), done 2026-12-08 05:55. All 18 runs exited normally; no config changes in this cycle.
+
+PlantDoc test macro-F1 (n = 102) per seed:
+
+| Run | seed 42 | seed 0 | seed 1 | mean ± std |
+|---|---|---|---|---|
+| ResNet-50 | 0.204 | 0.233 | 0.245 | 0.227 ± 0.021 |
+| EfficientNet-B0 | 0.216 | 0.187 | 0.280 | 0.228 ± 0.047 |
+| + heavy augmentation | 0.298 | 0.410 | 0.359 | 0.356 ± 0.056 |
+| + leaf segmentation | 0.327 | 0.310 | 0.276 | 0.305 ± 0.026 |
+| ViT-B/16 | 0.299 | 0.326 | 0.347 | 0.324 ± 0.024 |
+| DINOv2 ViT-B/14 | 0.287 | 0.319 | 0.315 | 0.307 ± 0.017 |
+| Fix 4, 5% | 0.319 | 0.351 | 0.345 | 0.338 ± 0.017 |
+| Fix 4, 10% | 0.428 | 0.335 | 0.452 | 0.405 ± 0.062 |
+| Fix 4, 20% | 0.401 | 0.390 | 0.416 | 0.402 ± 0.013 |
+
+Lab-test numbers and accuracy: `reports/tables_multiclass.md` (across-seeds table). The other tables
+there and `results/benchmark.md` stay seed 42; `results/benchmark_long.csv` has every run.
+Grad-CAM was not repeated for seeds 0 and 1.
+
+### Figures, 2026-12-08
+
+`gap_multiclass.png` and `fewshot_multiclass.png` now use all three seeds (bar or point = mean,
+whisker = ±1 SD over seeds, dots = single seeds); `scripts/build_benchmark.py` draws them, and the
+tables it writes are unchanged. `gap_multiclass.png` is now horizontal, uses the report's labels and
+order (ViT-B/16 before DINOv2), and separates the runs fine-tuned on PlantDoc. The Grad-CAM figures
+show readable class names; same images and predictions as before (seed 42 checkpoints):
+
+```bash
+R=results/runs
+python scripts/gradcam_compare.py $R/baseline_resnet50_multiclass_seed42 $R/fix_heavy_aug_multiclass_seed42 \
+  $R/fix_segmentation_multiclass_seed42 $R/fix_vit_b16_multiclass_seed42 $R/fix_dinov2_multiclass_seed42 \
+  $R/fix_field_finetune_multiclass_plantdoc_20pct_seed42 --dataset plantdoc --n 6 \
+  --labels "ResNet-50" "+ heavy aug." "+ leaf seg." "ViT-B/16" "DINOv2" "+ 20% PlantDoc" \
+  --out reports/figures/gradcam_compare_plantdoc.png
+python scripts/gradcam_compare.py $R/baseline_resnet50_multiclass_seed42 $R/fix_segmentation_multiclass_seed42 \
+  $R/fix_dinov2_multiclass_seed42 --dataset plant_leaf_diseases --n 4 \
+  --labels "ResNet-50" "+ leaf seg." "DINOv2" --out reports/figures/gradcam_compare_lab.png
+```

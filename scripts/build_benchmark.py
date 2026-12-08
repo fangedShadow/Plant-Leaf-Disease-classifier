@@ -6,8 +6,8 @@
 Writes:
     results/benchmark_long.csv       one row per run x eval set (with CIs)
     results/benchmark.csv / .md      one row per run: in-domain + each field dataset
-    reports/figures/gap_<task>.png   in-domain vs. field macro-F1 per run
-    reports/figures/fewshot_<task>.png
+    reports/figures/gap_<task>.png   in-domain vs. field macro-F1 per configuration (all seeds)
+    reports/figures/fewshot_<task>.png   field macro-F1 vs. share of field train data (all seeds)
     reports/figures/confusion/<run>__<dataset>.png   per-class error breakdown (Stage 3)
 """
 
@@ -46,12 +46,13 @@ def main() -> None:
     if long.empty:
         raise SystemExit(f"No metrics.json under {args.runs_dir}; train and evaluate some runs first")
     long.to_csv(results / "benchmark_long.csv", index=False)
-    long = long[long["run"].str.endswith(f"_seed{args.seed}")]  # one seed per table/figure; spread: report_tables.py
-    wide = benchmark_table(long)
+    one_seed = long[long["run"].str.endswith(f"_seed{args.seed}")]  # one seed per table; spread: report_tables.py
+    wide = benchmark_table(one_seed)
     wide.to_csv(results / "benchmark.csv", index=False)
     (results / "benchmark.md").write_text(to_markdown(wide), encoding="utf-8")
     print(to_markdown(wide))
 
+    # The figures use every seed: mean over seeds, ±1 SD whiskers and one dot per seed.
     for task in sorted(long["task"].unique()):
         for name, fn in (("gap", plot_gap), ("fewshot", plot_fewshot_curve)):
             fig = fn(long, task, args.metric, figs / f"{name}_{task}.png")

@@ -8,6 +8,7 @@ in-domain columns, then a pair of (accuracy, macro-F1) columns per field dataset
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -17,8 +18,32 @@ from lab2field.config import resolve_path
 from lab2field.utils import load_json
 
 FIX_ORDER = ["none", "heavy_aug", "segmentation", "transformer", "field_finetune", "combined"]
+MODEL_ORDER = ["resnet50", "efficientnet_b0", "vit_b16", "dinov2_vitb14"]  # as in the report tables
 MODEL_NAMES = {"resnet50": "ResNet-50", "efficientnet_b0": "EfficientNet-B0", "vit_b16": "ViT-B/16",
-               "dinov2_vitb14": "DINOv2", "efficientnet_b0_custom": "EfficientNet-B0 (self-implemented)"}
+               "dinov2_vitb14": "DINOv2 ViT-B/14"}
+DATASET_NAMES = {"plant_leaf_diseases": "Plant Leaf Diseases", "leaves_binary": "Leaves Healthy or Diseased",
+                 "plantdoc": "PlantDoc", "plant_pathology_2021": "Plant Pathology 2021", "cassava": "Cassava"}
+CLASS_NAMES = {
+    "Pepper__bell___Bacterial_spot": "Pepper bacterial spot", "Pepper__bell___healthy": "Pepper healthy",
+    "Potato___Early_blight": "Potato early blight", "Potato___Late_blight": "Potato late blight",
+    "Potato___healthy": "Potato healthy", "Tomato_Bacterial_spot": "Tomato bacterial spot",
+    "Tomato_Early_blight": "Tomato early blight", "Tomato_Late_blight": "Tomato late blight",
+    "Tomato_Leaf_Mold": "Tomato leaf mold", "Tomato_Septoria_leaf_spot": "Tomato Septoria leaf spot",
+    "Tomato_Spider_mites_Two_spotted_spider_mite": "Tomato spider mites", "Tomato__Target_Spot": "Tomato target spot",
+    "Tomato__Tomato_YellowLeaf__Curl_Virus": "Tomato yellow leaf curl virus",
+    "Tomato__Tomato_mosaic_virus": "Tomato mosaic virus", "Tomato_healthy": "Tomato healthy",
+}
+
+# Figure style: categorical colours in a fixed order (first = in-domain test, then one per field
+# dataset), recessive ink, grid and axes. Light background only: the figures go into a printed report.
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+SEED_RE = re.compile(r"_seed(\d+)$")
+
+
+def pretty_class(name: str) -> str:
+    """Readable class name, e.g. 'Tomato__Tomato_mosaic_virus' -> 'Tomato mosaic virus'."""
+    return CLASS_NAMES.get(name, " ".join(name.replace("_", " ").split()))
 
 
 def short_label(row: pd.Series) -> str:
@@ -31,14 +56,48 @@ def short_label(row: pd.Series) -> str:
     model = MODEL_NAMES.get(row["model"], row["model"])
     fix = row["fix"]
     if fix == "heavy_aug":
-        return "+Heavy aug"
+        return "+ heavy augmentation"
     if fix == "segmentation":
-        return "+Segmentation"
+        return "+ leaf segmentation"
     if fix == "field_finetune":
-        return f"+{int(round(100 * float(row['field_fraction'])))}% {row['field_dataset']}"
+        ds = DATASET_NAMES.get(row["field_dataset"], row["field_dataset"])
+        return f"+ {int(round(100 * float(row['field_fraction'])))}% {ds} train"
     if fix == "combined":
         return "Combined"
+    if fix == "none" and row["model"] == "resnet50":
+        return f"{model} (baseline)"
     return model
+
+
+def _style_axes(ax, grid_axis: str = "y") -> None:
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(AXIS)
+    ax.tick_params(colors=INK_2, labelcolor=INK, labelsize=8, length=3)
+    ax.grid(axis=grid_axis, color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+
+
+def _with_config(df: pd.DataFrame) -> pd.DataFrame:
+    """Add 'config' (run name without the seed suffix) and 'seed' columns."""
+    df = df.copy()
+    df["config"] = df["run"].str.replace(SEED_RE, "", regex=True)
+    df["seed"] = df["run"].str.extract(SEED_RE, expand=False)
+    return df
+
+
+def _seed_summary(sub: pd.DataFrame, metric: str) -> pd.DataFrame:
+    """Per config: mean over seeds, the error bar (SD over seeds; the bootstrap CI if one seed) and the values."""
+    rows = {}
+    for config, g in sub.groupby("config"):
+        v = g[metric].to_numpy(dtype=float)
+        if len(v) > 1:
+            lo = hi = v.std(ddof=1)
+        else:
+            lo, hi = v[0] - g[f"{metric}_lo"].iloc[0], g[f"{metric}_hi"].iloc[0] - v[0]
+        rows[config] = {"mean": v.mean(), "err_lo": lo, "err_hi": hi, "values": v}
+    return pd.DataFrame.from_dict(rows, orient="index")
 
 
 def collect_runs(runs_dir: str | Path = "results/runs", include_debug: bool = False) -> pd.DataFrame:
@@ -89,33 +148,69 @@ def to_markdown(wide: pd.DataFrame, digits: int = 3) -> str:
     return flat.round(digits).to_markdown(index=False)
 
 
+METRIC_NAMES = {"macro_f1": "Macro-F1", "accuracy": "Accuracy"}
+
+
+def _eval_set_name(s: str) -> str:
+    return "Lab test (in-domain)" if s == "in_domain" else f"{DATASET_NAMES.get(s, s)} test"
+
+
 def plot_gap(long: pd.DataFrame, task: str, metric: str = "macro_f1", out: str | Path | None = None):
-    """Grouped bars: per run, the in-domain score next to each field dataset's score, with 95% CIs."""
+    """Horizontal grouped bars: per configuration, the in-domain test score next to each field test score.
+
+    With several seeds per configuration: bar = mean, whisker = ±1 SD over seeds, dots = single seeds.
+    With one seed: whisker = 95% bootstrap CI over test images.
+    """
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
 
     df = long[(long["task"] == task) & (long["split"] == "test")]
     if df.empty:
         return None
-    meta = df.drop_duplicates("run").copy()
+    df = _with_config(df)
+    meta = df.drop_duplicates("config").copy()
     meta["_o"] = meta["fix"].map({f: i for i, f in enumerate(FIX_ORDER)}).fillna(len(FIX_ORDER))
-    meta["_base"] = ~((meta["fix"] == "none") & (meta["model"] == "resnet50"))  # ResNet-50 baseline first
-    meta = meta.sort_values(["_o", "_base", "field_fraction", "run"])
-    runs = list(meta["run"])
+    meta["_m"] = meta["model"].map({m: i for i, m in enumerate(MODEL_ORDER)}).fillna(len(MODEL_ORDER))
+    meta = meta.sort_values(["_o", "_m", "field_fraction", "config"])
+    configs = list(meta["config"])
     labels = [short_label(r) for _, r in meta.iterrows()]
     sets = ["in_domain"] + sorted(df.loc[df["domain"] == "cross_domain", "eval_dataset"].unique())
-    width = 0.8 / len(sets)
-    fig, ax = plt.subplots(figsize=(max(6, 0.9 * len(runs)), 3.5))
+    multi_seed = df.groupby("config")["run"].nunique().max() > 1
+
+    slot = 0.84 / len(sets)
+    y_pos = np.arange(len(configs), dtype=float)
+    fig, ax = plt.subplots(figsize=(6.5, 0.17 * len(sets) * len(configs) + 0.9))
     for k, s in enumerate(sets):
         sub = df[df["domain"] == "in_domain"] if s == "in_domain" else df[df["eval_dataset"] == s]
-        sub = sub.set_index("run").reindex(runs)
-        y = sub[metric].to_numpy()
-        err = np.vstack([y - sub[f"{metric}_lo"].to_numpy(), sub[f"{metric}_hi"].to_numpy() - y])
-        ax.bar(np.arange(len(runs)) + k * width, y, width, yerr=np.nan_to_num(err), capsize=2, label=s)
-    ax.set_xticks(np.arange(len(runs)) + width * (len(sets) - 1) / 2, labels, rotation=30, ha="right")
-    ax.set_ylabel(metric.replace("_", "-"))
-    ax.set_ylim(0, 1)
-    ax.set_title(f"Lab-to-field gap ({task})")
-    ax.legend(frameon=False, fontsize=8)
+        summ = _seed_summary(sub, metric).reindex(configs)
+        ok = summ["mean"].notna().to_numpy()
+        y = y_pos + (k - (len(sets) - 1) / 2) * slot
+        ax.barh(y[ok], summ["mean"][ok], height=slot - 0.05, color=SERIES[k % len(SERIES)],
+                edgecolor="white", linewidth=0.8, label=_eval_set_name(s), zorder=2)
+        ax.errorbar(summ["mean"][ok], y[ok], xerr=[summ["err_lo"][ok], summ["err_hi"][ok]], fmt="none",
+                    ecolor=INK, elinewidth=0.8, capsize=2, zorder=3)
+        if multi_seed:
+            for yi, vals in zip(y[ok], summ["values"][ok], strict=True):
+                ax.scatter(vals, np.full(len(vals), yi), s=7, color=INK, alpha=0.55, linewidths=0, zorder=4)
+
+    ft = [i for i, f in enumerate(meta["fix"]) if f == "field_finetune"]
+    if ft and ft[0] > 0:  # separate the runs that saw labelled field images
+        ax.axhline(ft[0] - 0.5, color=AXIS, linewidth=0.8, linestyle=(0, (4, 3)), zorder=1)
+        ax.text(1.0, ft[0] - 0.42, "fine-tuned on labelled field images", ha="right", va="top",
+                fontsize=7, color=INK_2, style="italic")
+
+    ax.set_yticks(y_pos, labels)
+    ax.set_ylim(len(configs) - 0.5, -0.5)  # first configuration on top
+    ax.set_xlim(0, 1)
+    ax.set_xlabel(f"{METRIC_NAMES.get(metric, metric)} on the test split", fontsize=8, color=INK_2)
+    _style_axes(ax, grid_axis="x")
+    ax.tick_params(axis="y", length=0)
+    handles, names = ax.get_legend_handles_labels()
+    if multi_seed:
+        handles.append(Line2D([], [], marker="o", linestyle="none", markersize=3, color=INK, alpha=0.55))
+        names.append("single seeds (whisker ±1 SD)")
+    ax.legend(handles, names, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=len(handles), frameon=False,
+              fontsize=7.5, labelcolor=INK_2, handlelength=1.2, columnspacing=1.2, borderaxespad=0.3)
     fig.tight_layout()
     if out:
         fig.savefig(out, dpi=200)
@@ -123,7 +218,11 @@ def plot_gap(long: pd.DataFrame, task: str, metric: str = "macro_f1", out: str |
 
 
 def plot_fewshot_curve(long: pd.DataFrame, task: str, metric: str = "macro_f1", out: str | Path | None = None):
-    """Field score vs. share of field training images (0% = the baseline run)."""
+    """Field test score vs. share of the field train split used for fine-tuning (0% = the ResNet-50 baseline).
+
+    With several seeds: line through the means, whisker = ±1 SD over seeds, dots = single seeds.
+    With one seed: whisker = 95% bootstrap CI over test images.
+    """
     import matplotlib.pyplot as plt
 
     df = long[(long["task"] == task) & (long["split"] == "test") & (long["domain"] == "cross_domain")]
@@ -131,17 +230,37 @@ def plot_fewshot_curve(long: pd.DataFrame, task: str, metric: str = "macro_f1", 
     base = df[(df["fix"] == "none") & (df["model"] == "resnet50")]
     if ft.empty:
         return None
-    fig, ax = plt.subplots(figsize=(5, 3.5))
+    field_sets = sorted(df["eval_dataset"].unique())  # same colour per dataset as in plot_gap
+    fig, ax = plt.subplots(figsize=(4.2, 3.0))
+    ymax, xs = 0.0, set()
     for ds, g in ft.groupby("eval_dataset"):
-        g = g.sort_values("field_fraction")
-        x = [0.0] + list(100 * g["field_fraction"])
-        b = base[base["eval_dataset"] == ds][metric]
-        y = [b.iloc[0] if len(b) else np.nan] + list(g[metric])
-        ax.plot(x, y, marker="o", label=ds)
-    ax.set_xlabel("% of field train split used")
-    ax.set_ylabel(metric.replace("_", "-"))
-    ax.set_title(f"Few-shot field fine-tuning ({task})")
-    ax.legend(frameon=False, fontsize=8)
+        pts = pd.concat([base[base["eval_dataset"] == ds].assign(field_fraction=0.0), g])
+        pct = (100 * pts["field_fraction"].astype(float)).round().astype(int)
+        grp = pts.groupby(pct)
+        mean = grp[metric].mean()
+        if grp.size().max() > 1:
+            err = np.vstack([grp[metric].std(ddof=1).fillna(0).to_numpy()] * 2)
+        else:
+            first = grp.first()
+            err = np.vstack([mean - first[f"{metric}_lo"], first[f"{metric}_hi"] - mean])
+        color = SERIES[(1 + field_sets.index(ds)) % len(SERIES)]
+        ax.errorbar(mean.index, mean, yerr=err, color=color, marker="o", markersize=5, linewidth=2,
+                    elinewidth=0.9, ecolor=INK, capsize=3, label=f"{DATASET_NAMES.get(ds, ds)} test", zorder=2)
+        if grp.size().max() > 1:
+            ax.scatter(pct, pts[metric], s=9, color=INK, alpha=0.5, linewidths=0, zorder=3)
+        ymax = max(ymax, float(np.nanmax(pts[metric])), float(np.nanmax(mean + err[1])))
+        xs.update(mean.index)
+    xs = sorted(xs)
+    ax.set_xticks(xs, ["0\n(baseline)" if x == 0 else f"{x}%" for x in xs])
+    ax.set_xlim(-1.5, max(xs) + 1.5)
+    ax.set_ylim(0, min(1.0, np.ceil((ymax + 0.05) * 10) / 10))
+    ax.set_xlabel("Share of the field train split used for fine-tuning", fontsize=8, color=INK_2)
+    only = ft["eval_dataset"].unique()
+    target = f"{DATASET_NAMES.get(only[0], only[0])} test" if len(only) == 1 else "the field test split"
+    ax.set_ylabel(f"{METRIC_NAMES.get(metric, metric)} on {target}", fontsize=8, color=INK_2)
+    _style_axes(ax, grid_axis="y")
+    if ft["eval_dataset"].nunique() > 1:
+        ax.legend(frameon=False, fontsize=7.5, labelcolor=INK_2)
     fig.tight_layout()
     if out:
         fig.savefig(out, dpi=200)

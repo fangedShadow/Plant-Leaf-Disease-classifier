@@ -1,0 +1,20 @@
+{
+  "lab_train": {
+    "dataset": "plant_leaf_diseases",
+    "split": "train",
+    "total": 13308,
+    "mapped": 13308,
+    "excluded": 0,
+    "used": 13308,
+    "leakage_excluded": 0
+  },
+  "lab_val": {
+    "dataset": "plant_leaf_diseases",
+    "split": "val",
+    "total": 2852,
+    "mapped": 2852,
+    "excluded": 0,
+    "used": 2852,
+    "leakage_excluded": 0
+  }
+}

@@ -1,0 +1,25 @@
+2026-12-08 04:06:49,830 | INFO | Run fix_segmentation_multiclass_seed1 on cuda
+2026-12-08 04:06:51,044 | INFO | Train images: 13308 | val images: 2852
+2026-12-08 04:09:06,458 | INFO | epoch 1 | train loss 1.7274 acc 0.4674 | val acc 0.8801 macro-F1 0.8030
+2026-12-08 04:09:56,416 | INFO | epoch 2 | train loss 0.2698 acc 0.9132 | val acc 0.9302 macro-F1 0.8599
+2026-12-08 04:10:46,195 | INFO | epoch 3 | train loss 0.1345 acc 0.9537 | val acc 0.9534 macro-F1 0.9118
+2026-12-08 04:11:36,294 | INFO | epoch 4 | train loss 0.0826 acc 0.9721 | val acc 0.9716 macro-F1 0.9348
+2026-12-08 04:12:26,401 | INFO | epoch 5 | train loss 0.0718 acc 0.9743 | val acc 0.9723 macro-F1 0.9339
+2026-12-08 04:13:16,219 | INFO | epoch 6 | train loss 0.0494 acc 0.9830 | val acc 0.9779 macro-F1 0.9396
+2026-12-08 04:14:06,176 | INFO | epoch 7 | train loss 0.0346 acc 0.9888 | val acc 0.9611 macro-F1 0.9421
+2026-12-08 04:14:56,154 | INFO | epoch 8 | train loss 0.0341 acc 0.9878 | val acc 0.9793 macro-F1 0.9577
+2026-12-08 04:15:46,068 | INFO | epoch 9 | train loss 0.0218 acc 0.9922 | val acc 0.9839 macro-F1 0.9525
+2026-12-08 04:16:35,469 | INFO | epoch 10 | train loss 0.0218 acc 0.9928 | val acc 0.9807 macro-F1 0.9431
+2026-12-08 04:17:25,279 | INFO | epoch 11 | train loss 0.0175 acc 0.9942 | val acc 0.9870 macro-F1 0.9794
+2026-12-08 04:18:15,040 | INFO | epoch 12 | train loss 0.0139 acc 0.9950 | val acc 0.9870 macro-F1 0.9568
+2026-12-08 04:19:04,872 | INFO | epoch 13 | train loss 0.0137 acc 0.9952 | val acc 0.9765 macro-F1 0.9492
+2026-12-08 04:19:54,473 | INFO | epoch 14 | train loss 0.0077 acc 0.9976 | val acc 0.9877 macro-F1 0.9601
+2026-12-08 04:20:44,093 | INFO | epoch 15 | train loss 0.0102 acc 0.9969 | val acc 0.9867 macro-F1 0.9682
+2026-12-08 04:21:33,520 | INFO | epoch 16 | train loss 0.0083 acc 0.9971 | val acc 0.9884 macro-F1 0.9615
+2026-12-08 04:22:23,188 | INFO | epoch 17 | train loss 0.0071 acc 0.9975 | val acc 0.9895 macro-F1 0.9598
+2026-12-08 04:23:12,721 | INFO | epoch 18 | train loss 0.0051 acc 0.9980 | val acc 0.9898 macro-F1 0.9769
+2026-12-08 04:23:12,721 | INFO | Early stopping after 7 epochs without improvement
+2026-12-08 04:23:12,721 | INFO | Best val macro_f1 = 0.9794; checkpoint at C:\Users\ariaa\UIUC_MCS\Fall_2026\CS444_Deep_Learning_Computer_Vision\Final_Project\Plant-Leaf-Disease-classifier\results\runs\fix_segmentation_multiclass_seed1\best.pt
+2026-12-08 04:24:07,044 | INFO | plant_leaf_diseases      test   in_domain    n=2852  acc=0.9860 macro-F1=0.9700
+2026-12-08 04:24:07,048 | INFO | plantdoc/test: 134 of 236 images have no multiclass class and are excluded
+2026-12-08 04:24:53,158 | INFO | plantdoc                 test   cross_domain n=102   acc=0.3627 macro-F1=0.2761

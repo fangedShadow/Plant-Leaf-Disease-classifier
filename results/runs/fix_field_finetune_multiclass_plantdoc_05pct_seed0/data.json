@@ -1,0 +1,20 @@
+{
+  "field_train": {
+    "dataset": "plantdoc",
+    "split": "train",
+    "total": 112,
+    "mapped": 48,
+    "excluded": 64,
+    "used": 48,
+    "leakage_excluded": 0
+  },
+  "field_val": {
+    "dataset": "plantdoc",
+    "split": "val",
+    "total": 29,
+    "mapped": 13,
+    "excluded": 16,
+    "used": 13,
+    "leakage_excluded": 0
+  }
+}

@@ -1,0 +1,41 @@
+2026-12-08 03:28:05,515 | INFO | Run fix_field_finetune_multiclass_plantdoc_20pct_seed1 on cuda
+2026-12-08 03:28:06,325 | INFO | Initialised from results/runs/baseline_resnet50_multiclass_seed1/best.pt (epoch 17)
+2026-12-08 03:28:06,508 | INFO | plantdoc/train: 2 images skipped as near-duplicates of test images
+2026-12-08 03:28:06,510 | INFO | plantdoc/train: 232 of 405 images have no multiclass class and are excluded
+2026-12-08 03:28:06,515 | INFO | plantdoc/val: 47 of 81 images have no multiclass class and are excluded
+2026-12-08 03:28:06,517 | INFO | Train images: 173 | val images: 34
+2026-12-08 03:28:06,518 | INFO | min_steps=300 with 10 steps/epoch -> 30 epochs
+2026-12-08 03:29:29,288 | INFO | epoch 1 | train loss 4.3736 acc 0.3187 | val acc 0.2353 macro-F1 0.1856
+2026-12-08 03:29:30,324 | INFO | epoch 2 | train loss 3.7253 acc 0.3438 | val acc 0.2059 macro-F1 0.1657
+2026-12-08 03:29:31,207 | INFO | epoch 3 | train loss 2.8891 acc 0.3875 | val acc 0.2059 macro-F1 0.1669
+2026-12-08 03:29:32,065 | INFO | epoch 4 | train loss 2.7998 acc 0.3563 | val acc 0.1765 macro-F1 0.1488
+2026-12-08 03:29:32,947 | INFO | epoch 5 | train loss 2.6396 acc 0.3875 | val acc 0.2059 macro-F1 0.1623
+2026-12-08 03:29:33,795 | INFO | epoch 6 | train loss 2.2919 acc 0.4250 | val acc 0.2353 macro-F1 0.1841
+2026-12-08 03:29:34,649 | INFO | epoch 7 | train loss 1.6503 acc 0.5312 | val acc 0.2059 macro-F1 0.1551
+2026-12-08 03:29:35,506 | INFO | epoch 8 | train loss 1.5729 acc 0.5500 | val acc 0.2059 macro-F1 0.1468
+2026-12-08 03:29:36,395 | INFO | epoch 9 | train loss 1.4519 acc 0.5687 | val acc 0.2059 macro-F1 0.1484
+2026-12-08 03:29:37,258 | INFO | epoch 10 | train loss 1.4183 acc 0.5563 | val acc 0.1765 macro-F1 0.1097
+2026-12-08 03:29:38,149 | INFO | epoch 11 | train loss 1.2040 acc 0.6438 | val acc 0.2059 macro-F1 0.1435
+2026-12-08 03:29:38,987 | INFO | epoch 12 | train loss 1.1439 acc 0.6250 | val acc 0.2059 macro-F1 0.1435
+2026-12-08 03:29:39,892 | INFO | epoch 13 | train loss 0.9264 acc 0.7188 | val acc 0.2353 macro-F1 0.1999
+2026-12-08 03:29:40,932 | INFO | epoch 14 | train loss 0.9093 acc 0.7250 | val acc 0.2059 macro-F1 0.1480
+2026-12-08 03:29:41,806 | INFO | epoch 15 | train loss 0.9116 acc 0.6687 | val acc 0.2059 macro-F1 0.1424
+2026-12-08 03:29:42,689 | INFO | epoch 16 | train loss 0.7569 acc 0.7562 | val acc 0.2647 macro-F1 0.2022
+2026-12-08 03:29:43,763 | INFO | epoch 17 | train loss 0.9020 acc 0.6813 | val acc 0.2353 macro-F1 0.2035
+2026-12-08 03:29:44,811 | INFO | epoch 18 | train loss 0.7174 acc 0.7312 | val acc 0.2353 macro-F1 0.1750
+2026-12-08 03:29:45,683 | INFO | epoch 19 | train loss 0.7742 acc 0.7375 | val acc 0.2059 macro-F1 0.1480
+2026-12-08 03:29:46,521 | INFO | epoch 20 | train loss 0.6955 acc 0.7625 | val acc 0.2353 macro-F1 0.2035
+2026-12-08 03:29:47,376 | INFO | epoch 21 | train loss 0.7177 acc 0.7312 | val acc 0.2353 macro-F1 0.2017
+2026-12-08 03:29:48,270 | INFO | epoch 22 | train loss 0.7146 acc 0.7312 | val acc 0.2059 macro-F1 0.1600
+2026-12-08 03:29:49,151 | INFO | epoch 23 | train loss 0.6688 acc 0.7812 | val acc 0.2059 macro-F1 0.1578
+2026-12-08 03:29:49,989 | INFO | epoch 24 | train loss 0.6851 acc 0.7812 | val acc 0.2353 macro-F1 0.1689
+2026-12-08 03:29:50,872 | INFO | epoch 25 | train loss 0.5758 acc 0.8063 | val acc 0.2059 macro-F1 0.1600
+2026-12-08 03:29:51,789 | INFO | epoch 26 | train loss 0.5880 acc 0.8000 | val acc 0.2059 macro-F1 0.1563
+2026-12-08 03:29:52,673 | INFO | epoch 27 | train loss 0.6406 acc 0.7250 | val acc 0.2059 macro-F1 0.1563
+2026-12-08 03:29:53,534 | INFO | epoch 28 | train loss 0.6386 acc 0.7625 | val acc 0.2353 macro-F1 0.2118
+2026-12-08 03:29:54,568 | INFO | epoch 29 | train loss 0.6442 acc 0.7500 | val acc 0.2353 macro-F1 0.2118
+2026-12-08 03:29:55,428 | INFO | epoch 30 | train loss 0.5705 acc 0.8313 | val acc 0.2647 macro-F1 0.2207
+2026-12-08 03:29:55,576 | INFO | Best val macro_f1 = 0.2207; checkpoint at C:\Users\ariaa\UIUC_MCS\Fall_2026\CS444_Deep_Learning_Computer_Vision\Final_Project\Plant-Leaf-Disease-classifier\results\runs\fix_field_finetune_multiclass_plantdoc_20pct_seed1\best.pt
+2026-12-08 03:30:44,578 | INFO | plant_leaf_diseases      test   in_domain    n=2852  acc=0.7198 macro-F1=0.5797
+2026-12-08 03:30:44,586 | INFO | plantdoc/test: 134 of 236 images have no multiclass class and are excluded
+2026-12-08 03:31:29,687 | INFO | plantdoc                 test   cross_domain n=102   acc=0.4216 macro-F1=0.4158
