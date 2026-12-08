@@ -1,0 +1,24 @@
+2026-12-08 15:31:31,883 | INFO | Run ablation_no_seg_binary_cassava_10pct_seed42 on cuda
+2026-12-08 15:31:31,952 | INFO | Train images: 1500 | val images: 323
+2026-12-08 15:31:32,025 | INFO | Initialised from results/runs/ablation_no_seg_lab_binary_seed42/best.pt (epoch 20)
+2026-12-08 15:31:32,294 | INFO | min_steps=300 with 93 steps/epoch -> 15 epochs
+2026-12-08 15:32:00,403 | INFO | epoch 1 | train loss 0.6358 acc 0.7890 | val acc 0.8421 macro-F1 0.6153
+2026-12-08 15:32:13,506 | INFO | epoch 2 | train loss 0.3630 acc 0.8790 | val acc 0.8762 macro-F1 0.5122
+2026-12-08 15:32:26,811 | INFO | epoch 3 | train loss 0.3260 acc 0.8918 | val acc 0.8854 macro-F1 0.5182
+2026-12-08 15:32:40,136 | INFO | epoch 4 | train loss 0.3114 acc 0.8858 | val acc 0.7399 macro-F1 0.6170
+2026-12-08 15:32:53,348 | INFO | epoch 5 | train loss 0.2658 acc 0.8972 | val acc 0.8793 macro-F1 0.7058
+2026-12-08 15:33:06,659 | INFO | epoch 6 | train loss 0.2593 acc 0.9019 | val acc 0.8421 macro-F1 0.7226
+2026-12-08 15:33:19,970 | INFO | epoch 7 | train loss 0.2592 acc 0.9059 | val acc 0.8947 macro-F1 0.7131
+2026-12-08 15:33:33,193 | INFO | epoch 8 | train loss 0.2398 acc 0.9106 | val acc 0.8576 macro-F1 0.7322
+2026-12-08 15:33:46,159 | INFO | epoch 9 | train loss 0.2386 acc 0.9086 | val acc 0.8916 macro-F1 0.7581
+2026-12-08 15:33:59,526 | INFO | epoch 10 | train loss 0.2161 acc 0.9126 | val acc 0.9040 macro-F1 0.7547
+2026-12-08 15:34:13,529 | INFO | epoch 11 | train loss 0.2185 acc 0.9140 | val acc 0.8978 macro-F1 0.7567
+2026-12-08 15:34:26,806 | INFO | epoch 12 | train loss 0.1966 acc 0.9227 | val acc 0.9009 macro-F1 0.7667
+2026-12-08 15:34:40,212 | INFO | epoch 13 | train loss 0.2003 acc 0.9247 | val acc 0.9040 macro-F1 0.7812
+2026-12-08 15:34:53,664 | INFO | epoch 14 | train loss 0.2022 acc 0.9207 | val acc 0.9071 macro-F1 0.7813
+2026-12-08 15:35:07,222 | INFO | epoch 15 | train loss 0.1922 acc 0.9220 | val acc 0.9071 macro-F1 0.7813
+2026-12-08 15:35:07,222 | INFO | Best val macro_f1 = 0.7813; checkpoint at /home/shadow/Desktop/school/cs444/fp/Plant-Leaf-Disease-classifier/results/runs/ablation_no_seg_binary_cassava_10pct_seed42/best.pt
+2026-12-08 15:35:15,032 | INFO | leaves_binary            val    in_domain    n=676   acc=0.9157 macro-F1=0.9156
+2026-12-08 15:35:19,735 | INFO | plantdoc                 val    cross_domain n=46    acc=0.6739 macro-F1=0.5881
+2026-12-08 15:35:25,882 | INFO | plant_pathology_2021     val    cross_domain n=284   acc=0.6937 macro-F1=0.6680
+2026-12-08 15:35:29,265 | INFO | cassava                  val    cross_domain n=323   acc=0.9071 macro-F1=0.7813
