@@ -1,0 +1,13 @@
+image_id,split,label,hamming,test_image_id,test_label
+images/83e3d2329933c5f2.jpg,train,scab,2,images/83e3d2369933c5d2.jpg,scab
+images/848d9f9e82d18e5e.jpg,train,rust,0,images/949b6595a5b8ca3c.jpg,complex
+images/8c0731fff680c51e.jpg,train,rust,0,images/df90901ccb664de6.jpg,complex
+images/a3bb604d8a55995d.jpg,train,complex,0,images/e7ecc583d571d202.jpg,rust
+images/a8e895f5aa54d2a5.jpg,train,rust,4,images/a8e895e5aad453a5.jpg,rust
+images/b80898e11fa17f1f.jpg,val,rust,2,images/b80898e11f81ff1f.jpg,rust
+images/cc73e005cc36f31e.jpg,train,rust,2,images/cc73e025cc36d31e.jpg,rust
+images/d0c766bc38e1978c.jpg,train,complex,0,images/e83f715e56462a31.jpg,rust
+images/d1f01e8d8a73274d.jpg,train,rust complex,0,images/a9b2e4b09297bc2b.jpg,rust
+images/d64460a3b19f1cfc.jpg,train,complex,0,images/f4cba4a7294d6585.jpg,rust
+images/e1e39f8809c7349d.jpg,train,rust,4,images/e9c39fa809c7341d.jpg,rust
+images/eec64e8cf1c8d0c6.jpg,train,rust,0,images/e51690d8ad307dcb.jpg,complex

@@ -1,0 +1,3 @@
+image_id,split,label,hamming,test_image_id,test_label
+train_images/1562043567.jpg,train,Healthy,6,train_images/3551135685.jpg,Cassava Bacterial Blight (CBB)
+train_images/2252529694.jpg,train,Healthy,6,train_images/911861181.jpg,Healthy

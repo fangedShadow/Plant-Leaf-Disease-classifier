@@ -16,6 +16,11 @@ import argparse
 import sys
 from pathlib import Path
 
+import matplotlib
+
+# Gradio renders in the browser; prevent desktop GTK/Qt backend auto-detection.
+matplotlib.use("Agg")
+
 import numpy as np
 import torch
 from PIL import Image

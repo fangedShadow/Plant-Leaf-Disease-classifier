@@ -1,0 +1,29 @@
+{
+  "field_train": {
+    "dataset": "plantdoc",
+    "split": "train",
+    "total": 209,
+    "mapped": 90,
+    "excluded": 119,
+    "used": 90,
+    "leakage_excluded": 0
+  },
+  "field_val": {
+    "dataset": "plantdoc",
+    "split": "val",
+    "total": 46,
+    "mapped": 20,
+    "excluded": 26,
+    "used": 20,
+    "leakage_excluded": 0
+  },
+  "split_sha256": {
+    "plant_leaf_diseases": {
+      "plant_leaf_diseases.csv": "84507dbb165ca19a6301a7f47644067b8f4c3440b7e5ab12dbcd7e01a150e530"
+    },
+    "plantdoc": {
+      "plantdoc.csv": "af13f0b33e81581509f97df6ab0accc07203ad334560dafcfe6df7b0fce2c49a",
+      "plantdoc_exclude.csv": "ffba0e0b433936bc27dccf4b3f4e01bbebd132f774a1f731e0f2576d930e977b"
+    }
+  }
+}

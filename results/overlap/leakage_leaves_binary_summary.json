@@ -1,0 +1,18 @@
+{
+  "n_a": 676,
+  "n_b": 3826,
+  "threshold": 6,
+  "n_a_with_match": 247,
+  "frac_a_with_match": 0.36538461538461536,
+  "n_exact_hash_matches": 4,
+  "val_vs_train": {
+    "n_a": 676,
+    "n_b": 3150,
+    "threshold": 6,
+    "n_a_with_match": 234,
+    "frac_a_with_match": 0.34615384615384615,
+    "n_exact_hash_matches": 4
+  },
+  "n_split_images_with_match": 481,
+  "n_train_val_excluded": 781
+}

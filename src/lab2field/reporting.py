@@ -20,7 +20,7 @@ from lab2field.utils import load_json
 FIX_ORDER = ["none", "heavy_aug", "segmentation", "transformer", "field_finetune", "combined"]
 MODEL_ORDER = ["resnet50", "efficientnet_b0", "vit_b16", "dinov2_vitb14"]  # as in the report tables
 MODEL_NAMES = {"resnet50": "ResNet-50", "efficientnet_b0": "EfficientNet-B0", "vit_b16": "ViT-B/16",
-               "dinov2_vitb14": "DINOv2 ViT-B/14"}
+               "dinov2_vitb14": "DINOv2 ViT-B/14","efficientnet_b0_custom": "EfficientNet-B0 (self-implemented)"}
 DATASET_NAMES = {"plant_leaf_diseases": "Plant Leaf Diseases", "leaves_binary": "Leaves Healthy or Diseased",
                  "plantdoc": "PlantDoc", "plant_pathology_2021": "Plant Pathology 2021", "cassava": "Cassava"}
 CLASS_NAMES = {

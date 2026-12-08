@@ -142,6 +142,11 @@ ResNet-50 50 s, ViT-B/16 119 s, DINOv2 204 s; a field fine-tuning run takes 1–
 deterministic for a fixed seed: rerunning the 10% fine-tuning run reproduced every test number to four
 decimals. All numbers below come from `reports/tables_multiclass.md` (`scripts/report_tables.py`).
 
+Six additional self-implemented EfficientNet-B0 configurations were completed with seed 42 on an
+RTX 3050 Ti Laptop GPU (4 GB), PyTorch 2.11 and CUDA 12.8. Their test results, ablations and
+validation/checkpoint summaries are listed separately in Section 3.6; these runs have no multi-seed
+standard deviation.
+
 ### 3.2 The lab-to-field gap (Stage 1) [NUMBERS]
 
 Table 2 — baselines, seed 42, test splits, 95% bootstrap CIs.
@@ -200,6 +205,11 @@ image would score `leaf_area`: 0.529 (lab) and 0.762 (PlantDoc).
 | + 5% PlantDoc | 0.785 | 0.867 | 0.946 / 0.829 |
 | + 10% PlantDoc | 0.765 | 0.855 | 0.893 / 0.827 |
 | + 20% PlantDoc | 0.759 | 0.852 | 0.916 / 0.809 |
+| Self-implemented EfficientNet-B0 baseline | — | 0.800 | 0.851 / 0.784 |
+| Self-implemented EfficientNet-B0 + A + F (selected) | — | 0.823 | 0.855 / 0.800 |
+
+The two self-implemented rows use the same 92 PlantDoc test images (`leaf_area = 0.762`).
+Lab Grad-CAM was not measured for these rows (—). A and F are defined in Section 3.6.
 
 ![Grad-CAM comparison](figures/gradcam_compare_plantdoc.png)
 *Figure 3 — Grad-CAM on one PlantDoc test image per class (seeded), for six models; ✓/✗ = correct/wrong.*
@@ -210,20 +220,22 @@ image would score `leaf_area`: 0.529 (lab) and 0.762 (PlantDoc).
 
 Table 5 — per-class F1 on PlantDoc test, seed 42 (support = test images of the class).
 
-| Class | n | R50 | EffB0 | +Aug | +Seg | ViT | DINOv2 | +5% | +10% | +20% |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Pepper bacterial spot | 9 | 0.29 | 0.15 | 0.74 | 0.35 | 0.57 | 0.56 | 0.56 | 0.62 | 0.59 |
-| Pepper healthy | 8 | 0.40 | 0.42 | 0.78 | 0.84 | 0.44 | 0.59 | 0.67 | 0.78 | 0.80 |
-| Potato early blight | 8 | 0.15 | 0.31 | 0.33 | 0.40 | 0.33 | 0.00 | 0.20 | 0.29 | 0.40 |
-| Potato late blight | 8 | 0.31 | 0.00 | 0.15 | 0.18 | 0.00 | 0.31 | 0.25 | 0.24 | 0.24 |
-| Tomato bacterial spot | 9 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.12 | 0.25 | 0.22 |
-| Tomato early blight | 9 | 0.43 | 0.34 | 0.33 | 0.40 | 0.44 | 0.48 | 0.43 | 0.40 | 0.38 |
-| Tomato late blight | 10 | 0.12 | 0.21 | 0.26 | 0.38 | 0.40 | 0.38 | 0.27 | 0.33 | 0.29 |
-| Tomato leaf mold | 6 | 0.00 | 0.25 | 0.00 | 0.17 | 0.25 | 0.00 | 0.13 | 0.50 | 0.50 |
-| Tomato Septoria leaf spot | 11 | 0.39 | 0.41 | 0.61 | 0.48 | 0.50 | 0.40 | 0.46 | 0.53 | 0.52 |
-| Tomato yellow leaf curl virus | 6 | 0.36 | 0.50 | 0.22 | 0.73 | 0.46 | 0.55 | 0.43 | 0.57 | 0.50 |
-| Tomato mosaic virus | 10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.00 | 0.31 | 0.43 | 0.17 |
-| Tomato healthy | 8 | 0.00 | 0.00 | 0.15 | 0.00 | 0.00 | 0.00 | 0.00 | 0.20 | 0.22 |
+| Class | n | R50 | EffB0 | +Aug | +Seg | ViT | DINOv2 | +5% | +10% | +20% | SelfB0 | Selected |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Pepper bacterial spot | 9 | 0.29 | 0.15 | 0.74 | 0.35 | 0.57 | 0.56 | 0.56 | 0.62 | 0.59 | 0.15 | 0.50 |
+| Pepper healthy | 8 | 0.40 | 0.42 | 0.78 | 0.84 | 0.44 | 0.59 | 0.67 | 0.78 | 0.80 | 0.56 | 0.62 |
+| Potato early blight | 8 | 0.15 | 0.31 | 0.33 | 0.40 | 0.33 | 0.00 | 0.20 | 0.29 | 0.40 | 0.33 | 0.44 |
+| Potato late blight | 8 | 0.31 | 0.00 | 0.15 | 0.18 | 0.00 | 0.31 | 0.25 | 0.24 | 0.24 | 0.20 | 0.12 |
+| Tomato bacterial spot | 9 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.12 | 0.25 | 0.22 | 0.00 | 0.11 |
+| Tomato early blight | 9 | 0.43 | 0.34 | 0.33 | 0.40 | 0.44 | 0.48 | 0.43 | 0.40 | 0.38 | 0.28 | 0.62 |
+| Tomato late blight | 10 | 0.12 | 0.21 | 0.26 | 0.38 | 0.40 | 0.38 | 0.27 | 0.33 | 0.29 | 0.24 | 0.20 |
+| Tomato leaf mold | 6 | 0.00 | 0.25 | 0.00 | 0.17 | 0.25 | 0.00 | 0.13 | 0.50 | 0.50 | 0.00 | 0.40 |
+| Tomato Septoria leaf spot | 11 | 0.39 | 0.41 | 0.61 | 0.48 | 0.50 | 0.40 | 0.46 | 0.53 | 0.52 | 0.00 | 0.58 |
+| Tomato yellow leaf curl virus | 6 | 0.36 | 0.50 | 0.22 | 0.73 | 0.46 | 0.55 | 0.43 | 0.57 | 0.50 | 0.40 | 0.50 |
+| Tomato mosaic virus | 10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 | 0.00 | 0.31 | 0.43 | 0.17 | 0.00 | 0.38 |
+| Tomato healthy | 8 | 0.00 | 0.00 | 0.15 | 0.00 | 0.00 | 0.00 | 0.00 | 0.20 | 0.22 | 0.00 | 0.40 |
+
+SelfB0 = self-implemented EfficientNet-B0 baseline; Selected = the same backbone with A + F (Section 3.6).
 
 The ResNet-50 baseline assigns 76 of the 102 PlantDoc test images to three classes (tomato early blight
 28, Septoria leaf spot 25, late blight 23; these classes have 30 test images together) and never predicts
@@ -231,6 +243,57 @@ tomato mosaic virus or tomato healthy. After fine-tuning on 10% PlantDoc the sam
 39 predictions. Full counts: `reports/tables_multiclass.md`; confusion matrices: `reports/figures/confusion/`.
 
 [[TEAM: interpret the per-class pattern.]]
+
+### 3.6 Self-implemented combined model and ablations [NUMBERS]
+
+All six variants use our self-implemented EfficientNet-B0 with pretrained ImageNet weights and seed 42.
+A = heavy augmentation **without random-background replacement**; S = colour-threshold segmentation;
+F = 10% PlantDoc field fine-tuning (90 mapped train images, 20 mapped validation images).
+The selected recipe is A + F, with segmentation disabled; recipe selection used validation results
+before the held-out test evaluation.
+
+Table 6 — self-implemented EfficientNet-B0 test results and ablations. Lab test: n = 2,852;
+PlantDoc test: n = 102. Brackets are 95% confidence intervals from 1,000 image bootstrap resamples.
+All entries are single-seed results; the intervals do not measure variation across training seeds.
+
+| Variant | Lab acc | Lab macro-F1 | PlantDoc acc [95% CI] | PlantDoc macro-F1 [95% CI] |
+|---|---|---|---|---|
+| Baseline | 0.999 | 0.999 | 0.235 [0.157, 0.314] | 0.181 [0.108, 0.243] |
+| + A | 0.998 | 0.997 | 0.255 [0.167, 0.343] | 0.204 [0.121, 0.265] |
+| + F | 0.979 | 0.979 | 0.324 [0.235, 0.412] | 0.302 [0.214, 0.372] |
+| + A + S | 0.995 | 0.996 | 0.353 [0.255, 0.441] | 0.306 [0.221, 0.370] |
+| + A + S + F | 0.967 | 0.947 | 0.353 [0.265, 0.451] | 0.343 [0.251, 0.415] |
+| + A + F (selected) | 0.976 | 0.962 | 0.402 [0.304, 0.500] | 0.407 [0.300, 0.483] |
+
+Table 7 — selected A + F minus each reference on the same 102 PlantDoc test images.
+Paired bootstrap: 2,000 image resamples, RNG seed 0.
+
+| Reference subtracted from selected + A + F | Δ accuracy [95% CI] | Δ macro-F1 [95% CI] |
+|---|---|---|
+| Self-implemented baseline | +0.167 [+0.059, +0.284] | +0.226 [+0.119, +0.317] |
+| ResNet-50 baseline | +0.147 [+0.039, +0.255] | +0.202 [+0.098, +0.296] |
+| + A (without field adaptation) | +0.147 [+0.039, +0.255] | +0.203 [+0.101, +0.295] |
+| + F (without augmentation) | +0.078 [-0.020, +0.176] | +0.105 [+0.005, +0.196] |
+| + A + S + F | +0.049 [-0.049, +0.147] | +0.064 [-0.028, +0.157] |
+
+Table 8 — training duration and field-validation checkpoint results. PlantDoc validation uses
+the same 20 mapped images for every row; these values are separate from the test results in Table 6.
+Minutes sum recorded epoch durations and exclude final evaluation. Each field run starts from its
+corresponding lab checkpoint, so its time excludes that preceding lab run.
+
+| Variant | Epochs run | Best epoch | Minutes | PlantDoc val acc | PlantDoc val macro-F1 |
+|---|---|---|---|---|---|
+| Baseline | 30 | 27 | 35.66 | 0.150 | 0.092 |
+| + A | 30 | 25 | 51.12 | 0.250 | 0.169 |
+| + F | 60 | 27 | 0.71 | 0.350 | 0.385 |
+| + A + S | 29 | 22 | 113.06 | 0.400 | 0.327 |
+| + A + S + F | 60 | 9 | 2.21 | 0.450 | 0.373 |
+| + A + F (selected) | 60 | 19 | 0.88 | 0.500 | 0.486 |
+
+Full lab/test confidence intervals, validation confidence intervals and per-class counts
+are in [the detailed result tables](tables_multiclass.md). Source artifacts are the
+`metrics.json`, `metrics_val.json`, `history.csv` and `gradcam/plantdoc/summary.json` files
+under each completed run in `results/runs/`.
 
 ## 4. Discussion and conclusions [TEAM]
 
