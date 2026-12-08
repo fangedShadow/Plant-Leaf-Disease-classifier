@@ -1,0 +1,36 @@
+2026-12-08 05:04:26,552 | INFO | Run baseline_efficientnet_b0_custom_multiclass_seed42 on cuda
+2026-12-08 05:04:26,653 | INFO | Train images: 13308 | val images: 2852
+2026-12-08 05:06:02,956 | INFO | epoch 1 | train loss 0.8728 acc 0.7447 | val acc 0.9562 macro-F1 0.8878
+2026-12-08 05:07:13,777 | INFO | epoch 2 | train loss 0.1855 acc 0.9480 | val acc 0.9621 macro-F1 0.9323
+2026-12-08 05:08:24,510 | INFO | epoch 3 | train loss 0.1598 acc 0.9589 | val acc 0.9769 macro-F1 0.9400
+2026-12-08 05:09:35,176 | INFO | epoch 4 | train loss 0.1187 acc 0.9705 | val acc 0.9691 macro-F1 0.9444
+2026-12-08 05:10:49,137 | INFO | epoch 5 | train loss 0.1016 acc 0.9756 | val acc 0.9727 macro-F1 0.9444
+2026-12-08 05:12:00,187 | INFO | epoch 6 | train loss 0.0978 acc 0.9756 | val acc 0.9842 macro-F1 0.9564
+2026-12-08 05:13:10,474 | INFO | epoch 7 | train loss 0.0821 acc 0.9795 | val acc 0.9828 macro-F1 0.9435
+2026-12-08 05:14:20,569 | INFO | epoch 8 | train loss 0.0548 acc 0.9858 | val acc 0.9909 macro-F1 0.9726
+2026-12-08 05:15:31,007 | INFO | epoch 9 | train loss 0.0546 acc 0.9862 | val acc 0.9909 macro-F1 0.9705
+2026-12-08 05:16:41,061 | INFO | epoch 10 | train loss 0.0535 acc 0.9862 | val acc 0.9877 macro-F1 0.9782
+2026-12-08 05:17:51,269 | INFO | epoch 11 | train loss 0.0447 acc 0.9895 | val acc 0.9958 macro-F1 0.9785
+2026-12-08 05:19:02,045 | INFO | epoch 12 | train loss 0.0334 acc 0.9914 | val acc 0.9891 macro-F1 0.9725
+2026-12-08 05:20:12,325 | INFO | epoch 13 | train loss 0.0334 acc 0.9909 | val acc 0.9958 macro-F1 0.9697
+2026-12-08 05:21:22,051 | INFO | epoch 14 | train loss 0.0264 acc 0.9935 | val acc 0.9933 macro-F1 0.9705
+2026-12-08 05:22:32,069 | INFO | epoch 15 | train loss 0.0269 acc 0.9937 | val acc 0.9958 macro-F1 0.9771
+2026-12-08 05:23:42,269 | INFO | epoch 16 | train loss 0.0218 acc 0.9947 | val acc 0.9951 macro-F1 0.9754
+2026-12-08 05:24:52,180 | INFO | epoch 17 | train loss 0.0105 acc 0.9964 | val acc 0.9891 macro-F1 0.9708
+2026-12-08 05:26:02,951 | INFO | epoch 18 | train loss 0.0116 acc 0.9966 | val acc 0.9958 macro-F1 0.9854
+2026-12-08 05:27:14,457 | INFO | epoch 19 | train loss 0.0074 acc 0.9977 | val acc 0.9937 macro-F1 0.9750
+2026-12-08 05:28:26,249 | INFO | epoch 20 | train loss 0.0068 acc 0.9982 | val acc 0.9972 macro-F1 0.9796
+2026-12-08 05:29:36,172 | INFO | epoch 21 | train loss 0.0067 acc 0.9982 | val acc 0.9954 macro-F1 0.9767
+2026-12-08 05:30:46,883 | INFO | epoch 22 | train loss 0.0055 acc 0.9983 | val acc 0.9937 macro-F1 0.9768
+2026-12-08 05:31:59,092 | INFO | epoch 23 | train loss 0.0061 acc 0.9986 | val acc 0.9972 macro-F1 0.9865
+2026-12-08 05:33:09,697 | INFO | epoch 24 | train loss 0.0020 acc 0.9993 | val acc 0.9968 macro-F1 0.9792
+2026-12-08 05:34:20,225 | INFO | epoch 25 | train loss 0.0025 acc 0.9992 | val acc 0.9972 macro-F1 0.9865
+2026-12-08 05:35:30,747 | INFO | epoch 26 | train loss 0.0008 acc 0.9998 | val acc 0.9982 macro-F1 0.9875
+2026-12-08 05:36:41,315 | INFO | epoch 27 | train loss 0.0014 acc 0.9993 | val acc 0.9986 macro-F1 0.9878
+2026-12-08 05:37:51,589 | INFO | epoch 28 | train loss 0.0007 acc 0.9998 | val acc 0.9986 macro-F1 0.9878
+2026-12-08 05:39:01,646 | INFO | epoch 29 | train loss 0.0007 acc 0.9995 | val acc 0.9972 macro-F1 0.9870
+2026-12-08 05:40:11,793 | INFO | epoch 30 | train loss 0.0006 acc 0.9998 | val acc 0.9972 macro-F1 0.9867
+2026-12-08 05:40:11,793 | INFO | Best val macro_f1 = 0.9878; checkpoint at /home/shadow/Desktop/school/cs444/fp/Plant-Leaf-Disease-classifier/results/runs/baseline_efficientnet_b0_custom_multiclass_seed42/best.pt
+2026-12-08 05:40:19,485 | INFO | plant_leaf_diseases      val    in_domain    n=2852  acc=0.9986 macro-F1=0.9878
+2026-12-08 05:40:19,499 | INFO | plantdoc/val: 26 of 46 images have no multiclass class and are excluded
+2026-12-08 05:40:24,232 | INFO | plantdoc                 val    cross_domain n=20    acc=0.1500 macro-F1=0.0917

@@ -85,9 +85,14 @@ def evaluate_run(run_dir: str | Path, targets: list[str] | None = None, splits: 
         "experiment": cfg.get("experiment", {}),
         "task": get(cfg, "task.name"),
         "model": ckpt["model_name"],
+        "implementation": ckpt.get("implementation"),
+        "num_parameters": ckpt.get("num_parameters"),
+        "best_validation": ckpt.get("val_metrics"),
         "best_epoch": ckpt.get("epoch"),
         "field_data": cfg.get("field_data") if field_seen else None,
         "debug_max_images_per_split": max_images,  # set only for smoke tests; never report these runs
+        "evaluation_splits": splits,
+        "val_fraction": get(cfg, "eval.val_fraction"),
         "eval": {},
     }
     pred_dir = run_dir / "predictions"
@@ -98,8 +103,11 @@ def evaluate_run(run_dir: str | Path, targets: list[str] | None = None, splits: 
             log.warning("Label map %s has no mapping for %s; skipping", label_map.name, dataset)
             continue
         for split in splits:
+            fraction = get(cfg, "eval.val_fraction") if split == "val" and domain == "cross_domain" else None
             frame, stats = load_task_frame(dataset, split, label_map, cfg.get("splits_dir", "data/splits"),
-                                           max_images=max_images, seed=cfg.get("seed", 0))
+                                           fraction=fraction, max_images=max_images, seed=cfg.get("seed", 0))
+            if frame.empty:
+                raise ValueError(f"{dataset}/{split}: no mapped images remain for evaluation")
             loader = DataLoader(LeafDataset(frame, tf, seg, return_path=True),
                                 batch_size=get(cfg, "eval.batch_size", 128), shuffle=False, num_workers=workers)
             out = predict(model, loader, device)
@@ -109,6 +117,7 @@ def evaluate_run(run_dir: str | Path, targets: list[str] | None = None, splits: 
                       "field_data_seen_in_training": dataset == field_seen})
             results["eval"][f"{dataset}/{split}"] = m
             pd.DataFrame({
+                "image_id": frame["image_id"].tolist(),
                 "path": out["paths"],
                 "label": [label_map.classes[i] for i in out["y_true"]],
                 "pred": [label_map.classes[i] for i in out["y_pred"]],
@@ -124,5 +133,7 @@ def evaluate_run(run_dir: str | Path, targets: list[str] | None = None, splits: 
                 v["gap_accuracy"] = domain_gap(results["eval"][in_key], v, "accuracy")
                 v["gap_macro_f1"] = domain_gap(results["eval"][in_key], v, "macro_f1")
 
-    save_json(results, run_dir / "metrics.json")
+    # Keep validation decisions separate from the final test artifacts and benchmark.
+    filename = "metrics.json" if "test" in splits else "metrics_" + "_".join(splits) + ".json"
+    save_json(results, run_dir / filename)
     return results

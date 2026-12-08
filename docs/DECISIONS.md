@@ -6,14 +6,14 @@ This file records places where the proposal leaves something open, or where the 
 |---|---|---|
 | D1 | Multi-class cross-domain testing only on PlantDoc | Forced by data |
 | D2 | DINOv2 weights are not ImageNet weights | **Team to confirm** |
-| D3 | EfficientNet variant | **Team to confirm** |
+| D3 | EfficientNet variant | B0 selected |
 | D4 | Train/val/test instead of train/test | Default chosen |
 | D5 | PlantDoc: official test split, drop spider-mites class | Default chosen |
 | D6 | Multi-label Plant Pathology images | Default chosen |
 | D7 | Field fine-tuning: `finetune` vs. `mix` | Both implemented |
 | D8 | Background source for random-background augmentation | **Team to choose** |
 | D9 | Lesion vs. background without lesion masks | Default chosen |
-| D10 | Combined-model recipe | **Team to choose after Stage 2** |
+| D10 | Combined-model recipe | Candidate implemented; validation pending |
 | D11 | Demo framework | Default chosen |
 | D12 | Image pre-resizing | Default chosen |
 
@@ -39,7 +39,11 @@ This file records places where the proposal leaves something open, or where the 
 
 **D9. Lesion vs. background.** None of the datasets has lesion masks. The quantitative proxy is `cam_in_leaf`: the share of Grad-CAM energy inside the leaf mask, compared with the leaf's share of the image. Lesion focus is judged qualitatively from overlays.
 
-**D10. Combined model.** Left blank on purpose. The team will choose which fixes to combine after reviewing the single-fix results.
+**D10. Combined model.** The candidate uses self-implemented EfficientNet-B0, heavy augmentation,
+color-threshold segmentation, and separate 10% field fine-tuning. Random-background replacement
+is disabled because segmentation removes backgrounds. Compare the architecture-only baseline,
+lab-only combination and component ablations using validation before freezing the final recipe.
+Implementation, local commands and final evaluation protocol: `EXPERIMENTS.md`, Combined model.
 
 **D11. Demo framework.** The proposal names no framework. The skeleton uses Gradio (`demo/app.py`) because image upload, label output and heatmap output are each one line.
 

@@ -18,11 +18,16 @@ from lab2field.utils import load_json
 
 FIX_ORDER = ["none", "heavy_aug", "segmentation", "transformer", "field_finetune", "combined"]
 MODEL_NAMES = {"resnet50": "ResNet-50", "efficientnet_b0": "EfficientNet-B0", "vit_b16": "ViT-B/16",
-               "dinov2_vitb14": "DINOv2"}
+               "dinov2_vitb14": "DINOv2", "efficientnet_b0_custom": "EfficientNet-B0 (self-implemented)"}
 
 
 def short_label(row: pd.Series) -> str:
     """Figure label for a run, e.g. 'ResNet-50', '+Segmentation', 'DINOv2', '+10% plantdoc'."""
+    if pd.notna(row.get("label")) and row.get("label"):
+        label = row["label"]
+        if pd.notna(row.get("field_fraction")):
+            label += f" ({100 * float(row['field_fraction']):g}% {row['field_dataset']})"
+        return label
     model = MODEL_NAMES.get(row["model"], row["model"])
     fix = row["fix"]
     if fix == "heavy_aug":
@@ -50,6 +55,7 @@ def collect_runs(runs_dir: str | Path = "results/runs", include_debug: bool = Fa
             rows.append({
                 "run": m["run"], "task": m["task"], "model": m["model"],
                 "stage": exp.get("stage"), "fix": exp.get("fix"),
+                "label": exp.get("label"),
                 "field_dataset": fd.get("dataset"), "field_fraction": fd.get("fraction"), "field_mode": fd.get("mode"),
                 "eval_dataset": dataset, "split": split, "domain": ev["domain"], "n": ev["n"],
                 "excluded": ev.get("excluded"), "accuracy": ev["accuracy"], "macro_f1": ev["macro_f1"],

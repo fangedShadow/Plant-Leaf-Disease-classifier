@@ -1,25 +1,31 @@
-# Stage 2/3: combined model (proposal, Maximum goal: "a combined model that beats the
-# baseline on field images by a clear margin").
-#
-# TODO(team): fill this in only after every single-fix run is done. Which fixes to combine
-# is the team's decision,
-# so the values below are intentionally left at the baseline.
-_base_: ../_multiclass.yaml
+# Candidate recipe; compare on validation before the final test evaluation.
+_base_: combined_lab_multiclass.yaml
 
 experiment:
   name: combined_multiclass
   stage: combined
   fix: combined
-  description: "TODO(team): list the fixes combined here and the runs that justify each one."
+  label: Combined + field fine-tuning
+  description: Self-implemented EfficientNet-B0, heavy augmentation, segmentation, and few-shot field fine-tuning.
 
 model:
-  name: resnet50           # TODO(team)
-
-augment:
-  policy: standard         # TODO(team)
-
-segmentation:
-  enabled: false           # TODO(team)
+  pretrained: false        # initialize from our combined lab checkpoint, never from the ResNet checkpoint
 
 field_data:
-  enabled: false           # TODO(team)
+  enabled: true
+  dataset: plantdoc
+  fraction: 0.10
+  mode: finetune
+  init_checkpoint: results/runs/combined_lab_multiclass_seed{seed}/best.pt
+  val_source: field
+  require_exclusions: true
+
+train:
+  epochs: 15
+  min_steps: 300
+  batch_size: 16
+  lr: 1.0e-4
+  head_lr_mult: 1.0
+  warmup_epochs: 1
+  freeze_batchnorm: true    # preserve lab running statistics on the tiny field subset; affine parameters still learn
+  early_stopping_patience: 100000

@@ -68,7 +68,10 @@ def main() -> None:
     label_map = LabelMap.from_yaml(get(cfg, "task.label_map"))
     mean, std = normalization(model)
 
-    frame, _ = load_task_frame(args.dataset, args.split, label_map, cfg.get("splits_dir", "data/splits"))
+    field_val = args.split == "val" and args.dataset != get(cfg, "task.train_dataset")
+    fraction = get(cfg, "eval.val_fraction") if field_val else None
+    frame, _ = load_task_frame(args.dataset, args.split, label_map, cfg.get("splits_dir", "data/splits"),
+                               fraction=fraction)
     # Up to --per-class random images per class. (groupby().apply() drops the "target" column in
     # pandas >= 2.2/3.0, so shuffle once and take the first k of each class instead.)
     sample = (frame.sample(frac=1, random_state=args.seed).groupby("target").head(args.per_class)
@@ -76,7 +79,7 @@ def main() -> None:
     ds = LeafDataset(sample, build_transforms(cfg, False, mean, std), cfg.get("segmentation"), return_path=True)
     explainer = GradCamExplainer(model, ckpt["model_name"], args.method)
 
-    out_dir = run_dir / "gradcam" / args.dataset
+    out_dir = run_dir / "gradcam" / (args.dataset if args.split == "test" else f"{args.dataset}_{args.split}")
     out_dir.mkdir(parents=True, exist_ok=True)
     rows, tiles = [], {}
     for i in range(len(ds)):

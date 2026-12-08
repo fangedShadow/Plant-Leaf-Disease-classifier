@@ -12,6 +12,7 @@ One call to ``train(cfg)`` = one run directory:
 
 from __future__ import annotations
 
+import hashlib
 import math
 import time
 from pathlib import Path
@@ -26,6 +27,7 @@ from lab2field.config import get, resolve_path, save_config
 from lab2field.data.dataset import LeafDataset, load_task_frame
 from lab2field.data.label_maps import LabelMap
 from lab2field.data.registry import get_spec
+from lab2field.data.splits import exclude_path, load_exclusions, load_splits, split_path
 from lab2field.data.transforms import RandomBackground, build_transforms
 from lab2field.engine.checkpoint import save_checkpoint
 from lab2field.engine.evaluator import predict
@@ -90,19 +92,65 @@ def _lr_lambda(total_steps: int, warmup_steps: int):
     return fn
 
 
+def validate_training_data(cfg: dict) -> dict:
+    """Check paths and required exclusions before allocating a model or downloading weights."""
+    splits_dir = cfg.get("splits_dir", "data/splits")
+    datasets = {get(cfg, "task.train_dataset"), *get(cfg, "eval.targets", [])}
+    if get(cfg, "field_data.enabled"):
+        datasets.add(get(cfg, "field_data.dataset"))
+    required_exclusions = set(cfg.get("required_exclusions", []))
+    if get(cfg, "field_data.enabled") and get(cfg, "field_data.require_exclusions"):
+        required_exclusions.add(get(cfg, "field_data.dataset"))
+    provenance = {}
+    for name in sorted(datasets):
+        frame = load_splits(name, splits_dir)
+        if not frame["image_id"].is_unique:
+            raise ValueError(f"{name}: duplicate image IDs in the split file")
+        missing = [p for p in frame["path"] if not resolve_path(p).is_file()]
+        if missing:
+            raise FileNotFoundError(
+                f"{name}: {len(missing)} split paths do not exist (first: {missing[0]}). "
+                "Check the data prefix. For older PlantDoc filenames, use dataset_loader.py "
+                "--datasets plantdoc --reprocess --skip-download; preserve the committed split CSVs.")
+        exclusion_file = exclude_path(name, splits_dir)
+        if name in required_exclusions and not exclusion_file.exists():
+            raise FileNotFoundError(f"Required exclusions missing: {exclusion_file}; obtain the reviewed team file")
+        if exclusion_file.exists():
+            excluded = load_exclusions(name, splits_dir)
+            known = set(frame["image_id"].astype(str))
+            test_ids = set(frame.loc[frame["split"] == "test", "image_id"].astype(str))
+            if excluded - known or excluded & test_ids:
+                raise ValueError(f"{exclusion_file}: exclusions must reference existing train/val IDs only")
+        files = [split_path(name, splits_dir)] + ([exclusion_file] if exclusion_file.exists() else [])
+        provenance[name] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    return provenance
+
+
 def train(cfg: dict, device: str | None = None) -> Path:
+    provenance = validate_training_data(cfg)
     seed_everything(int(cfg["seed"]))
     device = get_device(device)
     run_dir = resolve_path(cfg.get("output_dir", "results/runs")) / run_name(cfg)
+    if not get(cfg, "train.overwrite", True) and (run_dir / "config.yaml").exists():
+        raise FileExistsError(
+            f"{run_dir} already exists; use a new experiment.name or explicitly set train.overwrite=true")
     run_dir.mkdir(parents=True, exist_ok=True)
     save_config(cfg, run_dir / "config.yaml")
     log = get_logger(log_file=run_dir / "train.log")
     log.info("Run %s on %s", run_dir.name, device)
 
     label_map = LabelMap.from_yaml(get(cfg, "task.label_map"))
+    train_df, val_df, data_info = _frames(cfg, label_map)
+    if train_df.empty or val_df.empty:
+        raise ValueError("Training and validation must both contain mapped, non-excluded images")
+    data_info["split_sha256"] = provenance
+    save_json(data_info, run_dir / "data.json")
+    log.info("Train images: %d | val images: %d", len(train_df), len(val_df))
     mcfg = cfg["model"]
+    weights_path = mcfg.get("pretrained_path")
     model = build_model(mcfg["name"], label_map.num_classes, mcfg.get("pretrained", True),
-                        mcfg.get("drop_rate", 0.0), mcfg.get("freeze_backbone", False))
+                        mcfg.get("drop_rate", 0.0), mcfg.get("freeze_backbone", False),
+                        str(resolve_path(weights_path)) if weights_path else None)
     if mcfg.get("grad_checkpointing"):  # same gradients, less memory (recomputes activations); training only
         model.set_grad_checkpointing(True)
         log.info("Gradient checkpointing on")
@@ -112,6 +160,7 @@ def train(cfg: dict, device: str | None = None) -> Path:
         init = fd.get("init_checkpoint")
         if not init:
             raise ValueError("field_data.mode=finetune needs field_data.init_checkpoint (a baseline best.pt)")
+        init = str(init).format(seed=cfg["seed"], task=get(cfg, "task.name"))
         ckpt = torch.load(resolve_path(init), map_location="cpu", weights_only=False)
         if ckpt["class_names"] != label_map.classes:
             raise ValueError("init_checkpoint was trained on a different label space")
@@ -122,10 +171,6 @@ def train(cfg: dict, device: str | None = None) -> Path:
     model.to(device)
 
     mean, std = normalization(model)
-    train_df, val_df, data_info = _frames(cfg, label_map)
-    save_json(data_info, run_dir / "data.json")
-    log.info("Train images: %d | val images: %d", len(train_df), len(val_df))
-
     rb = None
     if get(cfg, "augment.policy") == "heavy" and get(cfg, "augment.heavy.random_background.p", 0) > 0:
         rbc = get(cfg, "augment.heavy.random_background")
@@ -164,6 +209,10 @@ def train(cfg: dict, device: str | None = None) -> Path:
     for epoch in range(1, epochs + 1):
         t0 = time.time()
         model.train()
+        if tcfg.get("freeze_batchnorm"):
+            for layer in model.modules():
+                if isinstance(layer, nn.modules.batchnorm._BatchNorm):
+                    layer.eval()  # keep pretrained running statistics stable on tiny field subsets
         loss_sum, correct, seen = 0.0, 0, 0
         for x, y in train_loader:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)

@@ -43,7 +43,10 @@ class Diagnoser:
         self.classes = ckpt["class_names"]
         self.mean, self.std = normalization(self.model)
         self.tf = build_transforms(self.cfg, train=False, mean=self.mean, std=self.std)
-        self.seg = (self.cfg.get("segmentation") or {}).get("enabled", False)
+        seg = self.cfg.get("segmentation") or {}
+        self.seg = seg if seg.get("enabled") else None
+        if self.seg and self.seg.get("method", "color_threshold") != "color_threshold":
+            raise ValueError("This demo supports color_threshold segmentation; SAM requires a separate predictor")
         self.explainer = GradCamExplainer(self.model, ckpt["model_name"])
         self.top_k = min(top_k, len(self.classes))
 
@@ -52,7 +55,7 @@ class Diagnoser:
             return {}, None
         img = img.convert("RGB")
         if self.seg:  # the demo uses the colour-threshold mask; SAM would need its checkpoint loaded here
-            img = apply_mask(img, color_threshold_mask(img), FILL_COLORS["mean"])
+            img = apply_mask(img, color_threshold_mask(img), FILL_COLORS[self.seg.get("fill", "mean")])
         x = self.tf(img).unsqueeze(0).to(self.device)
         with torch.no_grad():
             probs = self.model(x).softmax(1)[0].cpu().numpy()
@@ -73,6 +76,8 @@ def main() -> None:
     args = ap.parse_args()
 
     diagnose = Diagnoser(args.checkpoint, args.device)
+    training_domain = "lab images and a small field subset" if diagnose.cfg.get("field_data", {}).get("enabled") \
+        else "lab images"
     examples_dir = Path(__file__).parent / "examples"
     examples = sorted(str(p) for p in examples_dir.glob("*.jpg")) if examples_dir.exists() else None
 
@@ -82,7 +87,7 @@ def main() -> None:
         outputs=[gr.Label(num_top_classes=diagnose.top_k, label="Diagnosis"),
                  gr.Image(label="Grad-CAM: where the model looked")],
         title="From Lab to Field: Leaf Disease Diagnosis",
-        description=("Upload one photo of a single leaf. The model was trained on lab images; "
+        description=(f"Upload one photo of a single leaf. The model was trained on {training_domain}; "
                      "the heatmap shows which pixels drove the top prediction. Not a substitute for an agronomist."),
         examples=examples,
         flagging_mode="never",
