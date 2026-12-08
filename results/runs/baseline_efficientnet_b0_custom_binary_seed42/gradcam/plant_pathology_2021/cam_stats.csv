@@ -1,0 +1,17 @@
+path,true,pred,correct,cam_in_leaf,leaf_area
+data/processed/plant_pathology_2021/images/images/d4f3c2d24bcd250e.jpg,healthy,healthy,True,0.9590780138969421,0.9679926658163265
+data/processed/plant_pathology_2021/images/images/aa35d69a5e5229e1.jpg,healthy,healthy,True,1.0000001192092896,0.9998804209183674
+data/processed/plant_pathology_2021/images/images/badad2115ff12c81.jpg,healthy,healthy,True,0.9943844079971313,0.9927853954081632
+data/processed/plant_pathology_2021/images/images/beffa7de96121000.jpg,healthy,healthy,True,0.9989432692527771,0.9931441326530612
+data/processed/plant_pathology_2021/images/images/ec3ac4a99c87039f.jpg,healthy,healthy,True,0.9711464643478394,0.9451729910714286
+data/processed/plant_pathology_2021/images/images/af0cc2ae9e809df1.jpg,healthy,healthy,True,0.9742794036865234,0.9892378826530612
+data/processed/plant_pathology_2021/images/images/f48bbf6d05545298.jpg,healthy,diseased,False,1.0,0.9981066645408163
+data/processed/plant_pathology_2021/images/images/fcb5d8a488cc438f.jpg,healthy,diseased,False,0.9028263092041016,0.9717195471938775
+data/processed/plant_pathology_2021/images/images/b512da6d657c32c4.jpg,diseased,diseased,True,0.9999999403953552,0.990234375
+data/processed/plant_pathology_2021/images/images/afa23b9c5aa958a8.jpg,diseased,diseased,True,0.9934265613555908,0.9950972576530612
+data/processed/plant_pathology_2021/images/images/c9f5217c4562af34.jpg,diseased,healthy,False,1.0,1.0
+data/processed/plant_pathology_2021/images/images/8da7726a68d99998.jpg,diseased,healthy,False,1.0,1.0
+data/processed/plant_pathology_2021/images/images/e838dc66b03c127f.jpg,diseased,diseased,True,1.0,0.9963528380102041
+data/processed/plant_pathology_2021/images/images/858fafdb52a44e42.jpg,diseased,diseased,True,0.9982253909111023,0.9884207589285714
+data/processed/plant_pathology_2021/images/images/d03fcce03447353e.jpg,diseased,healthy,False,1.0,1.0
+data/processed/plant_pathology_2021/images/images/c1a972977e88b49c.jpg,diseased,diseased,True,0.9999066591262817,0.9907525510204082

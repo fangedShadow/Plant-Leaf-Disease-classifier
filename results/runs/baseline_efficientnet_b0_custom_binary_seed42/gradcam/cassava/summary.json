@@ -1,0 +1,24 @@
+{
+  "run": "baseline_efficientnet_b0_custom_binary_seed42",
+  "dataset": "cassava",
+  "split": "test",
+  "n": 16,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.7337673977017403,
+  "leaf_area_mean": 0.7025731923628826,
+  "cam_in_leaf_correct": 0.7836738460593753,
+  "cam_in_leaf_wrong": 0.6696019640990666,
+  "per_class": {
+    "diseased": {
+      "cam_in_leaf": 0.7437153533101082,
+      "leaf_area": 0.7559266382334184,
+      "correct": 0.875
+    },
+    "healthy": {
+      "cam_in_leaf": 0.7238194420933723,
+      "leaf_area": 0.6492197464923469,
+      "correct": 0.25
+    }
+  }
+}

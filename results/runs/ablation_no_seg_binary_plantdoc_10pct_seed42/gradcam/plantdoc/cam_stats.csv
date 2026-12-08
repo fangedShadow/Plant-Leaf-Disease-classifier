@@ -1,0 +1,17 @@
+path,true,pred,correct,cam_in_leaf,leaf_area
+data/processed/plantdoc/images/test/Soyabean leaf/07feb_ma_sbr3.JPG.jpg,healthy,diseased,False,0.908386766910553,0.7396962691326531
+data/processed/plantdoc/images/test/Raspberry leaf/iron-deficiency-raspberry-leaf-chlorosis-isolated-32457798.jpg,healthy,healthy,True,0.6589423418045044,0.5423907844387755
+data/processed/plantdoc/images/test/Bell_pepper leaf/why-are-my-pepper-plants-yellow-yellow-pepper-plants-yellow-leaves-green-veins-pepper-p_6dc157c4.jpg,healthy,healthy,True,1.0,1.0
+data/processed/plantdoc/images/test/Tomato leaf/1684.jpg,healthy,healthy,True,0.5607027411460876,0.5331034757653061
+data/processed/plantdoc/images/test/Raspberry leaf/Raspberry-leaf.jpg,healthy,healthy,True,0.8933853507041931,0.7621572066326531
+data/processed/plantdoc/images/test/Tomato leaf/2013-08-20-06.jpg,healthy,diseased,False,0.5336453318595886,0.5582748724489796
+data/processed/plantdoc/images/test/Tomato leaf/Tomato59.JPG.jpg,healthy,diseased,False,0.9459169507026672,0.9342315051020408
+data/processed/plantdoc/images/test/Peach leaf/stock-photo-peach-tree-leaf-isolated-over-white-background-back-side-64472731.jpg,healthy,healthy,True,0.06789764016866684,0.19549186862244897
+data/processed/plantdoc/images/test/Tomato leaf bacterial spot/bact-spot-fig-1.jpg,diseased,diseased,True,1.0,1.0
+data/processed/plantdoc/images/test/Tomato Early blight leaf/dscn3175.jpg,diseased,diseased,True,0.9585780501365662,0.9541214923469388
+data/processed/plantdoc/images/test/Potato leaf early blight/earlyblightpotato.jpg,diseased,diseased,True,0.9089794754981995,0.8925382653061225
+data/processed/plantdoc/images/test/Potato leaf late blight/20090710-lateblight.jpg,diseased,healthy,False,0.6657455563545227,0.7033242984693877
+data/processed/plantdoc/images/test/grape leaf black rot/piano%20gully%20spray%20seed%20damage%2006%20%289%29.JPG.jpg,diseased,diseased,True,0.969249427318573,0.9103356186224489
+data/processed/plantdoc/images/test/Tomato leaf late blight/70.jpg,diseased,diseased,True,0.5541377663612366,0.4717394770408163
+data/processed/plantdoc/images/test/Tomato Early blight leaf/early_blight1-150x150.jpg,diseased,diseased,True,0.57944256067276,0.6353037308673469
+data/processed/plantdoc/images/test/Tomato leaf mosaic virus/9511.img.jpg,diseased,diseased,True,0.9996358752250671,0.999641262755102
