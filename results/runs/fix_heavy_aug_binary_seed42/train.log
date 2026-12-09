@@ -1,0 +1,24 @@
+2026-12-08 21:18:34,300 | INFO | Run fix_heavy_aug_binary_seed42 on cuda
+2026-12-08 21:18:34,335 | INFO | Train images: 3150 | val images: 676
+2026-12-08 21:20:18,535 | INFO | epoch 1 | train loss 0.5892 acc 0.6549 | val acc 0.9246 macro-F1 0.9241
+2026-12-08 21:20:18,535 | INFO | AMP skipped 3 updates; optimizer and scheduler advanced 390 times this epoch
+2026-12-08 21:21:58,218 | INFO | epoch 2 | train loss 0.3520 acc 0.8655 | val acc 0.9201 macro-F1 0.9197
+2026-12-08 21:21:58,219 | INFO | AMP skipped 1 updates; optimizer and scheduler advanced 392 times this epoch
+2026-12-08 21:23:38,591 | INFO | epoch 3 | train loss 0.3363 acc 0.8871 | val acc 0.9364 macro-F1 0.9363
+2026-12-08 21:25:17,844 | INFO | epoch 4 | train loss 0.3092 acc 0.8915 | val acc 0.9364 macro-F1 0.9362
+2026-12-08 21:26:53,728 | INFO | epoch 5 | train loss 0.2897 acc 0.8985 | val acc 0.9571 macro-F1 0.9571
+2026-12-08 21:28:31,045 | INFO | epoch 6 | train loss 0.2799 acc 0.9017 | val acc 0.9615 macro-F1 0.9615
+2026-12-08 21:30:08,789 | INFO | epoch 7 | train loss 0.2238 acc 0.9163 | val acc 0.9660 macro-F1 0.9660
+2026-12-08 21:31:48,079 | INFO | epoch 8 | train loss 0.2490 acc 0.9106 | val acc 0.9379 macro-F1 0.9377
+2026-12-08 21:33:28,170 | INFO | epoch 9 | train loss 0.2264 acc 0.9179 | val acc 0.9586 macro-F1 0.9586
+2026-12-08 21:35:06,330 | INFO | epoch 10 | train loss 0.2290 acc 0.9125 | val acc 0.9615 macro-F1 0.9615
+2026-12-08 21:36:45,297 | INFO | epoch 11 | train loss 0.2378 acc 0.9132 | val acc 0.9630 macro-F1 0.9630
+2026-12-08 21:38:25,359 | INFO | epoch 12 | train loss 0.2102 acc 0.9224 | val acc 0.9630 macro-F1 0.9630
+2026-12-08 21:40:06,952 | INFO | epoch 13 | train loss 0.2079 acc 0.9198 | val acc 0.9645 macro-F1 0.9645
+2026-12-08 21:41:47,017 | INFO | epoch 14 | train loss 0.1926 acc 0.9256 | val acc 0.9630 macro-F1 0.9630
+2026-12-08 21:41:47,018 | INFO | Early stopping after 7 epochs without improvement
+2026-12-08 21:41:47,018 | INFO | Best val macro_f1 = 0.9660; checkpoint at /home/shadow/Desktop/school/cs444/fp/Plant-Leaf-Disease-classifier/results/runs/fix_heavy_aug_binary_seed42/best.pt
+2026-12-08 21:41:52,759 | INFO | leaves_binary            val    in_domain    n=676   acc=0.9660 macro-F1=0.9660
+2026-12-08 21:41:54,983 | INFO | plantdoc                 val    cross_domain n=46    acc=0.6304 macro-F1=0.6260
+2026-12-08 21:41:58,451 | INFO | plant_pathology_2021     val    cross_domain n=284   acc=0.8380 macro-F1=0.8082
+2026-12-08 21:42:02,118 | INFO | cassava                  val    cross_domain n=323   acc=0.5820 macro-F1=0.4591

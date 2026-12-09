@@ -1,0 +1,38 @@
+{
+  "field_train": {
+    "dataset": "cassava",
+    "split": "train",
+    "total": 1500,
+    "mapped": 1500,
+    "excluded": 0,
+    "used": 1500,
+    "leakage_excluded": 0
+  },
+  "field_val": {
+    "dataset": "cassava",
+    "split": "val",
+    "total": 323,
+    "mapped": 323,
+    "excluded": 0,
+    "used": 323,
+    "leakage_excluded": 0
+  },
+  "split_sha256": {
+    "cassava": {
+      "cassava.csv": "0dc0eb10128238dcb444caed46fdc4986b9862ef1d2daa2458a199b3a67d1449",
+      "cassava_exclude.csv": "d0873b084933a5ba19bb9d0ce05e79fa4b19f729e41c0620adff378838c33c90"
+    },
+    "leaves_binary": {
+      "leaves_binary.csv": "22311d8609d1874de3e2e83382fcf7659777febcaffb443e160169f1b1a3bf5f",
+      "leaves_binary_exclude.csv": "bd027a0be7c09ef27c467a34dd69fb3baaf0d325e07ec4774e4e0d761994f944"
+    },
+    "plant_pathology_2021": {
+      "plant_pathology_2021.csv": "2e27ecf5566bdc8469c1e7c1e1779584dc230f3c52a16d5ba83441f28e9095a2",
+      "plant_pathology_2021_exclude.csv": "c1266990630c525363577f130e526928a03aecf67be78dd1c2fd8b111a357ab4"
+    },
+    "plantdoc": {
+      "plantdoc.csv": "af13f0b33e81581509f97df6ab0accc07203ad334560dafcfe6df7b0fce2c49a",
+      "plantdoc_exclude.csv": "ffba0e0b433936bc27dccf4b3f4e01bbebd132f774a1f731e0f2576d930e977b"
+    }
+  }
+}

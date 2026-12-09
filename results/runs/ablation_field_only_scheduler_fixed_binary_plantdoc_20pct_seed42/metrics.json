@@ -1,0 +1,233 @@
+{
+  "run": "ablation_field_only_scheduler_fixed_binary_plantdoc_20pct_seed42",
+  "experiment": {
+    "name": "ablation_field_only_scheduler_fixed_binary",
+    "stage": "combined",
+    "fix": "combined",
+    "description": "Self-implemented EfficientNet-B0, heavy augmentation, segmentation, and few-shot field fine-tuning.",
+    "label": "Field_only_scheduler_fixed"
+  },
+  "task": "binary",
+  "model": "efficientnet_b0_custom",
+  "implementation": "lab2field.models.efficientnet_b0.EfficientNetB0",
+  "num_parameters": 4010110,
+  "best_validation": {
+    "accuracy": 0.9012345679012346,
+    "macro_f1": 0.8842857142857143
+  },
+  "best_epoch": 7,
+  "field_data": {
+    "enabled": true,
+    "dataset": "plantdoc",
+    "fraction": 0.2,
+    "mode": "finetune",
+    "init_checkpoint": "results/runs/baseline_efficientnet_b0_custom_binary_seed42/best.pt",
+    "val_source": "field",
+    "require_exclusions": true
+  },
+  "debug_max_images_per_split": null,
+  "evaluation_splits": [
+    "test"
+  ],
+  "val_fraction": 0.1,
+  "eval": {
+    "leaves_binary/test": {
+      "n": 676,
+      "accuracy": 0.9718934911242604,
+      "macro_f1": 0.9718757048043847,
+      "classes_present": [
+        "healthy",
+        "diseased"
+      ],
+      "accuracy_ci95": [
+        0.9585798816568047,
+        0.9837278106508875
+      ],
+      "macro_f1_ci95": [
+        0.9585766183744037,
+        0.9837021390222799
+      ],
+      "per_class": {
+        "healthy": {
+          "precision": 0.9601139601139601,
+          "recall": 0.9853801169590644,
+          "f1": 0.9725829725829725,
+          "support": 342,
+          "n_predicted": 351
+        },
+        "diseased": {
+          "precision": 0.9846153846153847,
+          "recall": 0.9580838323353293,
+          "f1": 0.9711684370257967,
+          "support": 334,
+          "n_predicted": 325
+        }
+      },
+      "confusion_matrix": [
+        [
+          337,
+          5
+        ],
+        [
+          14,
+          320
+        ]
+      ],
+      "domain": "in_domain",
+      "excluded": 0,
+      "total_in_split": 676,
+      "used_in_split": 676,
+      "field_data_seen_in_training": false
+    },
+    "plantdoc/test": {
+      "n": 236,
+      "accuracy": 0.8983050847457628,
+      "macro_f1": 0.890232558139535,
+      "classes_present": [
+        "healthy",
+        "diseased"
+      ],
+      "accuracy_ci95": [
+        0.8601694915254238,
+        0.9364406779661016
+      ],
+      "macro_f1_ci95": [
+        0.8466608232430328,
+        0.9325032890346445
+      ],
+      "per_class": {
+        "healthy": {
+          "precision": 0.9024390243902439,
+          "recall": 0.8222222222222222,
+          "f1": 0.8604651162790697,
+          "support": 90,
+          "n_predicted": 82
+        },
+        "diseased": {
+          "precision": 0.8961038961038961,
+          "recall": 0.9452054794520548,
+          "f1": 0.92,
+          "support": 146,
+          "n_predicted": 154
+        }
+      },
+      "confusion_matrix": [
+        [
+          74,
+          16
+        ],
+        [
+          8,
+          138
+        ]
+      ],
+      "domain": "cross_domain",
+      "excluded": 0,
+      "total_in_split": 236,
+      "used_in_split": 236,
+      "field_data_seen_in_training": true,
+      "gap_accuracy": 0.07358840637849762,
+      "gap_macro_f1": 0.08164314666484973
+    },
+    "plant_pathology_2021/test": {
+      "n": 2795,
+      "accuracy": 0.7846153846153846,
+      "macro_f1": 0.6316913666507312,
+      "classes_present": [
+        "healthy",
+        "diseased"
+      ],
+      "accuracy_ci95": [
+        0.7681574239713774,
+        0.7989266547406082
+      ],
+      "macro_f1_ci95": [
+        0.6093084252817569,
+        0.6524712492264557
+      ],
+      "per_class": {
+        "healthy": {
+          "precision": 0.6533333333333333,
+          "recall": 0.2824207492795389,
+          "f1": 0.39436619718309857,
+          "support": 694,
+          "n_predicted": 300
+        },
+        "diseased": {
+          "precision": 0.8004008016032064,
+          "recall": 0.9504997620180866,
+          "f1": 0.8690165361183638,
+          "support": 2101,
+          "n_predicted": 2495
+        }
+      },
+      "confusion_matrix": [
+        [
+          196,
+          498
+        ],
+        [
+          104,
+          1997
+        ]
+      ],
+      "domain": "cross_domain",
+      "excluded": 0,
+      "total_in_split": 2795,
+      "used_in_split": 2795,
+      "field_data_seen_in_training": false,
+      "gap_accuracy": 0.18727810650887577,
+      "gap_macro_f1": 0.34018433815365345
+    },
+    "cassava/test": {
+      "n": 3210,
+      "accuracy": 0.7186915887850467,
+      "macro_f1": 0.5657531937843395,
+      "classes_present": [
+        "healthy",
+        "diseased"
+      ],
+      "accuracy_ci95": [
+        0.7037305295950156,
+        0.7345872274143302
+      ],
+      "macro_f1_ci95": [
+        0.54807446746335,
+        0.583983387997663
+      ],
+      "per_class": {
+        "healthy": {
+          "precision": 0.21895424836601307,
+          "recall": 0.5193798449612403,
+          "f1": 0.3080459770114943,
+          "support": 387,
+          "n_predicted": 918
+        },
+        "diseased": {
+          "precision": 0.918848167539267,
+          "recall": 0.7460148777895855,
+          "f1": 0.8234604105571848,
+          "support": 2823,
+          "n_predicted": 2292
+        }
+      },
+      "confusion_matrix": [
+        [
+          201,
+          186
+        ],
+        [
+          717,
+          2106
+        ]
+      ],
+      "domain": "cross_domain",
+      "excluded": 0,
+      "total_in_split": 3210,
+      "used_in_split": 3210,
+      "field_data_seen_in_training": false,
+      "gap_accuracy": 0.2532019023392137,
+      "gap_macro_f1": 0.40612251102004515
+    }
+  }
+}

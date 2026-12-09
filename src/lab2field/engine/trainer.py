@@ -92,6 +92,18 @@ def _lr_lambda(total_steps: int, warmup_steps: int):
     return fn
 
 
+def _optimizer_step(optimizer, scaler, scheduler) -> bool:
+    """Advance the LR only when GradScaler actually applies the optimizer update."""
+    scale_before = scaler.get_scale()
+    scaler.step(optimizer)
+    scaler.update()
+    # A falling scale means a skipped update; scale growth still advances the LR.
+    updated = scaler.get_scale() >= scale_before
+    if updated:
+        scheduler.step()
+    return updated
+
+
 def validate_training_data(cfg: dict) -> dict:
     """Check paths and required exclusions before allocating a model or downloading weights."""
     splits_dir = cfg.get("splits_dir", "data/splits")
@@ -151,7 +163,7 @@ def train(cfg: dict, device: str | None = None) -> Path:
     model = build_model(mcfg["name"], label_map.num_classes, mcfg.get("pretrained", True),
                         mcfg.get("drop_rate", 0.0), mcfg.get("freeze_backbone", False),
                         str(resolve_path(weights_path)) if weights_path else None)
-    if mcfg.get("grad_checkpointing"):  # same gradients, less memory (recomputes activations); training only
+    if mcfg.get("grad_checkpointing"):
         model.set_grad_checkpointing(True)
         log.info("Gradient checkpointing on")
 
@@ -195,7 +207,7 @@ def train(cfg: dict, device: str | None = None) -> Path:
                                     label_smoothing=tcfg.get("label_smoothing", 0.0))
     optimizer = torch.optim.AdamW(param_groups(model, tcfg["lr"], tcfg["weight_decay"], tcfg.get("head_lr_mult", 1.0)))
     epochs = int(tcfg["epochs"])
-    if tcfg.get("min_steps"):  # tiny training sets (few-shot field data): train for at least this many steps
+    if tcfg.get("min_steps"):
         epochs = max(epochs, math.ceil(int(tcfg["min_steps"]) / len(train_loader)))
         log.info("min_steps=%s with %d steps/epoch -> %d epochs", tcfg["min_steps"], len(train_loader), epochs)
     total_steps = epochs * len(train_loader)
@@ -206,7 +218,10 @@ def train(cfg: dict, device: str | None = None) -> Path:
 
     select_metric = tcfg.get("select_metric", "macro_f1")
     best, bad_epochs, history = -float("inf"), 0, []
-    for epoch in range(1, epochs + 1):
+    min_steps = int(tcfg.get("min_steps") or 0)
+    epoch, total_optimizer_steps, consecutive_skips = 0, 0, 0
+    while epoch < epochs or total_optimizer_steps < min_steps:
+        epoch += 1
         t0 = time.time()
         model.train()
         if tcfg.get("freeze_batchnorm"):
@@ -214,6 +229,7 @@ def train(cfg: dict, device: str | None = None) -> Path:
                 if isinstance(layer, nn.modules.batchnorm._BatchNorm):
                     layer.eval()  # keep pretrained running statistics stable on tiny field subsets
         loss_sum, correct, seen = 0.0, 0, 0
+        optimizer_steps, skipped_steps = 0, 0
         for x, y in train_loader:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
@@ -224,9 +240,15 @@ def train(cfg: dict, device: str | None = None) -> Path:
             if tcfg.get("grad_clip"):
                 scaler.unscale_(optimizer)
                 nn.utils.clip_grad_norm_(model.parameters(), tcfg["grad_clip"])
-            scaler.step(optimizer)
-            scaler.update()
-            scheduler.step()
+            if _optimizer_step(optimizer, scaler, scheduler):
+                optimizer_steps += 1
+                total_optimizer_steps += 1
+                consecutive_skips = 0
+            else:
+                skipped_steps += 1
+                consecutive_skips += 1
+                if consecutive_skips >= 100:
+                    raise RuntimeError("AMP skipped 100 consecutive updates; check loss/gradients before retrying")
             loss_sum += loss.item() * len(y)
             correct += (logits.argmax(1) == y).sum().item()
             seen += len(y)
@@ -235,11 +257,16 @@ def train(cfg: dict, device: str | None = None) -> Path:
         vm = classification_metrics(val["y_true"], val["y_pred"], label_map.classes, n_boot=0)
         row = {"epoch": epoch, "train_loss": loss_sum / max(seen, 1), "train_acc": correct / max(seen, 1),
                "val_loss": val["loss"], "val_acc": vm["accuracy"], "val_macro_f1": vm["macro_f1"],
-               "lr": optimizer.param_groups[0]["lr"], "seconds": time.time() - t0}
+               "lr": optimizer.param_groups[0]["lr"], "seconds": time.time() - t0,
+               "optimizer_steps": optimizer_steps, "amp_skipped_steps": skipped_steps,
+               "optimizer_steps_total": total_optimizer_steps}
         history.append(row)
         pd.DataFrame(history).to_csv(run_dir / "history.csv", index=False)
         log.info("epoch %d | train loss %.4f acc %.4f | val acc %.4f macro-F1 %.4f",
                  epoch, row["train_loss"], row["train_acc"], row["val_acc"], row["val_macro_f1"])
+        if skipped_steps:
+            log.info("AMP skipped %d updates; optimizer and scheduler advanced %d times this epoch",
+                     skipped_steps, optimizer_steps)
 
         score = vm[select_metric]
         if score > best:
@@ -248,9 +275,12 @@ def train(cfg: dict, device: str | None = None) -> Path:
                             {"accuracy": vm["accuracy"], "macro_f1": vm["macro_f1"]})
         else:
             bad_epochs += 1
-            if bad_epochs >= int(tcfg.get("early_stopping_patience", epochs)):
+            if (bad_epochs >= int(tcfg.get("early_stopping_patience", epochs))
+                    and total_optimizer_steps >= min_steps):
                 log.info("Early stopping after %d epochs without improvement", bad_epochs)
                 break
+        if epoch >= epochs and total_optimizer_steps < min_steps:
+            log.info("Extending training: %d/%d successful optimizer updates", total_optimizer_steps, min_steps)
 
     log.info("Best val %s = %.4f; checkpoint at %s", select_metric, best, run_dir / "best.pt")
     return run_dir

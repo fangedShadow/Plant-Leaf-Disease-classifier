@@ -105,7 +105,7 @@ class RandomBackground:
     def __call__(self, img: Image.Image, mask: np.ndarray) -> Image.Image:
         if random.random() >= self.p or mask.sum() == 0:
             return img
-        alpha = Image.fromarray(mask.astype(np.uint8) * 255)  # 2-D uint8 -> mode "L"
+        alpha = Image.fromarray(mask.astype(np.uint8) * 255)
         if self.feather_radius > 0:
             alpha = alpha.filter(ImageFilter.GaussianBlur(self.feather_radius))
         return Image.composite(img, self._background(img.size), alpha)

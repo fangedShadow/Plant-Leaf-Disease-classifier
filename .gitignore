@@ -36,7 +36,6 @@ logs/
 
 # Demo examples: commit only images you have the right to share
 demo/examples/*
-!demo/examples/README.md
 
 # Secrets
 kaggle.json

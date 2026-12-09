@@ -115,8 +115,6 @@ class LeafDataset(Dataset):
             mask = get_mask(row["path"], self.seg.get("method", "color_threshold"), self.seg.get("masks_dir"), img)
             img = apply_mask(img, mask, FILL_COLORS[self.seg.get("fill", "mean")])
         elif self.random_background is not None and row.get("domain", "lab") == "lab":
-            # Only lab images: their plain backgrounds give clean masks. Field rows (mix mode) keep
-            # their real backgrounds.
             mask = get_mask(row["path"], self.rb_mask_method, None, img)
             img = self.random_background(img, mask)
         return img

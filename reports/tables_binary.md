@@ -135,3 +135,60 @@ Field validation uses the same nested 10% subsets: PlantDoc 46, Plant Pathology 
 | PlantDoc | +0.337 [+0.260, +0.412] | +0.015 [-0.027, +0.060] |
 | Plant Pathology | +0.313 [+0.293, +0.332] | +0.017 [+0.007, +0.027] |
 | Cassava | +0.239 [+0.211, +0.268] | +0.045 [+0.020, +0.070] |
+
+### Additional binary single-fix test comparisons (seed 42)
+
+| Test set | n | Baseline F1 | Segmentation F1 [95% CI] | ViT-B/16 F1 [95% CI] |
+|---|---|---|---|---|
+| Leaves | 676 | 0.984 | 0.951 [0.933, 0.966] | 0.975 [0.962, 0.987] |
+| PlantDoc | 236 | 0.560 | 0.737 [0.681, 0.791] | 0.438 [0.391, 0.488] |
+| Plant Pathology | 2,795 | 0.643 | 0.613 [0.594, 0.631] | 0.457 [0.444, 0.471] |
+| Cassava | 3,210 | 0.519 | 0.484 [0.468, 0.500] | 0.468 [0.465, 0.471] |
+
+### Accepted corrected-scheduler few-shot sweep (seed 42)
+
+Supersedes earlier field-only sweep runs for the 5/10/20% curve. Historical combined-model and ablation tables above remain a separate campaign with the original scheduler. AMP skip counts and optimizer updates cover the full run, not just the best epoch. Val F1 below uses the common post-training 10% validation subset; checkpoint selection uses the configured field fraction.
+
+| Run | Train n | Checkpoint val n | Epochs | Best epoch | Successful updates | AMP skips | Target test accuracy [95% CI] | Target test F1 [95% CI] | Target val F1 |
+|---|---|---|---|---|---|---|---|---|---|
+| `ablation_field_only_scheduler_checked_binary_plantdoc_05pct_seed42` | 112 | 29 | 45 | 16 | 301 | 14 | 0.860 [0.814, 0.907] | 0.853 [0.805, 0.900] | 0.927 |
+| `ablation_field_only_scheduler_checked_binary_plantdoc_10pct_seed42` | 209 | 46 | 25 | 21 | 305 | 20 | 0.877 [0.835, 0.919] | 0.871 [0.827, 0.913] | 0.901 |
+| `ablation_field_only_scheduler_fixed_binary_plantdoc_20pct_seed42` | 405 | 81 | 15 | 7 | 359 | 16 | 0.898 [0.860, 0.936] | 0.890 [0.847, 0.933] | 0.901 |
+| `ablation_field_only_scheduler_fixed_binary_plant_pathology_2021_05pct_seed42` | 657 | 144 | 15 | 11 | 609 | 6 | 0.953 [0.946, 0.961] | 0.935 [0.925, 0.946] | 0.956 |
+| `ablation_field_only_scheduler_checked_binary_plant_pathology_2021_10pct_seed42` | 1307 | 284 | 15 | 10 | 1207 | 8 | 0.959 [0.951, 0.966] | 0.946 [0.935, 0.955] | 0.952 |
+| `ablation_field_only_scheduler_fixed_binary_plant_pathology_2021_20pct_seed42` | 2609 | 562 | 15 | 5 | 2438 | 7 | 0.964 [0.956, 0.970] | 0.953 [0.943, 0.960] | 0.972 |
+| `ablation_field_only_scheduler_fixed_binary_cassava_05pct_seed42` | 752 | 163 | 15 | 13 | 695 | 10 | 0.890 [0.879, 0.900] | 0.707 [0.682, 0.731] | 0.719 |
+| `ablation_field_only_scheduler_checked_binary_cassava_10pct_seed42` | 1500 | 323 | 15 | 6 | 1389 | 6 | 0.889 [0.878, 0.900] | 0.747 [0.723, 0.769] | 0.746 |
+| `ablation_field_only_scheduler_fixed_binary_cassava_20pct_seed42` | 2997 | 644 | 15 | 5 | 2797 | 8 | 0.895 [0.884, 0.905] | 0.756 [0.735, 0.778] | 0.781 |
+
+### ResNet-50 DTD augmentation: validation only
+
+Lab training uses 3,150 Leaves images, batch 8; field training is disabled. Both variants share evaluation batch 16 and the same 10% field-validation subsets. The DTD variant uses all 47 categories for random-background replacement at probability 0.5, plus the heavy augmentation policy. Its completed test metrics are listed separately below; the validation rows remain unchanged.
+
+| Validation set | n | Standard baseline accuracy | Baseline macro-F1 | DTD augmentation accuracy | DTD augmentation macro-F1 [95% CI] |
+|---|---|---|---|---|---|
+| leaves_binary | 676 | 0.975 | 0.975 | 0.966 | 0.966 [0.951, 0.978] |
+| plantdoc | 46 | 0.717 | 0.659 | 0.630 | 0.626 [0.474, 0.760] |
+| plant_pathology_2021 | 284 | 0.803 | 0.718 | 0.838 | 0.808 [0.758, 0.857] |
+| cassava | 323 | 0.805 | 0.446 | 0.582 | 0.459 [0.409, 0.514] |
+
+Run: `fix_heavy_aug_binary_seed42`; 14 epochs, best epoch 7, 23.18 summed epoch minutes. Full checkpoint remains in the run folder.
+
+### ResNet-50 DTD augmentation: completed test comparison
+
+Both seed-42 ResNet models train on Leaves only. DTD replacement is part of the full heavy augmentation bundle, so this comparison does not isolate random-background replacement. Best epochs were selected on lab validation before test evaluation.
+
+| Test set | n | Standard accuracy | Standard macro-F1 | DTD accuracy [95% CI] | DTD macro-F1 [95% CI] |
+|---|---|---|---|---|---|
+| leaves_binary | 676 | 0.979 | 0.979 | 0.963 [0.948, 0.976] | 0.963 [0.948, 0.976] |
+| plantdoc | 236 | 0.797 | 0.780 | 0.767 [0.716, 0.818] | 0.764 [0.711, 0.814] |
+| plant_pathology_2021 | 2795 | 0.796 | 0.696 | 0.816 [0.801, 0.830] | 0.784 [0.767, 0.799] |
+| cassava | 3210 | 0.824 | 0.464 | 0.625 [0.607, 0.642] | 0.496 [0.479, 0.513] |
+
+Paired test macro-F1 differences, DTD augmentation minus standard ResNet: 2,000 resamples over matching image IDs/labels, RNG seed 0. These intervals reflect image sampling, not training-seed variability.
+
+| Field test set | Δ macro-F1 [95% CI] |
+|---|---|
+| PlantDoc | −0.017 [−0.091, +0.059] |
+| Plant Pathology | +0.088 [+0.064, +0.111] |
+| Cassava | +0.032 [+0.012, +0.052] |

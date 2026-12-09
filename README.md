@@ -21,8 +21,8 @@ This repo trains leaf disease classifiers on clean, lab-style datasets and measu
 | Dataset                                                                                                               | Setting                            | Size          | Labels                            | Role                           |
 | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------- | --------------------------------- | ------------------------------ |
 | [Leaves Healthy or Diseased](https://www.kaggle.com/datasets/prasanshasatpathy/leaves-healthy-or-diseased) (Kaggle)    | Lab-style                          | 4,502 images  | Binary: healthy vs. diseased      | Lab training, binary task      |
-| [Plant Leaf Diseases](https://figshare.com/articles/dataset/Plant_leaf_diseases_Dataset_zip/30061279) (figshare, 2025) | Lab-style                          | ~297 MB       | Multi-class, plant type + disease | Lab training, multi-class task |
-| [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset)                                                            | Field, web-scraped                 | 2,598 images  | 27 classes, 13 species            | Main field test set            |
+| [Plant Leaf Diseases](https://figshare.com/articles/dataset/Plant_leaf_diseases_Dataset_zip/30061279) (figshare, 2025) | Lab-style                          | 19,012 images | Multi-class, plant type + disease | Lab training, multi-class task |
+| [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset)                                                            | Field, web-scraped                 | 2,576 prepared | 27 classes, 13 species            | Main field test set            |
 | [Plant Pathology 2021, FGVC8](https://huggingface.co/datasets/timm/plant-pathology-2021)                               | Field, apple orchard               | 18,632 images | 6 classes, some multi-label       | Field test on one crop         |
 | [Cassava Leaf Disease](https://www.kaggle.com/c/cassava-leaf-disease-classification)                                   | Field, farmer phone photos, Uganda | 21,397 images | 5 classes, imbalanced             | Field test on a new crop       |
 
@@ -35,8 +35,8 @@ Before training, both lab sets are checked for overlap with PlantVillage. The fi
 
 ## Models and methods
 
-- **Models:** ResNet-50 and EfficientNet (CNN baselines), ViT-B/16 or DINOv2 (transformer comparison), all from timm pretrained weights ([MODEL_ZOO](src/lab2field/models/factory.py))
-- **Self-implemented combined model:** [EfficientNet-B0](src/lab2field/models/efficientnet_b0.py), heavy augmentation, segmentation, and separate few-shot fine-tuning. Local commands, ablations and validation-first evaluation: [combined-model protocol](docs/EXPERIMENTS.md#stage-23-combined-model-maximum-goal).
+- **Library comparisons:** pretrained ResNet-50, EfficientNet-B0, ViT-B/16 and DINOv2 ([MODEL_ZOO](src/lab2field/models/factory.py)).
+- **Self-implemented combined model:** [EfficientNet-B0](src/lab2field/models/efficientnet_b0.py) with external ImageNet backbone weights, heavy augmentation and separate few-shot field fine-tuning. The selected recipe disables segmentation and random backgrounds. Commands and ablations: [combined-model protocol](docs/EXPERIMENTS.md#stage-23-combined-model-maximum-goal).
 - **Methods:** transfer learning, augmentation, leaf segmentation (colour threshold or Segment Anything), few-shot fine-tuning on field data, Grad-CAM
 - **Metrics:** top-1 accuracy and macro-F1, in-domain and cross-domain, with bootstrap 95% CIs
 
@@ -65,7 +65,8 @@ Before training, both lab sets are checked for overlap with PlantVillage. The fi
 ├── demo/app.py                        upload a leaf photo -> diagnosis + Grad-CAM heatmap
 ├── data/                              downloads and processed images (git-ignored); splits/ is committed
 ├── results/                           run metadata, predictions, logs, and benchmark tables; checkpoints ignored
-├── reports/                           final report + figures
+├── reports/                           report source, presentation, detailed tables and figures
+├── submission_code/                   selected project code excerpts for instructor review
 ├── docs/                              DATASETS, EXPERIMENTS, DECISIONS, ROADMAP
 └── tests/
 ```
@@ -123,6 +124,24 @@ The loader reuses existing images and splits. For cluster scratch storage, use
 `python dataset_loader.py --data-dir /scratch/<your-project>/data`; pass the resulting split
 directory to training with `--set splits_dir=/scratch/<your-project>/data/splits`.
 See [data/README.md](data/README.md) for options and the split policy.
+
+## Results and submission materials
+
+- [Report source](reports/final_report.md): six main pages, followed by AI use, references and supplementary figures. AI-use and contribution statements are preserved for team confirmation.
+- [Presentation](reports/presentation.pptx): updated slides with speaker notes paced for five minutes. The AI-use slide is unchanged; the narrated video still needs recording.
+- Detailed results: [multiclass](reports/tables_multiclass.md) and [binary](reports/tables_binary.md). Historical combined campaigns and corrected-scheduler sweeps are separate comparisons.
+- [Code selection](submission_code/): seven Python files containing project excerpts and the complete custom network. Excerpts omit dependency context and are for review; use the main source tree for execution. No datasets, weights or external library implementations are included. Zip this folder for code submission after review.
+
+Each `results/runs/<run>/` contains resolved `config.yaml`, `data.json`, `history.csv`, logs, and saved predictions. `metrics_val.json` records validation selection; `metrics.json` records final test evaluation. Grad-CAM statistics and overlays live under `gradcam/<dataset>/`. Interrupted and superseded runs are excluded from accepted report results. Checkpoints (`best.pt`) and generated datasets remain git-ignored; share weights separately.
+
+For the demo, install its optional dependencies and load a retained field checkpoint:
+
+```bash
+pip install -e ".[demo]"
+python demo/app.py --checkpoint results/runs/ablation_no_seg_multiclass_plantdoc_10pct_seed42/best.pt
+```
+
+The demo uses the checkpoint's evaluation transforms and shows class scores plus Grad-CAM. Multiclass predictions cover pepper/potato/tomato; binary checkpoints report healthy/diseased. `--share` creates a temporary public Gradio link. Optional `demo/examples/*.jpg` photos must be owned by the team or licensed for redistribution; they are ignored by default.
 
 ## Goals
 
