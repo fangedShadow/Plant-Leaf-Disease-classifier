@@ -191,7 +191,7 @@ for the final submission. Summary:
 | Bhavpreet | Codex | Data setup and debugging, consolidated download script, mask previews | Tests, checks on downloaded data, visual spot checks; duplicate/label review done by hand |
 | Arnav | Claude Code (Opus) | Checking the final results in Tables 2–7 against the saved run outputs; README for the code package; design and content depth check | Report and slide deck work; debugging and cross-checking done by hand |
 
-**Sample interactions** (verbatim prompts; responses summarised):
+**Sample interactions** (verbatim prompts unless marked as representative; responses summarised):
 
 * Ariaan → Claude Code: *"based on the project proposal in this folder create a skeleton for this github
   repository. make it detailed and fleshed out and most importantly accurate to the original proposal"* →
@@ -207,7 +207,12 @@ for the final submission. Summary:
 * Arnav → Claude Code: *"Review PR #3"* → ran the tests, checked every number in Tables 2–7 against the saved
   run outputs, and flagged that the video deck left no time for the demo and that forced page breaks could
   push the report past six pages.
-* [[TEAM: add one sample from Bhavpreet]]
+* Bhavpreet → Codex (representative prompt): *"Give me the commands to download the data from Kaggle."*
+  → provided commands for setting up Kaggle access and downloading the project datasets; downloaded data
+  were checked before use.
+* Bhavpreet → Codex (representative prompt): *"How do I fix this error that I am getting?"* (with the error
+  message supplied) → suggested debugging steps and code or environment fixes; fixes were checked by
+  rerunning the affected commands and inspecting the output.
 
 
 \clearpage
