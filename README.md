@@ -134,14 +134,22 @@ See [data/README.md](data/README.md) for options and the split policy.
 
 Each `results/runs/<run>/` contains resolved `config.yaml`, `data.json`, `history.csv`, logs, and saved predictions. `metrics_val.json` records validation selection; `metrics.json` records final test evaluation. Grad-CAM statistics and overlays live under `gradcam/<dataset>/`. Interrupted and superseded runs are excluded from accepted report results. Checkpoints (`best.pt`) and generated datasets remain git-ignored; share weights separately.
 
-For the demo, install its optional dependencies and load a retained field checkpoint:
+For the demo, install its optional dependencies and load a retained field checkpoint. The recorded demo uses the binary field model (own B0 + A + F, PlantDoc F1 0.897), shared with the team as `best.pt`:
 
 ```bash
 pip install -e ".[demo]"
-python demo/app.py --checkpoint results/runs/ablation_no_seg_multiclass_plantdoc_10pct_seed42/best.pt
+python demo/app.py --checkpoint results/runs/ablation_no_seg_binary_plantdoc_10pct_seed42/best.pt
 ```
 
 The demo uses the checkpoint's evaluation transforms and shows class scores plus Grad-CAM. Multiclass predictions cover pepper/potato/tomato; binary checkpoints report healthy/diseased. `--share` creates a temporary public Gradio link. Optional `demo/examples/*.jpg` photos must be owned by the team or licensed for redistribution; they are ignored by default.
+
+The demo slide's figure shows one correct and one failed PlantDoc test photo for that model, listed in [demo/demo_picks.csv](demo/demo_picks.csv). To rebuild it, copy those photos into `demo/examples/` (file name only), or keep them under `data/processed/plantdoc/images/`. With the checkpoint above in place, run:
+
+```bash
+python scripts/make_demo_figure.py --update-slide reports/presentation.pptx
+```
+
+The script writes `reports/figures/demo_examples.png` using the demo app's own model and Grad-CAM code. It reads the run name from the checkpoint and checks each prediction against that run's saved PlantDoc predictions, where a mismatch usually means a different `best.pt`. Then it places the figure on the demo slide. Running it again replaces the figure. `--checkpoint` selects another binary or multiclass `best.pt`; other checkpoints may need different picks.
 
 ## Goals
 

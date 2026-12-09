@@ -186,11 +186,12 @@ The existing Gradio demo loads a selected checkpoint and returns class scores pl
 \clearpage
 
 
-## 6. Statement on AI use [DRAFTED — each member to check their own rows and add samples]
+## 6. Statement on AI use
 
 Our proposal committed to using AI assistants "for boilerplate code, debugging, and plotting" and not "to
 choose experiments, interpret results, or write the analysis". This section documents AI assistance
-for the final submission. Summary:
+for the final submission. We also used AI assistants to make the report's writing clearer and more
+readable. Summary:
 
 | Who       | Tool               | Used for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Not used for / human check                                                                                                                                                                        |
 | --------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
