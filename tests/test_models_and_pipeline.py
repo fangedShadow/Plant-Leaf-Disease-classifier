@@ -6,10 +6,48 @@ import pytest
 from lab2field.config import load_config
 
 
-def test_end_to_end_tiny_run(tmp_path, make_leaf):
+@pytest.mark.parametrize("amp", [True, False])
+def test_scheduler_follows_successful_optimizer_updates(amp):
+    import warnings
+
+    torch = pytest.importorskip("torch")
+    from lab2field.engine.trainer import _optimizer_step
+
+    weight = torch.nn.Parameter(torch.tensor(1.0))
+    optimizer = torch.optim.SGD([weight], lr=0.1)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: 0.9**step)
+    scaler = torch.amp.GradScaler("cpu", enabled=amp, init_scale=8, growth_interval=1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        if amp:
+            scaler.scale(weight * float("inf")).backward()
+            assert not _optimizer_step(optimizer, scaler, scheduler)
+            assert weight.item() == 1.0 and scheduler.last_epoch == 0
+            assert scaler.get_scale() == 4
+        optimizer.zero_grad(set_to_none=True)
+        scaler.scale(weight).backward()
+        assert _optimizer_step(optimizer, scaler, scheduler)
+        assert weight.item() == pytest.approx(0.9)
+        assert scheduler.last_epoch == 1
+        assert optimizer.param_groups[0]["lr"] == pytest.approx(0.09)
+        if amp:
+            assert scaler.get_scale() == 8  # scale growth must still advance the LR
+
+
+def test_end_to_end_tiny_run(tmp_path, make_leaf, monkeypatch):
     """Train, enforce min_steps, reload the best checkpoint, and evaluate without downloads."""
     pytest.importorskip("torch")
-    from lab2field.engine import evaluate_run, train
+    from lab2field.engine import evaluate_run, train, trainer
+
+    step = trainer._optimizer_step
+    attempts = 0
+
+    def skip_first_epoch(optimizer, scaler, scheduler):
+        nonlocal attempts
+        attempts += 1
+        return False if attempts <= 3 else step(optimizer, scaler, scheduler)
+
+    monkeypatch.setattr(trainer, "_optimizer_step", skip_first_epoch)
 
     rows = []
     for split, n in (("train", 12), ("val", 6), ("test", 6)):
@@ -33,7 +71,10 @@ def test_end_to_end_tiny_run(tmp_path, make_leaf):
     ])
     run_dir = train(cfg, device="cpu")
     assert (run_dir / "best.pt").exists()
-    assert len(pd.read_csv(run_dir / "history.csv")) == 3  # 3 steps/epoch: at least 7 steps needs 3 epochs
+    history = pd.read_csv(run_dir / "history.csv")
+    assert len(history) == 4  # first epoch skipped; three more provide at least seven successful updates
+    assert history.optimizer_steps.sum() == 9 and history.amp_skipped_steps.sum() == 3
+    assert history.optimizer_steps_total.iloc[-1] == 9
     res = evaluate_run(run_dir, device="cpu", num_workers=0)
     ev = res["eval"]["plantdoc/test"]
     assert ev["n"] == 6 and ev["domain"] == "in_domain"

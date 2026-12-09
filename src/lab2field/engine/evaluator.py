@@ -69,7 +69,7 @@ def evaluate_run(run_dir: str | Path, targets: list[str] | None = None, splits: 
     label_map = LabelMap.from_yaml(get(cfg, "task.label_map"))
     mean, std = normalization(model)
     tf = build_transforms(cfg, train=False, mean=mean, std=std)
-    seg = cfg.get("segmentation")  # background removal is applied at test time too
+    seg = cfg.get("segmentation")
     splits = splits or get(cfg, "eval.splits", ["test"])
     targets = targets if targets is not None else get(cfg, "eval.targets", [])
     n_boot = get(cfg, "eval.bootstrap", 1000) if n_boot is None else n_boot

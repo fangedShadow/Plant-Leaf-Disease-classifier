@@ -1,0 +1,61 @@
+2026-12-08 20:32:49,426 | INFO | Run ablation_field_only_scheduler_checked_binary_plantdoc_05pct_seed42 on cuda
+2026-12-08 20:32:49,463 | INFO | Train images: 112 | val images: 29
+2026-12-08 20:32:49,550 | INFO | Initialised from results/runs/baseline_efficientnet_b0_custom_binary_seed42/best.pt (epoch 25)
+2026-12-08 20:32:49,827 | INFO | min_steps=300 with 7 steps/epoch -> 43 epochs
+2026-12-08 20:33:02,806 | INFO | epoch 1 | train loss 4.6236 acc 0.5714 | val acc 0.7931 macro-F1 0.7583
+2026-12-08 20:33:02,806 | INFO | AMP skipped 7 updates; optimizer and scheduler advanced 0 times this epoch
+2026-12-08 20:33:03,636 | INFO | epoch 2 | train loss 4.7897 acc 0.6339 | val acc 0.6897 macro-F1 0.6641
+2026-12-08 20:33:03,636 | INFO | AMP skipped 2 updates; optimizer and scheduler advanced 5 times this epoch
+2026-12-08 20:33:04,358 | INFO | epoch 3 | train loss 6.1647 acc 0.6250 | val acc 0.7586 macro-F1 0.7260
+2026-12-08 20:33:04,358 | INFO | AMP skipped 3 updates; optimizer and scheduler advanced 4 times this epoch
+2026-12-08 20:33:05,092 | INFO | epoch 4 | train loss 3.3109 acc 0.7232 | val acc 0.8276 macro-F1 0.8043
+2026-12-08 20:33:05,092 | INFO | AMP skipped 1 updates; optimizer and scheduler advanced 6 times this epoch
+2026-12-08 20:33:05,860 | INFO | epoch 5 | train loss 6.9082 acc 0.7768 | val acc 0.8621 macro-F1 0.8389
+2026-12-08 20:33:05,860 | INFO | AMP skipped 1 updates; optimizer and scheduler advanced 6 times this epoch
+2026-12-08 20:33:06,633 | INFO | epoch 6 | train loss 1.7273 acc 0.8125 | val acc 0.7931 macro-F1 0.7583
+2026-12-08 20:33:07,359 | INFO | epoch 7 | train loss 0.9420 acc 0.8839 | val acc 0.8276 macro-F1 0.8199
+2026-12-08 20:33:08,091 | INFO | epoch 8 | train loss 0.3502 acc 0.9018 | val acc 0.8621 macro-F1 0.8474
+2026-12-08 20:33:08,882 | INFO | epoch 9 | train loss 0.2031 acc 0.9107 | val acc 0.8276 macro-F1 0.7752
+2026-12-08 20:33:09,631 | INFO | epoch 10 | train loss 0.2485 acc 0.9196 | val acc 0.8276 macro-F1 0.8199
+2026-12-08 20:33:10,359 | INFO | epoch 11 | train loss 0.2494 acc 0.9018 | val acc 0.7931 macro-F1 0.7175
+2026-12-08 20:33:11,080 | INFO | epoch 12 | train loss 0.1059 acc 0.9464 | val acc 0.8621 macro-F1 0.8474
+2026-12-08 20:33:11,807 | INFO | epoch 13 | train loss 0.0812 acc 0.9821 | val acc 0.8966 macro-F1 0.8880
+2026-12-08 20:33:12,587 | INFO | epoch 14 | train loss 0.0762 acc 0.9732 | val acc 0.8966 macro-F1 0.8880
+2026-12-08 20:33:13,319 | INFO | epoch 15 | train loss 0.0201 acc 0.9911 | val acc 0.8966 macro-F1 0.8880
+2026-12-08 20:33:14,053 | INFO | epoch 16 | train loss 0.0682 acc 0.9911 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:14,831 | INFO | epoch 17 | train loss 0.0898 acc 0.9732 | val acc 0.8966 macro-F1 0.8880
+2026-12-08 20:33:15,552 | INFO | epoch 18 | train loss 0.0048 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:16,270 | INFO | epoch 19 | train loss 0.0010 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:16,991 | INFO | epoch 20 | train loss 0.0002 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:17,717 | INFO | epoch 21 | train loss 0.0005 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:18,447 | INFO | epoch 22 | train loss 0.0001 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:19,178 | INFO | epoch 23 | train loss 0.0001 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:19,917 | INFO | epoch 24 | train loss 0.0008 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:20,654 | INFO | epoch 25 | train loss 0.0004 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:21,394 | INFO | epoch 26 | train loss 0.0002 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:22,130 | INFO | epoch 27 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:22,855 | INFO | epoch 28 | train loss 0.0002 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:23,590 | INFO | epoch 29 | train loss 0.0000 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:24,340 | INFO | epoch 30 | train loss 0.0000 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:25,084 | INFO | epoch 31 | train loss 0.0001 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:25,833 | INFO | epoch 32 | train loss 0.0001 acc 1.0000 | val acc 0.9310 macro-F1 0.9237
+2026-12-08 20:33:26,579 | INFO | epoch 33 | train loss 0.0004 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:27,323 | INFO | epoch 34 | train loss 0.0001 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:28,068 | INFO | epoch 35 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:28,807 | INFO | epoch 36 | train loss 0.0001 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:29,553 | INFO | epoch 37 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:30,299 | INFO | epoch 38 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:31,046 | INFO | epoch 39 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:31,787 | INFO | epoch 40 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:32,533 | INFO | epoch 41 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:33,259 | INFO | epoch 42 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:34,022 | INFO | epoch 43 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:34,022 | INFO | Extending training: 287/300 successful optimizer updates
+2026-12-08 20:33:34,773 | INFO | epoch 44 | train loss 0.0000 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:34,773 | INFO | Extending training: 294/300 successful optimizer updates
+2026-12-08 20:33:35,526 | INFO | epoch 45 | train loss 0.0003 acc 1.0000 | val acc 0.8966 macro-F1 0.8826
+2026-12-08 20:33:35,526 | INFO | Best val macro_f1 = 0.9237; checkpoint at /home/shadow/Desktop/school/cs444/fp/Plant-Leaf-Disease-classifier/results/runs/ablation_field_only_scheduler_checked_binary_plantdoc_05pct_seed42/best.pt
+2026-12-08 20:33:45,843 | INFO | leaves_binary            val    in_domain    n=676   acc=0.9497 macro-F1=0.9496
+2026-12-08 20:33:50,557 | INFO | plantdoc                 val    cross_domain n=46    acc=0.9348 macro-F1=0.9270
+2026-12-08 20:33:56,399 | INFO | plant_pathology_2021     val    cross_domain n=284   acc=0.7641 macro-F1=0.6347
+2026-12-08 20:34:02,532 | INFO | cassava                  val    cross_domain n=323   acc=0.7647 macro-F1=0.5836

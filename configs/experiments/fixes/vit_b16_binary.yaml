@@ -1,15 +1,22 @@
 # Stage 2, Fix 3a: pretrained vision transformer backbone (ViT-B/16, ImageNet weights).
-# One change from baseline/resnet50_binary.yaml: model.name (+ a transformer-friendly LR).
-_base_: ../_binary.yaml
+# Compare with the completed custom EfficientNet-B0 binary baseline. Changes:
+# backbone, transformer learning rate, and a smaller batch for the 4 GB laptop GPU.
+_base_: ../baseline/efficientnet_b0_custom_binary.yaml
 
 experiment:
   name: fix_vit_b16_binary
   stage: fix
   fix: transformer
-  description: ViT-B/16 (ImageNet-21k -> 1k) instead of ResNet-50.
+  description: ViT-B/16 (ImageNet-21k -> 1k), standard augmentation; batch 4 with gradient checkpointing for 4 GB GPUs.
 
 model:
   name: vit_b16
+  grad_checkpointing: true
 
 train:
   lr: 5.0e-5
+  batch_size: 4
+
+eval:
+  batch_size: 8
+  # Inherited validation-only evaluation; hold out test until the run is fixed.

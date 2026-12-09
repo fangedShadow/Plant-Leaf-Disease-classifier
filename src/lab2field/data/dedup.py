@@ -131,8 +131,7 @@ def leakage_candidates(frame: pd.DataFrame, threshold: int = 6, workers: int = 8
     for reference, lower in (("test", ["train", "val"]), ("val", ["train"])):
         ia = np.flatnonzero(frame["split"].eq(reference))
         ib = np.flatnonzero(frame["split"].isin(lower))
-        # Keep ALL candidate pairs, including a second match that the nearest-only
-        # diagnostic can hide. Chunking avoids a dataset-sized distance matrix.
+        # Check every match; a nearest-only lookup can miss copies.
         for start in range(0, len(ia), 256):
             d = hamming_matrix(hashes[ia[start:start + 256]], hashes[ib])
             a, b = np.nonzero(d <= threshold)

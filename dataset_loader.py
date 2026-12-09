@@ -189,15 +189,14 @@ def _export_git_tree(repo: Path) -> None:
 
 
 def download_git(spec: DatasetSpec) -> None:
-    # --no-checkout + export instead of a normal clone: a checkout fails on Windows for file names
-    # with '?', and a half-finished checkout used to leave a .git folder that looked "already cloned".
+    # Export without checkout to handle filenames that Windows cannot create.
     if not (spec.raw_dir / ".git").exists():
         _run(["git", "clone", "--depth", "1", "--no-checkout", spec.get("git_url"), str(spec.raw_dir)])
     checked_out = subprocess.run(["git", "ls-files"], cwd=spec.raw_dir, check=True, capture_output=True).stdout
-    if checked_out:  # an older normal clone (Linux): original names; prepare_dataset maps them
+    if checked_out:
         missing = subprocess.run(["git", "ls-files", "--deleted"], cwd=spec.raw_dir, check=True,
                                  capture_output=True).stdout
-        if missing:  # e.g. the old clone failed half-way on Windows
+        if missing:
             raise RuntimeError(f"{spec.raw_dir} is an incomplete git checkout; delete it and rerun")
         log.info("%s: existing git checkout, not exporting", spec.name)
         return
@@ -257,10 +256,9 @@ def index_hf_parquet(spec: DatasetSpec) -> pd.DataFrame:
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for shard in shards:
-        source_split = shard.name.split("-")[0]  # "train" | "validation"
+        source_split = shard.name.split("-")[0]
         pf = pq.ParquetFile(shard)
-        # Read small metadata columns first. A resumed run need not decode gigabytes of
-        # image bytes again for shards whose images have already been extracted.
+        # Read metadata first so completed shards can be skipped without decoding images.
         metadata = pf.read(columns=["label_names", "image_id"]).to_pylist()
         destinations = []
         for rec in metadata:
@@ -331,7 +329,7 @@ def _process_one(src: Path, dst: Path, short_side: int | None, overwrite: bool) 
         with Image.open(src) as im:
             im = ImageOps.exif_transpose(im)  # phone photos (Cassava) often carry EXIF rotation
             im = im.convert("RGB")
-            if short_side and min(im.size) > short_side:  # downscale only, never upscale
+            if short_side and min(im.size) > short_side:
                 scale = short_side / min(im.size)
                 im = im.resize((round(im.width * scale), round(im.height * scale)), Image.BICUBIC)
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -340,7 +338,7 @@ def _process_one(src: Path, dst: Path, short_side: int | None, overwrite: bool) 
             else:
                 im.save(temporary)
             temporary.replace(dst)
-    except Exception as exc:  # corrupt files are reported, not fatal
+    except Exception as exc:
         temporary.unlink(missing_ok=True)
         return f"{src}: {exc}"
     return None
@@ -433,7 +431,7 @@ def make_splits(index: pd.DataFrame, spec: DatasetSpec, seed: int = 42) -> pd.Da
     test_frac = float(spec.split.get("test", 0.15))
 
     if spec.get("official_test_split"):
-        # PlantDoc: keep the authors' test set so our numbers line up with Singh et al. (2020).
+        # Preserve PlantDoc's official test set.
         test = index[index["source_split"] == "test"]
         pool = index[index["source_split"] != "test"]
         train, val = _split_off(pool, val_frac, seed)

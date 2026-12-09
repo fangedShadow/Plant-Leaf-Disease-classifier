@@ -348,8 +348,54 @@ match the saved training manifests for these runs.
 Full test confidence intervals, per-class scores, cross-dataset transfer results, and Grad-CAM
 correct/wrong breakdowns are in [the binary tables](tables_binary.md). Each run retains separate
 `metrics.json` (test) and `metrics_val.json` (validation), prediction CSVs, and Grad-CAM grids.
-These runs cover augmentation and 10% fine-tuning; binary segmentation, transformer comparisons,
-and 5%/20% fine-tuning are not included in these results.
+These eight runs cover augmentation and 10% fine-tuning. Additional binary single-fix
+and corrected-scheduler few-shot results are reported in Section 3.8.
+
+### 3.8 Binary single-fix comparisons and corrected few-shot sweep [NUMBERS]
+
+Table 12 — binary test macro-F1 for the lab baseline, segmentation-only model and ViT-B/16.
+All three train on Leaves with standard augmentation and no field training. Brackets are
+95% image-bootstrap CIs (1,000 resamples); seed 42. Segmentation uses the self-implemented
+EfficientNet-B0. ViT uses training batch 4, evaluation batch 8, gradient checkpointing and
+lr 5e-5; the custom CNNs use training batch 16, evaluation batch 32 and lr 3e-4.
+
+| Test set | n | Baseline F1 | Segmentation F1 [95% CI] | ViT-B/16 F1 [95% CI] |
+|---|---|---|---|---|
+| Leaves | 676 | 0.984 | 0.951 [0.933, 0.966] | 0.975 [0.962, 0.987] |
+| PlantDoc | 236 | 0.560 | 0.737 [0.681, 0.791] | 0.438 [0.391, 0.488] |
+| Plant Pathology | 2,795 | 0.643 | 0.613 [0.594, 0.631] | 0.457 [0.444, 0.471] |
+| Cassava | 3,210 | 0.519 | 0.484 [0.468, 0.500] | 0.468 [0.465, 0.471] |
+
+Table 13 — field-only binary fine-tuning on 5%, 10% or 20% of each target dataset.
+Each run starts from the same custom EfficientNet-B0 lab baseline, with standard augmentation
+and segmentation disabled. All three fractions are reported on the complete fixed test split;
+no fraction is selected using test performance. Brackets are 95% image-bootstrap CIs
+(1,000 resamples); seed 42.
+
+| Adaptation/test dataset | 5% macro-F1 [95% CI] | 10% macro-F1 [95% CI] | 20% macro-F1 [95% CI] |
+|---|---|---|---|
+| PlantDoc | 0.853 [0.805, 0.900] | 0.871 [0.827, 0.913] | 0.890 [0.847, 0.933] |
+| Plant Pathology | 0.935 [0.925, 0.946] | 0.946 [0.935, 0.955] | 0.953 [0.943, 0.960] |
+| Cassava | 0.707 [0.682, 0.731] | 0.747 [0.723, 0.769] | 0.756 [0.735, 0.778] |
+
+The sweep scheduler advances only after successful optimizer updates. Training runs for at
+least 15 epochs and 300 successful updates, extending whole epochs when AMP skips batches.
+PlantDoc 5% and 10% reached 301 and 305 updates. Other accepted sweep runs reached
+359–2,797 updates. Checkpoint selection uses validation macro-F1 on the corresponding
+fraction of field validation data; therefore both training and validation-label budgets vary.
+Reported post-training validation scores use the common 10% field-validation subset.
+
+Tables 9–11 retain the original eight-run binary campaign, which used the earlier scheduler
+implementation. Table 13 is a separate corrected-scheduler campaign; its 10% checkpoints
+replace the earlier field-only 10% checkpoints for this sweep. The A + F models have not
+been rerun with the corrected scheduler. Comparisons across the two campaigns therefore
+include a training-loop difference.
+
+Accepted sweep run IDs, train/validation counts, update counts and validation records are
+in [the binary tables](tables_binary.md). Interrupted runs and the 287-update PlantDoc 5%
+run are excluded from Table 13. Grad-CAM for the new segmentation and ViT comparisons
+has not yet been generated. Random-background replacement and the binary ResNet-50
+baseline remain outside the reported binary experiments.
 
 ## 4. Discussion and conclusions [TEAM]
 
