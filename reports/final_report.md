@@ -1,21 +1,21 @@
 # From Lab to Field: Self-Implemented EfficientNet-B0 and Few-Shot Adaptation for Leaf Disease Classification
 
-Ariaan Ghatate · Arnav Samdyan · Bhavpreet Singh\
+Ariaan Ghatate · Arnav Samdyan · Bhavpreet Singh
 CS 444 / ECE 494 · Fall 2026
 
 ## 1. Introduction
 
-A classifier that recognizes a leaf against a plain background may fail on the same disease outdoors. Lighting, camera viewpoint, surrounding foliage and crop species all change. Our question is how large this lab-to-field gap is, and which practical interventions reduce it. Mohanty et al. reported 99.35% accuracy on controlled leaf images but 31.4% on differently collected images [1]. This finding motivates our study. Differences in datasets, class counts and splits prevent a direct numerical comparison with our results.
+Although a model can effectively distinguish between a leaf and non-leaf background in laboratory conditions, performance degrades when used in field environments due to variations in light intensity, camera angle, additional plant material and plant type. We wish to assess the extent of this laboratory-to-field disparity and determine effective strategies that can alleviate it. Whilst Mohanty et al. achieved 99.35% accuracy on laboratory based leaf data, this fell to just 31.4% on separately gathered data [1]. This is of great interest to our research. Data, class distributions and train/test divisions differ and so an exact quantitative comparison is not feasible
 
-We evaluate two CNN baselines, augmentation, colour-threshold segmentation, transformer backbones and small amounts of labelled field data. PlantDoc supplies web images with diverse backgrounds [2]; Plant Pathology and Cassava extend the binary task to other crops [3–4]. We provide a reproducible benchmark, a self-implemented EfficientNet-B0 pipeline, component ablations, and an upload-photo demo with Grad-CAM. We assess success by field-domain improvement over a matching lab-trained baseline.
+We explore CNNs, image augmentation, colour based image segmentation together with compact supervised datasets. PlantDoc provides web sourced multi-background imagery [2] and Plant Pathology and Cassava generalise the original binary problem to additional crops [3-4]. Our work includes: a repeatable baseline; our own developed EfficientNet-B0; sub-component analysis; and a photo upload interface incorporating Grad-CAM. Performance is measured by the field performance gain over a corresponding laboratory trained baseline
 
-**Related work and contribution.** EfficientNet balances capacity and resolution efficiently [13]. ViT and DINOv2 provide alternative representations [10,14]. Grad-CAM supplies coarse class-conditioned visualizations [7]. We apply these established methods to fixed lab/field splits and compare their effects. Our contribution is the implementation of the published EfficientNet-B0 architecture and the experimental comparison of interventions under recorded protocols.
+**Related work and contribution.** EfficientNet well optimises both depth and width [13]. ViT and DINOv2 also offer alternative models [10,14]. Grad-CAM can deliver broad class specific visualisations [7]. We test these standard approaches on a static in-lab and in-field division. Our work involves both the coding of the published EfficientNet-B0 model and the comparison of different interventions following documented procedures
 
 ## 2. Approach
 
 ### 2.1 Tasks, labels and datasets
 
-The multiclass task trains on 15 pepper, potato and tomato classes from figshare. Only 12 map to PlantDoc, leaving 102 mapped field test images. Binary models train on Leaves and predict healthy/diseased on all three field datasets. Plant Pathology's multiple disease labels map to diseased; healthy does not co-occur with them. Binary transfer therefore includes both crop and collection shifts; it does not establish identification of diseases in unseen species.
+Multi-class classification is trained using 15 classes representing peppers, potatoes and tomatoes available on figshare. Of these, 12 classes overlap with PlantDoc, leaving 102 existing test images after label mapping. Leaves are used for binary training which discriminates between healthy and diseased for each of the three field data-sets. Plant Pathology has a multi-label annotations.Any disease label maps to diseased; healthy maps to healthy. Healthy cannot be simultaneously labelled as diseased. Consequently, binary transfer involves both domain and species shift. However, it does not result in an ability to recognise disease types in novel species
 
 **Table 1. Prepared counts before training-side exclusions.** Train/validation/test assignments are frozen; PlantDoc retains its official test partition.
 
@@ -27,13 +27,13 @@ The multiclass task trains on 15 pepper, potato and tomato classes from figshare
 | Plant Pathology 2021 [3]         | Binary field      | 13,042 | 2,795 | 2,795 |
 | Cassava [4]                      | Binary field      | 14,977 | 3,210 | 3,210 |
 
-Images with a short side above 320 pixels are downsampled without upscaling smaller images. Training uses 224×224 random crops; evaluation resizes and center-crops to 224×224. The loader normalizes filenames across operating systems and audits paths and label coverage. Stratification preserves label groups where possible; rare groups can fall back to seeded random splitting. Nested few-shot subsets use a fixed random rank per original label and split, not a fresh draw for each fraction.
+Images whose shorter side exceeds 320 pixels are downsampled while preserving aspect ratio. Training uses 224×224 random resized crops. Validation and test evaluation resize and centre-crop images to 224×224. Filenames are standardised and file and label pathways are checked. Labels are stratified if possible. If label groups are under-represented then stratification is replaced with random division seeded in the same manner. For nested few-shot subsets, the same random ordering is applied to each base label group during division, rather than re-drawing order for each sub-group
 
 ### 2.2 Self-implemented combined model
 
-Our selected combination uses **self-implemented EfficientNet-B0 + heavy augmentation + 10% field fine-tuning**, with segmentation and random-background replacement disabled. We implement squeeze-and-excitation (SE), MBConv blocks, seven stages and the classifier using basic PyTorch layers [17]. The network is constructed directly, with no timm/torchvision model or block constructors. Published RA ImageNet weights [16] initialize the backbone, while the task head is newly initialized. The architecture implementation and the external pretraining are separate contributions.
+We use our own implementation of efficient net (EfficientNet-B0), along with strong data augmentations and 10% field fine-tuning. Segmentation and random background substitution are switched off. SE, MBConv building blocks, seven stages and a classifier are all implemented via basic pytorch modules [17]. No model or module builders from timm or torchvision are used. We implemented the published architecture ourselves, initialized the backbone using published RA ImageNet weights [16], and newly initialized the task-specific classification head. 
 
-The stem has 32 channels. Stage output channels are 16/24/40/80/112/192/320 with repetitions 1/2/2/3/3/4/1, followed by a 1,280-channel head, global average pooling and a task classifier. The multiclass model has 4,026,763 parameters. An expanded MBConv block applies pointwise expansion, depthwise convolution, SE channel gating and linear projection; stride/channel-compatible blocks add a residual:
+Stem is 32 channels. Stage channels are 16/24/40/80/112/192/320 with repetitions 1/2/2/3/3/4/1. Then the net incorporates a 1,280-channel head, followed by global average pooling and a task classifier. There are 4,026,763 parameters in the multi-class model. Expanded MBConv contains pointwise expansion, depthwise convolution, SE channel control, and linear projection. Stride and channel aligned blocks have a residual.
 
 $$
 u=\operatorname{SiLU}(\operatorname{BN}(\operatorname{DWConv}(\operatorname{SiLU}(\operatorname{BN}(\operatorname{PWConv}(x)))))),
@@ -43,7 +43,7 @@ $$
 g=\sigma(W_2\operatorname{SiLU}(W_1\operatorname{GAP}(u))),\qquad y=\operatorname{BN}(\operatorname{PWConv}(g\odot u))+x.
 $$
 
-Here, PWConv and DWConv denote pointwise and depthwise convolution, BN is BatchNorm, GAP is global average pooling, and $W_1,W_2$ are learned SE projections. The expansion-one variant omits expansion; the residual is added only when stride and channels permit. The implementation retains compatible tensor names for published backbone weights and rejects incompatible tensors. Offline parity tests compare outputs with a reference implementation to check architecture and weight compatibility.
+Here, PWConv and DWConv denote pointwise and depthwise convolution, BN is BatchNorm, GAP is global average pooling, and $W_1,W_2$ are learned SE projections. No expansion is undertaken within this expansion-1 model. Residuals are added where strides and channels allow. The loader checks backbone tensor compatibility and rejects incompatible weights. Offline tests compare outputs with a reference implementation using identical weights.
 
 **Pipeline:** frozen lab split → standard or heavy training transforms → custom B0 lab checkpoint → independent fine-tuning on one field dataset → validation-selected checkpoint → untouched test partition → predictions and Grad-CAM. Binary adaptation produces one separate checkpoint per target field dataset.
 
@@ -69,17 +69,17 @@ We report top-1 accuracy and macro-F1 over classes present in the evaluation gro
 
 **Table 2. Three-seed multiclass benchmark.** PlantDoc test macro-F1, mean ± sample standard deviation (SD); n=102. Augmentation, segmentation and field adaptation use ResNet-50. Each method uses its configured learning rate and training budget.
 
-| Model / intervention                    |     PlantDoc macro-F1 |
-| --------------------------------------- | --------------------: |
-| ResNet-50 baseline                      |        0.227 ± 0.021 |
-| Library EfficientNet-B0 baseline        |        0.228 ± 0.047 |
-| Heavy augmentation + random backgrounds |        0.356 ± 0.056 |
-| Colour-threshold segmentation           |        0.305 ± 0.026 |
-| ViT-B/16                                |        0.324 ± 0.024 |
-| DINOv2 ViT-B/14                         |        0.307 ± 0.017 |
-| Field fine-tuning, 5% | 0.338 ± 0.017 |
-| Field fine-tuning, 10% | 0.405 ± 0.062 |
-| Field fine-tuning, 20% | 0.402 ± 0.013 |
+| Model / intervention                    | PlantDoc macro-F1 |
+| --------------------------------------- | ----------------: |
+| ResNet-50 baseline                      |    0.227 ± 0.021 |
+| Library EfficientNet-B0 baseline        |    0.228 ± 0.047 |
+| Heavy augmentation + random backgrounds |    0.356 ± 0.056 |
+| Colour-threshold segmentation           |    0.305 ± 0.026 |
+| ViT-B/16                                |    0.324 ± 0.024 |
+| DINOv2 ViT-B/14                         |    0.307 ± 0.017 |
+| Field fine-tuning, 5%                   |    0.338 ± 0.017 |
+| Field fine-tuning, 10%                  |    0.405 ± 0.062 |
+| Field fine-tuning, 20%                  |    0.402 ± 0.013 |
 
 ResNet's lab macro-F1 is 0.987 ± 0.004, compared with 0.227 ± 0.021 on field images. Interventions reduce but do not eliminate the gap. Table 2 uses the library EfficientNet baseline; Table 3 evaluates the separately trained custom implementation.
 
@@ -100,11 +100,11 @@ Selected A+F has field F1 0.407 [0.300, 0.483], versus 0.181 [0.108, 0.243] for 
 
 **Table 4. Original binary campaign, seed 42.** F and A+F adapt separately to the dataset in each row using 10% of its train/validation partitions. Their train/validation counts are PlantDoc 209/46, Pathology 1,307/284 and Cassava 1,500/323, after applicable exclusions. The baseline and A use Leaves 3,150/676. All field test images are evaluated.
 
-| Field test set (n) | Baseline F1 | A F1 | F F1 | A+F F1 [95% CI]   | A+F acc. |
-| ------------------ | ----------: | ---: | ---: | ----------------- | -------: |
-| PlantDoc (236)     |        0.560 | 0.752 | 0.882 | 0.897 [0.859, 0.939] |     0.903 |
-| Pathology (2,795)  |        0.643 | 0.643 | 0.938 | 0.956 [0.947, 0.964] |     0.967 |
-| Cassava (3,210)    |        0.519 | 0.209 | 0.714 | 0.759 [0.736, 0.782] |     0.894 |
+| Field test set (n) | Baseline F1 |  A F1 |  F F1 | A+F F1 [95% CI]      | A+F acc. |
+| ------------------ | ----------: | ----: | ----: | -------------------- | -------: |
+| PlantDoc (236)     |       0.560 | 0.752 | 0.882 | 0.897 [0.859, 0.939] |    0.903 |
+| Pathology (2,795)  |       0.643 | 0.643 | 0.938 | 0.956 [0.947, 0.964] |    0.967 |
+| Cassava (3,210)    |       0.519 | 0.209 | 0.714 | 0.759 [0.736, 0.782] |    0.894 |
 
 Paired A+F-minus-baseline F1 gains are +0.337 [0.260, 0.412], +0.313 [0.293, 0.332] and +0.239 [0.211, 0.268], respectively. Against F alone, gains are +0.015 [−0.027, 0.060], +0.017 [0.007, 0.027] and +0.045 [0.020, 0.070]. Field adaptation supplies much of the improvement, while evidence for an additional augmentation benefit varies by dataset. After adaptation, lab accuracy falls from 0.984 to 0.932/0.858/0.925, respectively. Target-domain gains can therefore coincide with reduced lab-domain performance.
 
@@ -112,16 +112,16 @@ Paired A+F-minus-baseline F1 gains are +0.337 [0.260, 0.412], +0.313 [0.293, 0.3
 
 | Model                                | Leaves | PlantDoc | Pathology | Cassava |
 | ------------------------------------ | -----: | -------: | --------: | ------: |
-| Custom B0 baseline                   |   0.984 |     0.560 |      0.643 |    0.519 |
-| Custom B0 + segmentation             |   0.951 |     0.737 |      0.613 |    0.484 |
-| ViT-B/16                             |   0.975 |     0.438 |      0.457 |    0.468 |
+| Custom B0 baseline                   |  0.984 |    0.560 |     0.643 |   0.519 |
+| Custom B0 + segmentation             |  0.951 |    0.737 |     0.613 |   0.484 |
+| ViT-B/16                             |  0.975 |    0.438 |     0.457 |   0.468 |
 | ResNet-50 baseline                   |  0.979 |    0.780 |     0.696 |   0.464 |
 | ResNet-50 + heavy augmentation + DTD |  0.963 |    0.764 |     0.784 |   0.496 |
 
 **Table 6. Corrected-scheduler field-only sweep.** Target test macro-F1, seed 42; each run starts from the original custom B0 lab checkpoint. Training/validation counts for 5/10/20% are PlantDoc 112/29, 209/46, 405/81; Pathology 657/144, 1,307/284, 2,609/562; Cassava 752/163, 1,500/323, 2,997/644. Subsets are stratified by original label; rounding makes their sizes approximate percentages of the original partitions.
 
-| Target field test set |   5% |  10% |  20% |
-| --------------------- | ---: | ---: | ---: |
+| Target field test set |    5% |   10% |   20% |
+| --------------------- | ----: | ----: | ----: |
 | PlantDoc              | 0.853 | 0.871 | 0.890 |
 | Pathology             | 0.935 | 0.946 | 0.953 |
 | Cassava               | 0.707 | 0.747 | 0.756 |
@@ -146,11 +146,11 @@ Full confidence intervals (CIs), per-class scores, cross-target transfer, accept
 
 **Table 7. Binary Grad-CAM energy inside a colour-threshold leaf mask.** Same eight images per binary class, seed 0; n=16 per dataset. The mask's area is the uniform-heatmap reference. These balanced samples do not reflect test-set class proportions.
 
-| Dataset   | Mask area | Baseline |  A+F |
-| --------- | --------: | -------: | ---: |
-| PlantDoc  |      0.740 |     0.660 | 0.763 |
-| Pathology |      0.989 |     0.987 | 0.987 |
-| Cassava   |      0.703 |     0.734 | 0.772 |
+| Dataset   | Mask area | Baseline |   A+F |
+| --------- | --------: | -------: | ----: |
+| PlantDoc  |     0.740 |    0.660 | 0.763 |
+| Pathology |     0.989 |    0.987 | 0.987 |
+| Cassava   |     0.703 |    0.734 | 0.772 |
 
 PlantDoc and Cassava show higher mean in-mask attention after adaptation, but Pathology's mask covers almost the whole image and provides little discrimination. Heatmaps are coarse associations with a score, not lesion annotations or proof of causal reasoning [7]. Figure 1 includes both a correct prediction and a failure; visually plausible attention does not guarantee correctness.
 
@@ -174,17 +174,15 @@ We supply configs, per-image predictions, split/exclusion hashes and accepted-ru
 
 The existing Gradio demo loads a selected checkpoint and returns class scores plus a Grad-CAM image. It is a closed-set educational demonstration: a multiclass checkpoint covers pepper/potato/tomato categories, while a binary checkpoint reports healthy/diseased only. It has no validated unknown-species rejection or probability calibration. Supported-class examples and failure cases illustrate its capabilities and limits; these experiments do not validate a real-world diagnostic service.
 
-
 ## 5. Statement of individual contributions
 
-| Member | Contributions |
-|:--------------------|:------------------------------------------------------------|
-| Ariaan Ghatate | Repository and training/evaluation pipeline; smoke test and cross-platform data loader; PlantDoc leakage exclusions and frozen splits; historical multiclass benchmark (nine configurations, three seeds); analysis scripts, report tables and figures; first report draft; video slide deck. |
+| Member          | Contributions                                                                                                                                                                                                                                                                                                                   |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ariaan Ghatate  | Repository and training/evaluation pipeline; smoke test and cross-platform data loader; PlantDoc leakage exclusions and frozen splits; historical multiclass benchmark (nine configurations, three seeds); analysis scripts, report tables and figures; first report draft; video slide deck.                                   |
 | Bhavpreet Singh | Dataset download, preprocessing and duplicate review; self-implemented EfficientNet-B0 and the combined pipeline with its ablations; binary campaign (ResNet-50, DTD augmentation, ViT-B/16, segmentation); corrected-scheduler few-shot sweep; binary Grad-CAM analysis; results and discussion sections; code-review package. |
-| Arnav Samdyan | Review of the final results, checking every reported number against the saved run outputs; report length and layout; video deck edits and its demo segment; code-review package documentation and run configurations; Gradio demo in the video. |
+| Arnav Samdyan   | Review of the final results, checking every reported number against the saved run outputs; report length and layout; video deck edits and its demo segment; code-review package documentation and run configurations; Gradio demo in the video.                                                                                 |
 
 \clearpage
-
 
 ## 6. Statement on AI use [DRAFTED — each member to check their own rows and add samples]
 
