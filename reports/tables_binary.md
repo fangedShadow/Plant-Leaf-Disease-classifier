@@ -160,3 +160,35 @@ Supersedes earlier field-only sweep runs for the 5/10/20% curve. Historical comb
 | `ablation_field_only_scheduler_fixed_binary_cassava_05pct_seed42` | 752 | 163 | 15 | 13 | 695 | 10 | 0.890 [0.879, 0.900] | 0.707 [0.682, 0.731] | 0.719 |
 | `ablation_field_only_scheduler_checked_binary_cassava_10pct_seed42` | 1500 | 323 | 15 | 6 | 1389 | 6 | 0.889 [0.878, 0.900] | 0.747 [0.723, 0.769] | 0.746 |
 | `ablation_field_only_scheduler_fixed_binary_cassava_20pct_seed42` | 2997 | 644 | 15 | 5 | 2797 | 8 | 0.895 [0.884, 0.905] | 0.756 [0.735, 0.778] | 0.781 |
+
+### ResNet-50 DTD augmentation: validation only
+
+Lab training uses 3,150 Leaves images, batch 8; field training is disabled. Both variants share evaluation batch 16 and the same 10% field-validation subsets. The DTD variant uses all 47 categories for random-background replacement at probability 0.5, plus the heavy augmentation policy. Its completed test metrics are listed separately below; the validation rows remain unchanged.
+
+| Validation set | n | Standard baseline accuracy | Baseline macro-F1 | DTD augmentation accuracy | DTD augmentation macro-F1 [95% CI] |
+|---|---|---|---|---|---|
+| leaves_binary | 676 | 0.975 | 0.975 | 0.966 | 0.966 [0.951, 0.978] |
+| plantdoc | 46 | 0.717 | 0.659 | 0.630 | 0.626 [0.474, 0.760] |
+| plant_pathology_2021 | 284 | 0.803 | 0.718 | 0.838 | 0.808 [0.758, 0.857] |
+| cassava | 323 | 0.805 | 0.446 | 0.582 | 0.459 [0.409, 0.514] |
+
+Run: `fix_heavy_aug_binary_seed42`; 14 epochs, best epoch 7, 23.18 summed epoch minutes. Full checkpoint remains in the run folder.
+
+### ResNet-50 DTD augmentation: completed test comparison
+
+Both seed-42 ResNet models train on Leaves only. DTD replacement is part of the full heavy augmentation bundle, so this comparison does not isolate random-background replacement. Best epochs were selected on lab validation before test evaluation.
+
+| Test set | n | Standard accuracy | Standard macro-F1 | DTD accuracy [95% CI] | DTD macro-F1 [95% CI] |
+|---|---|---|---|---|---|
+| leaves_binary | 676 | 0.979 | 0.979 | 0.963 [0.948, 0.976] | 0.963 [0.948, 0.976] |
+| plantdoc | 236 | 0.797 | 0.780 | 0.767 [0.716, 0.818] | 0.764 [0.711, 0.814] |
+| plant_pathology_2021 | 2795 | 0.796 | 0.696 | 0.816 [0.801, 0.830] | 0.784 [0.767, 0.799] |
+| cassava | 3210 | 0.824 | 0.464 | 0.625 [0.607, 0.642] | 0.496 [0.479, 0.513] |
+
+Paired test macro-F1 differences, DTD augmentation minus standard ResNet: 2,000 resamples over matching image IDs/labels, RNG seed 0. These intervals reflect image sampling, not training-seed variability.
+
+| Field test set | Δ macro-F1 [95% CI] |
+|---|---|
+| PlantDoc | −0.017 [−0.091, +0.059] |
+| Plant Pathology | +0.088 [+0.064, +0.111] |
+| Cassava | +0.032 [+0.012, +0.052] |

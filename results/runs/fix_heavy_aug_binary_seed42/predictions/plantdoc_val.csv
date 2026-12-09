@@ -1,0 +1,47 @@
+image_id,path,label,pred,confidence
+train/Apple Scab Leaf/Apple_scab_symptoms_on_leaf.jpg,data/processed/plantdoc/images/train/Apple Scab Leaf/Apple_scab_symptoms_on_leaf.jpg,diseased,healthy,0.9878293
+train/Apple Scab Leaf/DSC00005.JPG.jpg,data/processed/plantdoc/images/train/Apple Scab Leaf/DSC00005.JPG.jpg,diseased,diseased,0.9709644
+train/Apple leaf/CRABAPPLE3_leaves.jpg,data/processed/plantdoc/images/train/Apple leaf/CRABAPPLE3_leaves.jpg,healthy,diseased,0.54228765
+train/Apple leaf/stock-photo-apple-leaves-isolated-on-white-background-326520134.jpg,data/processed/plantdoc/images/train/Apple leaf/stock-photo-apple-leaves-isolated-on-white-background-326520134.jpg,healthy,healthy,0.9989617
+train/Apple rust leaf/rust-0450.jpg,data/processed/plantdoc/images/train/Apple rust leaf/rust-0450.jpg,diseased,diseased,0.99915075
+train/Apple rust leaf/thumb-20130802_112143.jpg,data/processed/plantdoc/images/train/Apple rust leaf/thumb-20130802_112143.jpg,diseased,diseased,0.52935463
+train/Bell_pepper leaf spot/IMG_0945.jpg,data/processed/plantdoc/images/train/Bell_pepper leaf spot/IMG_0945.jpg,diseased,diseased,0.99999905
+train/Bell_pepper leaf/pepper+leaves.JPG.jpg,data/processed/plantdoc/images/train/Bell_pepper leaf/pepper+leaves.JPG.jpg,healthy,healthy,0.93564117
+train/Blueberry leaf/15rnn8k.jpg,data/processed/plantdoc/images/train/Blueberry leaf/15rnn8k.jpg,healthy,diseased,0.9097468
+"train/Blueberry leaf/autumn,+blueberry+leaves.jpg","data/processed/plantdoc/images/train/Blueberry leaf/autumn,+blueberry+leaves.jpg",healthy,healthy,0.5389529
+train/Cherry leaf/cherry+tree.jpg,data/processed/plantdoc/images/train/Cherry leaf/cherry+tree.jpg,healthy,healthy,0.8221891
+train/Corn Gray leaf spot/22-broders-CR-Gray-leaf-spot-corn.jpg,data/processed/plantdoc/images/train/Corn Gray leaf spot/22-broders-CR-Gray-leaf-spot-corn.jpg,diseased,healthy,0.5124181
+train/Corn leaf blight/Corn-Gray-Leaf-Spot-7-31-F2.jpg,data/processed/plantdoc/images/train/Corn leaf blight/Corn-Gray-Leaf-Spot-7-31-F2.jpg,diseased,healthy,0.5198717
+train/Corn leaf blight/corn-bacterial-leaf-streak-narrow-stripes.jpg,data/processed/plantdoc/images/train/Corn leaf blight/corn-bacterial-leaf-streak-narrow-stripes.jpg,diseased,healthy,0.5898345
+train/Corn leaf blight/helminthosporium-or-turcicum-leaf-stains-on-corn-leaf-disease-of-corn-plant-R5GR3C.jpg,data/processed/plantdoc/images/train/Corn leaf blight/helminthosporium-or-turcicum-leaf-stains-on-corn-leaf-disease-of-corn-plant-R5GR3C.jpg,diseased,healthy,0.73810315
+train/Corn rust leaf/SouthernRustLeaf.png.jpg,data/processed/plantdoc/images/train/Corn rust leaf/SouthernRustLeaf.png.jpg,diseased,diseased,0.999977
+train/Corn rust leaf/southern-rust-upper-side-576x1024.jpg,data/processed/plantdoc/images/train/Corn rust leaf/southern-rust-upper-side-576x1024.jpg,diseased,diseased,0.8097278
+train/Peach leaf/Peach-Leaf.jpg,data/processed/plantdoc/images/train/Peach leaf/Peach-Leaf.jpg,healthy,healthy,0.88710684
+train/Peach leaf/peach-leaf-1677674.jpg,data/processed/plantdoc/images/train/Peach leaf/peach-leaf-1677674.jpg,healthy,healthy,0.5023498
+train/Potato leaf early blight/early-blight-potatoes.jpg,data/processed/plantdoc/images/train/Potato leaf early blight/early-blight-potatoes.jpg,diseased,diseased,0.5411361
+train/Potato leaf early blight/fi000294.jpg,data/processed/plantdoc/images/train/Potato leaf early blight/fi000294.jpg,diseased,diseased,0.9944343
+train/Potato leaf late blight/Late-blight-leaves_261x240.jpg,data/processed/plantdoc/images/train/Potato leaf late blight/Late-blight-leaves_261x240.jpg,diseased,healthy,0.66017234
+train/Potato leaf late blight/lateblightlesions_1.jpg,data/processed/plantdoc/images/train/Potato leaf late blight/lateblightlesions_1.jpg,diseased,healthy,0.76838577
+train/Raspberry leaf/img_5426.jpg,data/processed/plantdoc/images/train/Raspberry leaf/img_5426.jpg,healthy,healthy,0.603669
+train/Raspberry leaf/imgp9968.jpg,data/processed/plantdoc/images/train/Raspberry leaf/imgp9968.jpg,healthy,healthy,0.8615964
+train/Soyabean leaf/Soybean%20tofu%20leaf.JPG.jpg,data/processed/plantdoc/images/train/Soyabean leaf/Soybean%20tofu%20leaf.JPG.jpg,healthy,healthy,0.9647889
+train/Squash Powdery mildew leaf/16459846140_4f0a2762e3_z.jpg,data/processed/plantdoc/images/train/Squash Powdery mildew leaf/16459846140_4f0a2762e3_z.jpg,diseased,healthy,0.54788744
+train/Squash Powdery mildew leaf/mildew-on-leaf.jpg,data/processed/plantdoc/images/train/Squash Powdery mildew leaf/mildew-on-leaf.jpg,diseased,healthy,0.64980084
+train/Strawberry leaf/depositphotos_1090254-Strawberry-leaves.jpg,data/processed/plantdoc/images/train/Strawberry leaf/depositphotos_1090254-Strawberry-leaves.jpg,healthy,healthy,0.65107757
+train/Strawberry leaf/green-strawberry-leaf-isolated-on-white-picture-id623362994_k=6&m=623362994&s=612x612&w_a16b9c34.jpg,data/processed/plantdoc/images/train/Strawberry leaf/green-strawberry-leaf-isolated-on-white-picture-id623362994_k=6&m=623362994&s=612x612&w_a16b9c34.jpg,healthy,healthy,0.9799382
+train/Tomato Early blight leaf/30053_original.jpg,data/processed/plantdoc/images/train/Tomato Early blight leaf/30053_original.jpg,diseased,healthy,0.5934915
+train/Tomato Early blight leaf/early-blight-closeup-sm.jpg,data/processed/plantdoc/images/train/Tomato Early blight leaf/early-blight-closeup-sm.jpg,diseased,diseased,0.632985
+train/Tomato Septoria leaf spot/2014-08-27%2B-%2BCloser%2BView%2Bof%2BSeptoria%2BLeaf%2BSpot.jpg,data/processed/plantdoc/images/train/Tomato Septoria leaf spot/2014-08-27%2B-%2BCloser%2BView%2Bof%2BSeptoria%2BLeaf%2BSpot.jpg,diseased,diseased,0.9913892
+train/Tomato Septoria leaf spot/Septoria_Leaf_Spot_of_Tomato2241-450x300.jpg,data/processed/plantdoc/images/train/Tomato Septoria leaf spot/Septoria_Leaf_Spot_of_Tomato2241-450x300.jpg,diseased,diseased,0.9942697
+train/Tomato Septoria leaf spot/tomato_septoria_05_zoom.jpg,data/processed/plantdoc/images/train/Tomato Septoria leaf spot/tomato_septoria_05_zoom.jpg,diseased,healthy,0.5012512
+train/Tomato leaf bacterial spot/Bacterial_spots586.jpg,data/processed/plantdoc/images/train/Tomato leaf bacterial spot/Bacterial_spots586.jpg,diseased,diseased,0.9999974
+train/Tomato leaf bacterial spot/image5_300x300%2523.JPG_1472755422.jpg,data/processed/plantdoc/images/train/Tomato leaf bacterial spot/image5_300x300%2523.JPG_1472755422.jpg,diseased,healthy,0.60614884
+train/Tomato leaf late blight/IMG_5360.jpg,data/processed/plantdoc/images/train/Tomato leaf late blight/IMG_5360.jpg,diseased,diseased,0.9793738
+train/Tomato leaf late blight/Late-Blight-A.jpg,data/processed/plantdoc/images/train/Tomato leaf late blight/Late-Blight-A.jpg,diseased,diseased,0.9846051
+train/Tomato leaf mosaic virus/tomato-mosaic-virus.jpg,data/processed/plantdoc/images/train/Tomato leaf mosaic virus/tomato-mosaic-virus.jpg,diseased,healthy,0.8155265
+train/Tomato leaf yellow virus/IU-TYLCV_img_8.jpg,data/processed/plantdoc/images/train/Tomato leaf yellow virus/IU-TYLCV_img_8.jpg,diseased,healthy,0.7545535
+train/Tomato leaf/2013-08-20-03.jpg,data/processed/plantdoc/images/train/Tomato leaf/2013-08-20-03.jpg,healthy,healthy,0.7881759
+train/Tomato mold leaf/IMG_7442%20resized_0.preview.jpg,data/processed/plantdoc/images/train/Tomato mold leaf/IMG_7442%20resized_0.preview.jpg,diseased,diseased,0.95426536
+train/Tomato mold leaf/Tomato%20greenhouse%20leaf%20edema%20and%20distortion2F.JPG.jpg,data/processed/plantdoc/images/train/Tomato mold leaf/Tomato%20greenhouse%20leaf%20edema%20and%20distortion2F.JPG.jpg,diseased,diseased,0.9207184
+train/grape leaf black rot/bad_grapes21.jpg,data/processed/plantdoc/images/train/grape leaf black rot/bad_grapes21.jpg,diseased,diseased,0.99967563
+train/grape leaf/grape-leaf-with-water-drops-41813-1920x1080.jpg,data/processed/plantdoc/images/train/grape leaf/grape-leaf-with-water-drops-41813-1920x1080.jpg,healthy,diseased,0.59287286
