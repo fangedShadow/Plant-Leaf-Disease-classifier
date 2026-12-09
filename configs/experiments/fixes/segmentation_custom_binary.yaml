@@ -1,0 +1,21 @@
+# Compare against baseline_efficientnet_b0_custom_binary_seed42 (same seed and batch sizes).
+_base_: ../baseline/efficientnet_b0_custom_binary.yaml
+
+experiment:
+  name: fix_segmentation_custom_binary
+  stage: fix
+  fix: segmentation
+  label: Self-implemented EfficientNet-B0 + segmentation
+  description: Standard lab augmentation with colour-threshold background removal at train and evaluation time.
+
+segmentation:
+  enabled: true
+  method: color_threshold
+  fill: mean
+
+# Match the completed local binary baseline on the 4 GB GPU.
+train:
+  batch_size: 16
+
+eval:
+  batch_size: 32

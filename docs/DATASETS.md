@@ -104,11 +104,16 @@ Completed overlap checks and outstanding checks:
 | Lab vs. field: plantdoc vs. plant_leaf_diseases | 2,576 vs. 19,012 | 1 (0.04%) | One PlantDoc *train* image (`TomatoLateBlightTop.jpg`, Hamming 6); no test image. Cross-domain numbers are not inflated by lab overlap (2026-12-07) |
 | Leakage: plantdoc train+val vs. test | 236 vs. 2,340 | 15 test images (6.4%) | 13 identical hashes. 16 train/val images are within the threshold of a test image; **10 of them carry a different label from their test copy** (e.g. tomato vs. potato early blight). They are listed in `<splits_dir>/plantdoc_exclude.csv` (`check_overlap.py --leakage plantdoc --write-exclude`) and skipped for training/validation; the official test split is unchanged (2026-12-07) |
 | Leakage: plant_leaf_diseases train+val vs. test | 2,852 vs. 16,160 | 101 test images (3.5%) | 2 identical hashes; PlantVillage photographs the same leaf several times. Affects only the in-domain sanity check; not excluded (2026-12-07) |
-| Leakage: plant_pathology_2021 | | | |
-| Leakage: cassava | | | |
-| Leakage: leaves_binary | | | |
+| Leakage: plant_pathology_2021 | 18,632 | 12 test candidates; 12 val candidates | December 8 RGB/visual review: 13 pixel-identical pairs plus 11 near-copies. Exclude 23 train and 1 val images; test unchanged. Effective train/val/test: 13,019 / 2,794 / 2,795. |
+| Leakage: cassava | 21,397 | 2 test candidates; 0 val candidates | Both visually confirmed as near-copies of test photos. Exclude 2 train images; effective train/val/test: 14,975 / 3,210 / 3,210. One pair has conflicting binary labels; preserve the original test label. |
+| Leakage: leaves_binary | 4,502 | 247 test candidates; 234 val candidates | The initial 781 train/val exclusions were based on pHash alone and were withdrawn. All-pairs review finds 6,355 candidate pairs: no identical RGB images; 61 inspected pairs are different leaves; 6,294 remain unconfirmed and retained. Train/val/test remain 3,150 / 676 / 676. This is not a duplicate-free certification. |
 
-If a lab set has near-duplicates *within itself* across our train/test split, the in-domain number is inflated. Either drop the duplicates before `dataset_loader.py` or group them into the same split, and note it here.
+Confirmed copies across splits can inflate evaluation. For the new binary campaign, keep the frozen
+assignments and use reviewed exclusion lists with priority test > validation > training. The new
+`check_overlap.py --write-exclude` verifies identical RGB pixels and accepts explicit visual decisions;
+it no longer excludes images merely because pHash distance is small. Unconfirmed candidates stay
+available and are counted separately. The completed multi-class campaign's exclusions and metrics
+are unchanged. Review workflow and shared files: [split README](../data/splits/README.md).
 
 ## Local preparation review (2026-12-02)
 

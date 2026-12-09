@@ -1,0 +1,17 @@
+path,true,pred,correct,cam_in_leaf,leaf_area
+data/processed/cassava/images/train_images/2384551148.jpg,healthy,diseased,False,0.5755167603492737,0.4352479272959184
+data/processed/cassava/images/train_images/1623680984.jpg,healthy,diseased,False,0.9362850189208984,0.8141741071428571
+data/processed/cassava/images/train_images/2216366508.jpg,healthy,diseased,False,0.6099810600280762,0.6101921237244898
+data/processed/cassava/images/train_images/764879606.jpg,healthy,diseased,False,0.624352753162384,0.34169722576530615
+data/processed/cassava/images/train_images/922756535.jpg,healthy,diseased,False,1.0,1.0
+data/processed/cassava/images/train_images/4084600785.jpg,healthy,healthy,True,0.8614348769187927,0.8642578125
+data/processed/cassava/images/train_images/4083517071.jpg,healthy,healthy,True,0.7134129405021667,0.6886360012755102
+data/processed/cassava/images/train_images/2765109909.jpg,healthy,diseased,False,0.46957212686538696,0.43955277423469385
+data/processed/cassava/images/train_images/1045708576.jpg,diseased,diseased,True,0.8523167967796326,0.7357302295918368
+data/processed/cassava/images/train_images/1604513601.jpg,diseased,diseased,True,0.5077338814735413,0.3859813456632653
+data/processed/cassava/images/train_images/1101952886.jpg,diseased,diseased,True,0.3315810263156891,0.42600047831632654
+data/processed/cassava/images/train_images/1748020549.jpg,diseased,diseased,True,0.8204247355461121,0.6859853316326531
+data/processed/cassava/images/train_images/184295852.jpg,diseased,diseased,True,0.97672438621521,0.9887994260204082
+data/processed/cassava/images/train_images/3334543433.jpg,diseased,diseased,True,1.0,1.0
+data/processed/cassava/images/train_images/11252426.jpg,diseased,diseased,True,0.9894359707832336,0.9856305803571429
+data/processed/cassava/images/train_images/2533412019.jpg,diseased,healthy,False,0.4715060293674469,0.8392857142857143

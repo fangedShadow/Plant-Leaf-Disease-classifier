@@ -6,18 +6,22 @@ Two uses, both from the proposal's data plan:
    since many Kaggle leaf datasets are drawn from it."  (lab set vs. PlantVillage)
 2. Leakage checks between our own train and test splits of the same dataset.
 
-A 64-bit pHash survives resizing and JPEG re-encoding; Hamming distance <= ~6 is a
-near-duplicate. Treat the threshold as something to eyeball on a sample of matched pairs.
+A 64-bit pHash supplies candidate matches across resizing and JPEG re-encoding.
+Even distance zero can match different leaves. Verify RGB pixels or inspect the pair
+before calling it a duplicate or excluding it from an experiment.
 """
 
 from __future__ import annotations
 
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageOps
+from scipy.ndimage import gaussian_filter
 from tqdm import tqdm
 
 from lab2field.config import REPO_ROOT
@@ -48,7 +52,7 @@ def hamming_matrix(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def find_near_duplicates(a: np.ndarray, b: np.ndarray, threshold: int = 6, chunk: int = 256) -> pd.DataFrame:
-    """All pairs (i, j) with hamming(a[i], b[j]) <= threshold, keeping the closest match for each i."""
+    """Closest candidate per image in A, provided its Hamming distance is <= threshold."""
     rows = []
     if len(a) == 0 or len(b) == 0:
         return pd.DataFrame(rows, columns=["idx_a", "idx_b", "hamming"])
@@ -103,28 +107,112 @@ def split_overlap_report(frame: pd.DataFrame, threshold: int = 6, workers: int =
     return pd.concat([test_pairs, val_pairs], ignore_index=True), summary
 
 
-def leakage_exclusions(frame: pd.DataFrame, threshold: int = 6, workers: int = 8,
-                       hashes: np.ndarray | None = None) -> pd.DataFrame:
-    """Train/val images that are near-duplicates of *any* test image (the test split is kept).
+def leakage_candidates(frame: pd.DataFrame, threshold: int = 6, workers: int = 8) -> pd.DataFrame:
+    """All cross-split pHash candidates, with RGB verification and a review decision.
 
-    Unlike ``split_overlap_report`` (closest match per test image), this lists every train/val
-    image within ``threshold`` of some test image, so none of them can be used for training or
-    checkpoint selection. Columns: image_id, split, hamming, test_image_id, test_label, label.
+    An identical pHash is not proof: different leaves on the same background can collide.
+    Only identical decoded RGB pixels are automatically confirmed. Foreground SSIM ranks
+    the remaining pairs for visual review; it never decides whether to exclude an image.
+    Priority is test > validation > training; split assignments are never changed.
     """
-    if hashes is None:
-        hashes = hash_paths(frame["path"].tolist(), workers)
-    test = frame["split"].eq("test").to_numpy()
-    rest = ~test
-    cols = ["image_id", "split", "label", "hamming", "test_image_id", "test_label"]
-    if not test.any() or not rest.any():
-        return pd.DataFrame(columns=cols)
-    d = hamming_matrix(hashes[rest], hashes[test])  # (n_rest, n_test)
-    nearest = d.argmin(axis=1)
-    dist = d[np.arange(len(nearest)), nearest]
-    hit = dist <= threshold
-    rest_rows, test_rows = frame[rest].reset_index(drop=True), frame[test].reset_index(drop=True)
-    out = rest_rows.loc[hit, ["image_id", "split", "label"]].reset_index(drop=True)
-    out["hamming"] = dist[hit].astype(int)
-    out["test_image_id"] = test_rows["image_id"].to_numpy()[nearest[hit]]
-    out["test_label"] = test_rows["label"].to_numpy()[nearest[hit]]
-    return out[cols]
+    import imagehash
+
+    def signature(path):
+        with Image.open(REPO_ROOT / path) as source:
+            rgb = ImageOps.exif_transpose(source).convert("RGB")
+            digest = hashlib.sha256(str(rgb.size).encode() + rgb.tobytes()).hexdigest()
+            phash = int(str(imagehash.phash(rgb, hash_size=8)), 16)
+        return phash, digest
+
+    with ThreadPoolExecutor(workers) as pool:
+        signatures = list(tqdm(pool.map(signature, frame["path"]), total=len(frame), desc="RGB + phash"))
+    hashes = np.array([s[0] for s in signatures], dtype=np.uint64)
+    candidates = []
+    for reference, lower in (("test", ["train", "val"]), ("val", ["train"])):
+        ia = np.flatnonzero(frame["split"].eq(reference))
+        ib = np.flatnonzero(frame["split"].isin(lower))
+        # Keep ALL candidate pairs, including a second match that the nearest-only
+        # diagnostic can hide. Chunking avoids a dataset-sized distance matrix.
+        for start in range(0, len(ia), 256):
+            d = hamming_matrix(hashes[ia[start:start + 256]], hashes[ib])
+            a, b = np.nonzero(d <= threshold)
+            candidates.extend((int(ib[j]), int(ia[start + i]), int(d[i, j])) for i, j in zip(a, b, strict=True))
+
+    @lru_cache(maxsize=256)
+    def features(i):
+        with Image.open(REPO_ROOT / frame.iloc[i].path) as source:
+            x = np.asarray(ImageOps.exif_transpose(source).convert("RGB").resize((96, 96)), dtype=np.float32) / 255
+        mean = gaussian_filter(x, (1.5, 1.5, 0))
+        var = np.maximum(gaussian_filter(x * x, (1.5, 1.5, 0)) - mean * mean, 0)
+        mask = (x.max(-1) - x.min(-1) > .08) & (x.max(-1) > .12)
+        return x, mean, var, mask
+
+    def score(candidate):
+        i, j, distance = candidate
+        a, b = frame.iloc[i], frame.iloc[j]
+        _, sha = signatures[i]
+        _, ref_sha = signatures[j]
+        x, ux, vx, mx = features(i)
+        y, uy, vy, my = features(j)
+        cov = gaussian_filter(x * y, (1.5, 1.5, 0)) - ux * uy
+        ssim = ((2 * ux * uy + .01**2) * (2 * cov + .03**2)
+                / ((ux * ux + uy * uy + .01**2) * (vx + vy + .03**2)))
+        # Avoid letting a shared plain grey background dominate the review ranking.
+        mask = mx | my
+        similarity = float(ssim[mask].mean() if mask.sum() > 100 else ssim.mean())
+        return [a.image_id, a.split, a.label, a.path, b.image_id, b.split, b.label, b.path,
+                distance, sha, ref_sha, similarity, "duplicate" if sha == ref_sha else "unconfirmed",
+                "identical_pixels" if sha == ref_sha else "unconfirmed"]
+
+    columns = ["image_id", "split", "label", "path", "reference_image_id", "reference_split",
+               "reference_label", "reference_path", "hamming", "pixel_sha256", "reference_pixel_sha256",
+               "foreground_ssim", "decision", "verification"]
+    with ThreadPoolExecutor(workers) as pool:
+        rows = list(tqdm(pool.map(score, candidates), total=len(candidates), desc="verify pairs"))
+    return pd.DataFrame(rows, columns=columns).sort_values(
+        ["foreground_ssim", "image_id", "reference_image_id"], ascending=[False, True, True]).reset_index(drop=True)
+
+
+def apply_pair_review(pairs: pd.DataFrame, reviewed: pd.DataFrame) -> pd.DataFrame:
+    """Apply explicit visual decisions, rejecting stale or unrelated review rows."""
+    keys = ["image_id", "reference_image_id", "pixel_sha256", "reference_pixel_sha256"]
+    if not set(keys + ["decision"]).issubset(reviewed.columns):
+        raise ValueError("Review CSV must retain pair IDs, pixel SHA256 columns and decision")
+    if reviewed.duplicated(keys[:2]).any():
+        raise ValueError("Repeated pair in review CSV")
+    lookup = {tuple(row[k] for k in keys): i for i, row in pairs.iterrows()}
+    out = pairs.copy()
+    for _, row in reviewed.iterrows():
+        key = tuple(row[k] for k in keys)
+        if key not in lookup:
+            raise ValueError("Review pair is stale, changed, or absent from current candidates")
+        decision = str(row["decision"])
+        if decision not in {"duplicate", "different", "unconfirmed"}:
+            raise ValueError("Review decision must be duplicate, different, or unconfirmed")
+        i = lookup[key]
+        if out.at[i, "verification"] == "identical_pixels":
+            if decision == "different":
+                raise ValueError("Cannot mark identical decoded pixels as different")
+            continue
+        verification = "visual_review" if decision != "unconfirmed" else "unconfirmed"
+        out.loc[i, ["decision", "verification"]] = [decision, verification]
+    return out
+
+
+def leakage_exclusions(pairs: pd.DataFrame) -> pd.DataFrame:
+    """Exclude only pixel-identical or explicitly reviewed duplicate pairs.
+
+    For test/train or test/val pairs, drop the train/val copy. For val/train
+    pairs, drop the train copy. Test images and source files are never deleted.
+    """
+    confirmed = pairs[pairs["decision"].eq("duplicate")].copy()
+    if not confirmed.empty:
+        valid = ((confirmed["reference_split"].eq("test") & confirmed["split"].isin(["train", "val"]))
+                 | (confirmed["reference_split"].eq("val") & confirmed["split"].eq("train")))
+        if not valid.all() or not confirmed["verification"].isin(["identical_pixels", "visual_review"]).all():
+            raise ValueError("Exclusions need verified pairs with priority test > val > train")
+    confirmed["priority"] = confirmed["reference_split"].map({"test": 0, "val": 1})
+    confirmed = confirmed.sort_values(["priority", "hamming"]).drop_duplicates("image_id")
+    return confirmed[["image_id", "split", "label", "hamming", "reference_image_id",
+                      "reference_split", "reference_label", "verification", "pixel_sha256",
+                      "reference_pixel_sha256"]].reset_index(drop=True)

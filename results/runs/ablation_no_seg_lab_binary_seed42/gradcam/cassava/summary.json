@@ -1,0 +1,24 @@
+{
+  "run": "ablation_no_seg_lab_binary_seed42",
+  "dataset": "cassava",
+  "split": "test",
+  "n": 16,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.7802719111953463,
+  "leaf_area_mean": 0.7025731923628826,
+  "cam_in_leaf_correct": 0.7496334314346313,
+  "cam_in_leaf_wrong": 0.8032507710158825,
+  "per_class": {
+    "diseased": {
+      "cam_in_leaf": 0.7896111309528351,
+      "leaf_area": 0.7559266382334184,
+      "correct": 0.125
+    },
+    "healthy": {
+      "cam_in_leaf": 0.7709326914378575,
+      "leaf_area": 0.6492197464923469,
+      "correct": 0.75
+    }
+  }
+}

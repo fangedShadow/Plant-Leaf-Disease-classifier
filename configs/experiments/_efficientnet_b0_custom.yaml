@@ -1,0 +1,17 @@
+# Shared settings for the self-implemented network. The existing timm baselines stay unchanged.
+model:
+  name: efficientnet_b0_custom
+  pretrained: true
+  pretrained_path: null     # optional local efficientnet_b0_ra-3dd342df.pth for offline use
+
+num_workers: 0              # safe starting point on Windows; increase after the first successful run
+required_exclusions: [plantdoc]
+
+train:
+  batch_size: 32
+  overwrite: false
+
+eval:
+  splits: [val]             # final test evaluation is a separate, explicit command
+  val_fraction: 0.10        # same nested field-validation subset across the candidate comparisons
+  batch_size: 64

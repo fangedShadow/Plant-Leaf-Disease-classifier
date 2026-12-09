@@ -48,7 +48,7 @@ Everyone shares the final report. Weekly meeting to review results; group chat i
 
 - [ ] Arnav: Grad-CAM on every run × field dataset; `cam_in_leaf` table. Multi-class statistics ✅; interpretation open
 - [ ] Ariaan: per-class error breakdown, confusion figures. Multi-class tables ✅ (`reports/tables_multiclass.md`)
-- [ ] Team: choose the combined-model recipe (D10); train and evaluate
+- [ ] Team: validate the self-implemented EfficientNet-B0 combined candidate (D10), run ablations, then final tests; code/configs and commands in `docs/EXPERIMENTS.md`
 - [ ] Arnav: demo on the best field model
 
 ### M4: Report
@@ -90,8 +90,8 @@ there), so it needs a machine with the Kaggle data.
 **Report and combined model**
 
 1. Results interpretation and §4 Discussion/Conclusions in `reports/final_report.md`.
-2. D10: choose the combined-model recipe from the fix results, then
-   `python scripts/train.py configs/experiments/combined/combined_<task>.yaml` (fill the config first).
+2. D10: validate the implemented EfficientNet-B0 combination, then run ablations and final tests.
+   Follow the three-stage commands in `docs/EXPERIMENTS.md`; field adaptation requires the combined lab checkpoint.
 3. §5 Individual contributions.
 4. Review PR `ariaan/stage1-2-experiments` (code: leakage exclusions, `min_steps`, `grad_checkpointing`,
    `report_tables.py`, `gradcam_compare.py`, `run_campaign.sh`).

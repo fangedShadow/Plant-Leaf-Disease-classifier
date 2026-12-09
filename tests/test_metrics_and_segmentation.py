@@ -1,8 +1,9 @@
 import numpy as np
 import pandas as pd
 import pytest
+from PIL import Image
 
-from lab2field.data.dedup import leakage_exclusions
+from lab2field.data.dedup import apply_pair_review, leakage_candidates, leakage_exclusions
 from lab2field.metrics import classification_metrics
 from lab2field.segmentation import apply_mask, color_threshold_mask
 
@@ -32,16 +33,31 @@ def test_color_threshold_finds_the_leaf(make_leaf):
     assert color_threshold_mask(np.full((64, 64, 3), 128, np.uint8)).all()
 
 
-def test_leakage_exclusions_lists_every_train_val_copy_of_a_test_image():
-    frame = pd.DataFrame({
-        "image_id": ["t0", "t1", "a", "b", "c", "d"],
-        "split": ["test", "test", "train", "train", "val", "train"],
-        "label": ["x", "y", "x", "z", "x", "y"],
-        "path": [""] * 6,
-    })
-    #                  t0      t1        a (=t0)  b (far)  c (~t0)  d (~t1)
-    hashes = np.array([0, 0xFFFF0000, 0, 0x0F0F0F0F0F0F, 0b111, 0xFFFF0001], dtype=np.uint64)
-    out = leakage_exclusions(frame, threshold=6, hashes=hashes)
-    assert out["image_id"].tolist() == ["a", "c", "d"]  # every copy, not just the closest one
-    assert out["test_image_id"].tolist() == ["t0", "t0", "t1"]
-    assert out["hamming"].tolist() == [0, 3, 1]
+def test_duplicate_review_preserves_false_hash_matches_and_protects_test_val(tmp_path):
+    # All solid-colour images have the same pHash, but different RGB pixels.
+    rows = []
+    for name, split, colour in (("test", "test", "red"), ("a", "train", "red"),
+                                ("b", "train", "green"), ("v", "val", "blue"),
+                                ("c", "train", "blue"), ("v2", "val", "red")):
+        path = tmp_path / f"{name}.png"
+        Image.new("RGB", (64, 64), colour).save(path)
+        rows.append(dict(image_id=name, split=split, label=name, path=str(path)))
+    pairs = leakage_candidates(pd.DataFrame(rows), workers=1)
+    false_match = pairs.query("image_id == 'b' and reference_image_id == 'test'")
+    assert len(false_match) == 1 and false_match.iloc[0].hamming == 0
+    assert false_match.iloc[0].decision == "unconfirmed"
+    out = leakage_exclusions(pairs)
+    assert set(out.image_id) == {"a", "v2", "c"}  # ALL copies, including val/train leakage
+    assert set(out.query("reference_split == 'val'").image_id) == {"c"}
+    assert not out.split.eq("test").any()
+    assert set(out.verification) == {"identical_pixels"}
+
+    review = false_match.copy()
+    review["decision"] = "different"
+    reviewed = apply_pair_review(pairs, review)
+    assert set(leakage_exclusions(reviewed).image_id) == {"a", "v2", "c"}
+    review["decision"] = "duplicate"  # explicit visual confirmation, e.g. a re-encoded photograph
+    assert "b" in set(leakage_exclusions(apply_pair_review(pairs, review)).image_id)
+    review["pixel_sha256"] = "stale image contents"
+    with pytest.raises(ValueError, match="stale"):
+        apply_pair_review(pairs, review)

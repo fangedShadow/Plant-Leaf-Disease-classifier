@@ -94,6 +94,8 @@ def run_one(task: str, model: str, args: argparse.Namespace) -> dict:
         f"train.epochs={args.epochs}",
         f"train.batch_size={args.batch_size}",
         "train.warmup_epochs=0",
+        "train.overwrite=true",
+        "eval.splits=[test]",  # debug results only; keep the existing smoke artifact checks
         f"eval.batch_size={args.batch_size}",
         f"eval.targets=[{', '.join(targets)}]",
         f"eval.bootstrap={args.bootstrap}",
@@ -143,7 +145,8 @@ def run_one(task: str, model: str, args: argparse.Namespace) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tasks", nargs="+", default=["binary", "multiclass"], choices=["binary", "multiclass"])
-    ap.add_argument("--models", nargs="+", default=["resnet50"], choices=["resnet50", "efficientnet_b0"])
+    ap.add_argument("--models", nargs="+", default=["resnet50"],
+                    choices=["resnet50", "efficientnet_b0", "efficientnet_b0_custom"])
     ap.add_argument("--max-images", type=int, default=64, help="cap per train/val/test split")
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=16)

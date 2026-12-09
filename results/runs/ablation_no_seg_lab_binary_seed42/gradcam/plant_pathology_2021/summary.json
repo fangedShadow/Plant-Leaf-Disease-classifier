@@ -1,0 +1,24 @@
+{
+  "run": "ablation_no_seg_lab_binary_seed42",
+  "dataset": "plant_pathology_2021",
+  "split": "test",
+  "n": 16,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.9844190217554569,
+  "leaf_area_mean": 0.9886810925542091,
+  "cam_in_leaf_correct": 0.9877042353153229,
+  "cam_in_leaf_wrong": 0.978943665822347,
+  "per_class": {
+    "diseased": {
+      "cam_in_leaf": 0.999036394059658,
+      "leaf_area": 0.9951072225765306,
+      "correct": 0.75
+    },
+    "healthy": {
+      "cam_in_leaf": 0.9698016494512558,
+      "leaf_area": 0.9822549625318877,
+      "correct": 0.5
+    }
+  }
+}

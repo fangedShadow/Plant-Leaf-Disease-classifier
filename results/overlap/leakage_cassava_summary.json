@@ -1,0 +1,32 @@
+{
+  "n_a": 3210,
+  "n_b": 18187,
+  "threshold": 6,
+  "n_a_with_match": 2,
+  "frac_a_with_match": 0.0006230529595015577,
+  "n_exact_hash_matches": 0,
+  "val_vs_train": {
+    "n_a": 3210,
+    "n_b": 14977,
+    "threshold": 6,
+    "n_a_with_match": 0,
+    "frac_a_with_match": 0.0,
+    "n_exact_hash_matches": 0
+  },
+  "n_split_images_with_match": 2,
+  "exclusion_policy": "identical RGB pixels or explicit visual confirmation; test > val > train",
+  "n_candidate_pairs": 2,
+  "pair_decisions": {
+    "duplicate": 2
+  },
+  "review_complete": true,
+  "n_train_val_excluded": 2,
+  "exclusions_by_split": {
+    "train": 2
+  },
+  "effective_split_sizes": {
+    "train": 14975,
+    "val": 3210,
+    "test": 3210
+  }
+}

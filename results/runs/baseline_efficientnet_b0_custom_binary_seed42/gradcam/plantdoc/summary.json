@@ -1,0 +1,24 @@
+{
+  "run": "baseline_efficientnet_b0_custom_binary_seed42",
+  "dataset": "plantdoc",
+  "split": "test",
+  "n": 16,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.6597383432090282,
+  "leaf_area_mean": 0.7395218829719388,
+  "cam_in_leaf_correct": 0.7544307298958302,
+  "cam_in_leaf_wrong": 0.5650459565222263,
+  "per_class": {
+    "diseased": {
+      "cam_in_leaf": 0.8108409456908703,
+      "leaf_area": 0.8208755181760203,
+      "correct": 0.875
+    },
+    "healthy": {
+      "cam_in_leaf": 0.5086357407271862,
+      "leaf_area": 0.6581682477678571,
+      "correct": 0.125
+    }
+  }
+}

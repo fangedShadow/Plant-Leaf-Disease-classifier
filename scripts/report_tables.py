@@ -40,7 +40,7 @@ def label(m: dict) -> str:
             "fix_heavy_aug": "+ heavy augmentation", "fix_segmentation": "+ leaf segmentation",
             "fix_vit_b16": "ViT-B/16", "fix_dinov2": "DINOv2 ViT-B/14",
             "fix_field_finetune": "+ field fine-tuning"}
-    base = next((v for k, v in name.items() if exp["name"].startswith(k)), exp["name"])
+    base = exp.get("label") or next((v for k, v in name.items() if exp["name"].startswith(k)), exp["name"])
     fd = m.get("field_data") or {}
     if fd:
         base += f" ({int(round(100 * float(fd['fraction'])))}% {fd['dataset']})"
@@ -86,8 +86,17 @@ def paired_diff(a: pd.DataFrame, b: pd.DataFrame, classes: list[str], n_boot: in
     ``classes`` is the model's full class list; macro-F1 averages over the classes present in the
     (resampled) ground truth, as in lab2field.metrics.
     """
-    a, b = a.sort_values("path").reset_index(drop=True), b.sort_values("path").reset_index(drop=True)
-    assert (a["path"].to_numpy() == b["path"].to_numpy()).all(), "runs were scored on different images"
+    def keyed(frame):
+        frame = frame.copy()
+        # Earlier runs saved only machine-specific paths; newer runs save stable IDs too.
+        frame["_image_id"] = frame["image_id"] if "image_id" in frame else frame["path"].map(
+            lambda p: str(p).replace("\\", "/").split("/images/", 1)[-1])
+        assert frame["_image_id"].is_unique, "duplicate image IDs in predictions"
+        return frame.sort_values("_image_id").reset_index(drop=True)
+
+    a, b = keyed(a), keyed(b)
+    assert a["_image_id"].equals(b["_image_id"]), "runs were scored on different images"
+    assert a["label"].equals(b["label"]), "runs were scored with different ground-truth labels"
     idx = {c: i for i, c in enumerate(classes)}
     yt = a["label"].map(idx).to_numpy()
     pa, pb = a["pred"].map(idx).to_numpy(), b["pred"].map(idx).to_numpy()
@@ -109,7 +118,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--task", default="multiclass")
     ap.add_argument("--runs-dir", default="results/runs")
-    ap.add_argument("--baseline", default="baseline_resnet50_{task}_seed42")
+    ap.add_argument("--baseline", default="baseline_resnet50_{task}_seed{seed}")
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--out", help="write here (UTF-8) instead of stdout")
     ap.add_argument("--seed", type=int, default=42, help="seed of the runs in tables 1-6; table 7 pools all seeds")
@@ -141,7 +150,7 @@ def main() -> None:
                + ". † the model saw a few labelled images from this dataset's *train* split.\n")
 
     # 2. paired differences to the baseline on field sets
-    base_name = args.baseline.format(task=args.task)
+    base_name = args.baseline.format(task=args.task, seed=args.seed)
     base = next((m for m in runs if m["_dir"].name == base_name), None)
     field_keys = [k for k in keys if m_dom(runs, k) == "cross_domain"]
     if base is not None:
@@ -186,6 +195,8 @@ def main() -> None:
     for m in runs:
         for sj in sorted((m["_dir"] / "gradcam").glob("*/summary.json")):
             s = json.loads(sj.read_text(encoding="utf-8"))
+            if s.get("split", "test") != "test":
+                continue
             rows.append(f"| {m['_label']} | {s['dataset']} | {s['n']} | {s['cam_in_leaf_mean']:.3f} | "
                         f"{s['leaf_area_mean']:.3f} | {s['cam_in_leaf_mean'] - s['leaf_area_mean']:+.3f} | "
                         f"{opt3(s['cam_in_leaf_correct'])} | {opt3(s['cam_in_leaf_wrong'])} |")

@@ -1,0 +1,25 @@
+2026-12-08 15:28:42,469 | INFO | Run ablation_field_only_binary_plant_pathology_2021_10pct_seed42 on cuda
+2026-12-08 15:28:42,503 | INFO | plant_pathology_2021/train: 2 images skipped by the cross-split exclusion list
+2026-12-08 15:28:42,533 | INFO | Train images: 1307 | val images: 284
+2026-12-08 15:28:42,606 | INFO | Initialised from results/runs/baseline_efficientnet_b0_custom_binary_seed42/best.pt (epoch 25)
+2026-12-08 15:28:42,869 | INFO | min_steps=300 with 81 steps/epoch -> 15 epochs
+2026-12-08 15:29:05,724 | INFO | epoch 1 | train loss 0.7333 acc 0.8009 | val acc 0.8908 macro-F1 0.8288
+2026-12-08 15:29:14,008 | INFO | epoch 2 | train loss 0.2268 acc 0.9190 | val acc 0.9437 macro-F1 0.9242
+2026-12-08 15:29:22,315 | INFO | epoch 3 | train loss 0.3309 acc 0.9421 | val acc 0.9577 macro-F1 0.9431
+2026-12-08 15:29:30,693 | INFO | epoch 4 | train loss 0.1314 acc 0.9583 | val acc 0.9472 macro-F1 0.9256
+2026-12-08 15:29:39,031 | INFO | epoch 5 | train loss 0.1178 acc 0.9622 | val acc 0.9754 macro-F1 0.9660
+2026-12-08 15:29:47,286 | INFO | epoch 6 | train loss 0.1103 acc 0.9715 | val acc 0.9683 macro-F1 0.9558
+2026-12-08 15:29:55,526 | INFO | epoch 7 | train loss 0.0646 acc 0.9838 | val acc 0.9577 macro-F1 0.9408
+2026-12-08 15:30:03,885 | INFO | epoch 8 | train loss 0.0877 acc 0.9853 | val acc 0.9683 macro-F1 0.9563
+2026-12-08 15:30:12,235 | INFO | epoch 9 | train loss 0.0442 acc 0.9907 | val acc 0.9577 macro-F1 0.9401
+2026-12-08 15:30:20,613 | INFO | epoch 10 | train loss 0.0271 acc 0.9907 | val acc 0.9718 macro-F1 0.9609
+2026-12-08 15:30:29,002 | INFO | epoch 11 | train loss 0.0273 acc 0.9938 | val acc 0.9718 macro-F1 0.9613
+2026-12-08 15:30:37,417 | INFO | epoch 12 | train loss 0.0129 acc 0.9946 | val acc 0.9718 macro-F1 0.9613
+2026-12-08 15:30:45,807 | INFO | epoch 13 | train loss 0.0165 acc 0.9969 | val acc 0.9648 macro-F1 0.9512
+2026-12-08 15:30:54,275 | INFO | epoch 14 | train loss 0.0084 acc 0.9992 | val acc 0.9648 macro-F1 0.9512
+2026-12-08 15:31:02,710 | INFO | epoch 15 | train loss 0.0181 acc 0.9954 | val acc 0.9648 macro-F1 0.9512
+2026-12-08 15:31:02,710 | INFO | Best val macro_f1 = 0.9660; checkpoint at /home/shadow/Desktop/school/cs444/fp/Plant-Leaf-Disease-classifier/results/runs/ablation_field_only_binary_plant_pathology_2021_10pct_seed42/best.pt
+2026-12-08 15:31:10,380 | INFO | leaves_binary            val    in_domain    n=676   acc=0.9512 macro-F1=0.9512
+2026-12-08 15:31:15,095 | INFO | plantdoc                 val    cross_domain n=46    acc=0.7609 macro-F1=0.6352
+2026-12-08 15:31:18,137 | INFO | plant_pathology_2021     val    cross_domain n=284   acc=0.9754 macro-F1=0.9660
+2026-12-08 15:31:24,320 | INFO | cassava                  val    cross_domain n=323   acc=0.8731 macro-F1=0.5296

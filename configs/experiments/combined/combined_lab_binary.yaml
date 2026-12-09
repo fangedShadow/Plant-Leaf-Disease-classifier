@@ -1,0 +1,22 @@
+_base_: ../baseline/efficientnet_b0_custom_binary.yaml
+
+experiment:
+  name: combined_lab_binary
+  stage: combined
+  fix: combined
+  label: Combined (augmentation + segmentation, lab only)
+  description: Self-implemented EfficientNet-B0 with heavy augmentation and color-threshold segmentation.
+
+augment:
+  policy: heavy
+  heavy:
+    random_background:
+      p: 0.0
+
+segmentation:
+  enabled: true
+  method: color_threshold
+  fill: mean
+
+field_data:
+  enabled: false

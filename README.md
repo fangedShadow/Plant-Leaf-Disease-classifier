@@ -36,6 +36,7 @@ Before training, both lab sets are checked for overlap with PlantVillage. The fi
 ## Models and methods
 
 - **Models:** ResNet-50 and EfficientNet (CNN baselines), ViT-B/16 or DINOv2 (transformer comparison), all from timm pretrained weights ([MODEL_ZOO](src/lab2field/models/factory.py))
+- **Self-implemented combined model:** [EfficientNet-B0](src/lab2field/models/efficientnet_b0.py), heavy augmentation, segmentation, and separate few-shot fine-tuning. Local commands, ablations and validation-first evaluation: [combined-model protocol](docs/EXPERIMENTS.md#stage-23-combined-model-maximum-goal).
 - **Methods:** transfer learning, augmentation, leaf segmentation (colour threshold or Segment Anything), few-shot fine-tuning on field data, Grad-CAM
 - **Metrics:** top-1 accuracy and macro-F1, in-domain and cross-domain, with bootstrap 95% CIs
 
@@ -49,12 +50,12 @@ Before training, both lab sets are checked for overlap with PlantVillage. The fi
 │   └── experiments/
 │       ├── baseline/                  Stage 1: ResNet-50, EfficientNet-B0
 │       ├── fixes/                     Stage 2: heavy_aug, segmentation, vit_b16, dinov2, field_finetune
-│       └── combined/                  maximum goal (left for the team to fill)
+│       └── combined/                  self-implemented combined lab + field stages
 ├── src/lab2field/
 │   ├── config.py                      YAML + _base_ inheritance + --set overrides
 │   ├── data/                          registry, split readers, label maps, transforms, dedup
 │   ├── segmentation/                  colour-threshold and SAM leaf masks
-│   ├── models/                        timm model zoo, Grad-CAM target layers
+│   ├── models/                        self-implemented EfficientNet-B0, library baselines, Grad-CAM hooks
 │   ├── engine/                        our own training + evaluation loops
 │   ├── metrics.py                     accuracy, macro-F1, per-class, bootstrap CIs
 │   ├── explain/                       Grad-CAM, cam_in_leaf

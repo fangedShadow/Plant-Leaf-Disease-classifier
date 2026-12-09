@@ -1,7 +1,7 @@
 """Model zoo (proposal, Models).
 
 "ResNet-50 and EfficientNet as CNN baselines, ViT-B/16 or DINOv2 as a transformer comparison,
-all initialized from ImageNet weights." Weights come from timm. The exact pretrained tags are
+all initialized from ImageNet weights." The exact pretrained tags are
 pinned here so every member trains from the same starting point.
 
 Each entry also knows its Grad-CAM target layer, and, for ViTs, how to turn patch tokens back
@@ -29,6 +29,7 @@ MODEL_ZOO: dict[str, ModelEntry] = {
     # CNN baselines
     "resnet50": ModelEntry("resnet50.a1_in1k", "cnn"),
     "efficientnet_b0": ModelEntry("efficientnet_b0.ra_in1k", "cnn"),
+    "efficientnet_b0_custom": ModelEntry("efficientnet_b0_custom", "cnn"),
     # Transformer comparison
     "vit_b16": ModelEntry("vit_base_patch16_224.augreg2_in21k_ft_in1k", "vit",
                           pretraining="ImageNet-21k, fine-tuned on ImageNet-1k"),
@@ -47,12 +48,21 @@ def resolve_entry(name: str) -> ModelEntry:
 
 
 def build_model(name: str, num_classes: int, pretrained: bool = True, drop_rate: float = 0.0,
-                freeze_backbone: bool = False) -> nn.Module:
-    import timm
+                freeze_backbone: bool = False, pretrained_path: str | None = None) -> nn.Module:
+    if name == "efficientnet_b0_custom":
+        from lab2field.models.efficientnet_b0 import EfficientNetB0
 
-    entry = resolve_entry(name)
-    model = timm.create_model(entry.timm_name, pretrained=pretrained, num_classes=num_classes,
-                              drop_rate=drop_rate, **entry.kwargs)
+        model = EfficientNetB0(num_classes=num_classes, drop_rate=drop_rate)
+        if pretrained:
+            model.load_imagenet_weights(pretrained_path)
+    else:
+        if pretrained_path:
+            raise ValueError("model.pretrained_path is supported only by efficientnet_b0_custom")
+        import timm
+
+        entry = resolve_entry(name)
+        model = timm.create_model(entry.timm_name, pretrained=pretrained, num_classes=num_classes,
+                                  drop_rate=drop_rate, **entry.kwargs)
     if freeze_backbone:
         for p in model.parameters():
             p.requires_grad = False

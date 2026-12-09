@@ -1,0 +1,8 @@
+_base_: [../_multiclass.yaml, ../_efficientnet_b0_custom.yaml]
+
+experiment:
+  name: baseline_efficientnet_b0_custom_multiclass
+  stage: baseline
+  fix: none
+  label: EfficientNet-B0 (self-implemented)
+  description: Self-implemented EfficientNet-B0 with RA ImageNet weights and standard lab augmentation.

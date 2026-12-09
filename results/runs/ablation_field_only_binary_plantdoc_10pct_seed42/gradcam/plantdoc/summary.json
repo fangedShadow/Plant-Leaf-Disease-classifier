@@ -1,0 +1,24 @@
+{
+  "run": "ablation_field_only_binary_plantdoc_10pct_seed42",
+  "dataset": "plantdoc",
+  "split": "test",
+  "n": 16,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.7572497618384659,
+  "leaf_area_mean": 0.7395218829719388,
+  "cam_in_leaf_correct": 0.7474666335261785,
+  "cam_in_leaf_wrong": 0.799643317858378,
+  "per_class": {
+    "diseased": {
+      "cam_in_leaf": 0.8400462195277214,
+      "leaf_area": 0.8208755181760203,
+      "correct": 1.0
+    },
+    "healthy": {
+      "cam_in_leaf": 0.6744533041492105,
+      "leaf_area": 0.6581682477678571,
+      "correct": 0.625
+    }
+  }
+}

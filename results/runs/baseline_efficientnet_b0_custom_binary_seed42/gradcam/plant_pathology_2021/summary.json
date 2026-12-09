@@ -1,0 +1,24 @@
+{
+  "run": "baseline_efficientnet_b0_custom_binary_seed42",
+  "dataset": "plant_pathology_2021",
+  "split": "test",
+  "n": 16,
+  "mask_method": "color_threshold",
+  "cam_method": "gradcam",
+  "cam_in_leaf_mean": 0.9870135337114334,
+  "leaf_area_mean": 0.9886810925542091,
+  "cam_in_leaf_correct": 0.9899445663798939,
+  "cam_in_leaf_wrong": 0.9805652618408203,
+  "per_class": {
+    "diseased": {
+      "cam_in_leaf": 0.9989448189735413,
+      "leaf_area": 0.9951072225765306,
+      "correct": 0.625
+    },
+    "healthy": {
+      "cam_in_leaf": 0.9750822484493256,
+      "leaf_area": 0.9822549625318877,
+      "correct": 0.75
+    }
+  }
+}

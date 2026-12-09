@@ -64,6 +64,7 @@ Existing split CSVs are preserved, including when a different seed is supplied.
 
 Downloads and processed images are git-ignored; the split CSVs and exclusion list in `data/splits/`
 are committed (see `data/splits/README.md`). Keep seed 42 consistent across teammates. Never use field
-validation/test images for training, augmentation backgrounds, or tuning. Duplicate
+validation/test images for training or augmentation backgrounds. Tune on validation only; keep test
+images for final reporting. Duplicate
 review is separate from downloading; `scripts/check_overlap.py` remains available.
 Dataset details and pending review items: [docs/DATASETS.md](../docs/DATASETS.md).

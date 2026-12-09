@@ -9,7 +9,6 @@ from lab2field.config import load_config
 def test_end_to_end_tiny_run(tmp_path, make_leaf):
     """Train, enforce min_steps, reload the best checkpoint, and evaluate without downloads."""
     pytest.importorskip("torch")
-    pytest.importorskip("timm")
     from lab2field.engine import evaluate_run, train
 
     rows = []
@@ -28,7 +27,7 @@ def test_end_to_end_tiny_run(tmp_path, make_leaf):
 
     cfg = load_config("configs/experiments/baseline/resnet50_binary.yaml", [
         "task.train_dataset=plantdoc", "eval.targets=[]", f"splits_dir={splits.as_posix()}",
-        f"output_dir={(tmp_path / 'runs').as_posix()}", "model.name=resnet18", "model.pretrained=false",
+        f"output_dir={(tmp_path / 'runs').as_posix()}", "model.name=efficientnet_b0_custom", "model.pretrained=false",
         "train.epochs=1", "train.batch_size=4", "train.warmup_epochs=0", "num_workers=0",
         "train.min_steps=7", "train.early_stopping_patience=100", "image_size=64", "eval.bootstrap=10",
     ])
@@ -39,6 +38,24 @@ def test_end_to_end_tiny_run(tmp_path, make_leaf):
     ev = res["eval"]["plantdoc/test"]
     assert ev["n"] == 6 and ev["domain"] == "in_domain"
     assert 0.0 <= ev["macro_f1"] <= 1.0
+
+
+def test_custom_efficientnet_matches_reference():
+    """Offline state-dict/forward compatibility and gradients; no ImageNet download."""
+    torch = pytest.importorskip("torch")
+    timm = pytest.importorskip("timm")
+    from lab2field.models import build_model, gradcam_target_layers
+
+    reference = timm.create_model("efficientnet_b0.ra_in1k", pretrained=False, num_classes=3).eval()
+    model = build_model("efficientnet_b0_custom", 3, pretrained=False).eval()
+    model.load_state_dict(reference.state_dict(), strict=True)
+    x = torch.randn(2, 3, 64, 64)
+    with torch.no_grad():
+        torch.testing.assert_close(model(x), reference(x), rtol=1e-4, atol=1e-5)
+    assert gradcam_target_layers(model, "efficientnet_b0_custom") == [model.conv_head]
+    model.train()
+    model(x).sum().backward()
+    assert model.conv_stem.weight.grad is not None and model.conv_stem.weight.grad.isfinite().all()
 
 
 def test_exclusion_list_drops_train_val_rows_but_never_test(tmp_path):

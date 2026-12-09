@@ -69,7 +69,131 @@ Approximate subset sizes: PlantDoc train ≈ 1,990 images (5% ≈ 100); Cassava 
 
 ## Stage 2/3: Combined model (maximum goal)
 
-`combined/combined_{binary,multiclass}.yaml` is left at the baseline on purpose. After all single-fix runs are in, **the team** decides which fixes to combine. "Beats the baseline by a clear margin" should mean the 95% CIs on the field test sets do not overlap, or another criterion the team agrees on before looking at the combined result.
+The candidate uses our **self-implemented EfficientNet-B0**, heavy augmentation, color-threshold
+segmentation, and a separate few-shot field fine-tuning stage. All network components live in
+`src/lab2field/models/efficientnet_b0.py`. The existing `efficientnet_b0` alias and its historical
+results still refer to timm; new runs use `efficientnet_b0_custom` and separate run names.
+
+The optional ImageNet backbone weights are the same `efficientnet_b0.ra_in1k` weights used by the
+library baseline. The implementation constructs its own stem, MBConv blocks, squeeze/excitation,
+residual connections and classifier using PyTorch layers. Loading external pretrained weights is
+separate from implementing the network. Architecture: [Tan & Le, 2019](https://proceedings.mlr.press/v97/tan19a.html);
+weight compatibility reference: [timm EfficientNet](https://github.com/huggingface/pytorch-image-models/blob/main/timm/models/efficientnet.py).
+
+This is an unmeasured candidate, not a claim of improvement. Select the recipe using validation;
+reserve the test sets for the final comparison. Use paired bootstrap differences on identical test
+IDs, training-seed repeats when feasible, per-class errors, and qualitative Grad-CAM review. A CI
+for the paired difference is more informative than comparing two separate marginal CIs.
+
+### Local setup and checks
+
+Install the existing `requirements.txt` in your environment, with an appropriate PyTorch GPU build.
+No extra requirements file or separate training framework is needed. The default worker count is
+zero for Windows compatibility; increase `num_workers` through `--set` if appropriate.
+
+```bash
+# Metadata/path checks only: no model is built or run.
+python scripts/train.py configs/experiments/combined/combined_multiclass.yaml --check-data
+
+# Optional offline implementation checks, including a tiny synthetic-data training run.
+python -m pytest tests/test_models_and_pipeline.py -q
+```
+
+If the path check reports old PlantDoc filenames, rebuild the processed images from the existing
+raw download with `python dataset_loader.py --datasets plantdoc --reprocess --skip-download`.
+The loader preserves the committed splits; do not use `--force-splits`. Repeat the path check.
+For an external data location, use matching `splits_dir`, CSV path prefixes and `segmentation.masks_dir`.
+Required exclusions are checked before training. Final adaptation on Cassava or Plant Pathology
+also requires its reviewed `<dataset>_exclude.csv` (an empty, header-only file is valid after review).
+
+Color-threshold masks are computed on demand, so precomputation is optional. Random-background
+replacement is off because segmentation removes backgrounds: this recipe needs no DTD images.
+Review mask previews for lost lesions before final experiments. For offline initialization, place
+the published `efficientnet_b0_ra-3dd342df.pth` locally and pass
+`--set model.pretrained_path=checkpoints/efficientnet_b0_ra-3dd342df.pth` on the lab-training commands.
+
+### Three stages, starting with multiclass
+
+Run these individually, in order, from the project root:
+
+```bash
+# A: own architecture with standard augmentation, for a controlled baseline.
+python scripts/train.py configs/experiments/baseline/efficientnet_b0_custom_multiclass.yaml --device cuda
+
+# B: train on lab images with heavy augmentation and segmentation.
+python scripts/train.py configs/experiments/combined/combined_lab_multiclass.yaml --device cuda
+
+# C: fine-tune B on 10% of mapped PlantDoc train, selecting on 10% of field val.
+python scripts/train.py configs/experiments/combined/combined_multiclass.yaml --device cuda
+```
+
+Each stage saves `config.yaml`, `data.json` (counts and split/exclusion SHA-256 hashes), `history.csv`,
+`train.log`, `best.pt`, `metrics_val.json`, and validation predictions. Checkpoints record the
+implementation class, parameter count, best epoch and validation metrics. Existing run directories
+are protected from accidental overwrite. Use a new `experiment.name` for a changed recipe.
+
+The final stage starts from **B's own checkpoint**, not a ResNet checkpoint. `{seed}` in its path is
+expanded automatically, so a seed-0 adaptation requires a seed-0 lab checkpoint. It uses batch 16,
+at least 300 updates, no early stopping, LR 1e-4 and head LR multiplier 1. BatchNorm running
+statistics stay fixed during field adaptation; affine parameters still learn. These differ from
+the historical ResNet Fix 4 schedule and must be reported. The saved best checkpoint may precede
+the final training update because selection uses validation macro-F1.
+
+The three candidates use the same nested 10% field-validation subset for comparison; lab validation
+is unchanged. Do not describe this as using no target-domain labels. To investigate another field
+budget, set **both** `field_data.fraction` and `eval.val_fraction`, use a distinct run, and disclose
+the validation-label budget. Tiny validation subsets make small score differences uncertain.
+
+For the binary task, replace `multiclass` with `binary` in A, B and C. After B, repeat C with
+`--set field_data.dataset=cassava` and `--set field_data.dataset=plant_pathology_2021` to cover all
+three field datasets. Those runs have distinct dataset/fraction suffixes and start from the same
+binary lab checkpoint. Review and share the binary splits/exclusions before doing this.
+
+### Ablations for the combined-model analysis
+
+B is already the **without-field-adaptation** comparison. To measure the other contributions,
+train B and C with the same component disabled in both stages:
+
+```bash
+# Without heavy augmentation.
+python scripts/train.py configs/experiments/combined/combined_lab_multiclass.yaml --set experiment.name=ablation_no_aug_lab_multiclass experiment.label=No_augmentation_lab augment.policy=standard
+python scripts/train.py configs/experiments/combined/combined_multiclass.yaml --set experiment.name=ablation_no_aug_multiclass experiment.label=No_augmentation augment.policy=standard field_data.init_checkpoint=results/runs/ablation_no_aug_lab_multiclass_seed42/best.pt
+
+# Without segmentation; random-background replacement remains off.
+python scripts/train.py configs/experiments/combined/combined_lab_multiclass.yaml --set experiment.name=ablation_no_seg_lab_multiclass experiment.label=No_segmentation_lab segmentation.enabled=false
+python scripts/train.py configs/experiments/combined/combined_multiclass.yaml --set experiment.name=ablation_no_seg_multiclass experiment.label=No_segmentation segmentation.enabled=false field_data.init_checkpoint=results/runs/ablation_no_seg_lab_multiclass_seed42/best.pt
+
+# Field adaptation alone, starting from A; same field schedule as C.
+python scripts/train.py configs/experiments/combined/combined_multiclass.yaml --set experiment.name=ablation_field_only_multiclass experiment.label=Field_only augment.policy=standard segmentation.enabled=false field_data.init_checkpoint=results/runs/baseline_efficientnet_b0_custom_multiclass_seed42/best.pt
+```
+
+Use the same seed, data, field fraction and training budget for the comparisons. Replace the
+checkpoint seed in the ablation overrides when repeating with another seed. Repeat relevant
+ablations for binary if resources permit; disclose any missing comparisons rather than inventing
+them. `scripts/run_campaign.sh` still covers the historical individual-fix campaign; it does not
+silently add these new, separately selected runs.
+
+### Final test, figures, and demo
+
+After selecting and freezing the recipe on validation, evaluate the selected runs and ablations
+on the complete test sets. Test evaluation ignores `eval.val_fraction` and preserves `metrics_val.json`:
+
+```bash
+python scripts/evaluate.py results/runs/baseline_efficientnet_b0_custom_multiclass_seed42 results/runs/combined_lab_multiclass_seed42 results/runs/combined_multiclass_plantdoc_10pct_seed42 --splits test
+python scripts/gradcam_analysis.py results/runs/combined_multiclass_plantdoc_10pct_seed42 --dataset plantdoc
+python scripts/build_benchmark.py
+python scripts/report_tables.py --task multiclass --out reports/tables_multiclass.md
+# Additional paired comparison against our own architecture-only baseline:
+python scripts/report_tables.py --task multiclass --baseline baseline_efficientnet_b0_custom_multiclass_seed42
+python demo/app.py --checkpoint results/runs/combined_multiclass_plantdoc_10pct_seed42/best.pt
+```
+
+Pass the ablation run directories to `scripts/evaluate.py` too, and generate Grad-CAM for the
+baseline and ablations using the same sample seed. For validation overlays before recipe freeze,
+add `--split val`; these are stored separately and excluded from the final test tables. Prediction
+comparisons use stable image IDs, so earlier Windows paths and new Linux paths can be compared.
+Binary evaluation covers PlantDoc, Plant Pathology and Cassava; field-adapted datasets remain
+marked as seen during training. Interpret Grad-CAM as a leaf-attention proxy, not a lesion annotation.
 
 ## Stage 3: Analysis (owner: Arnav)
 
@@ -88,7 +212,7 @@ Approximate subset sizes: PlantDoc train ≈ 1,990 images (5% ≈ 100); Cassava 
 - [ ] Fix 2: 2 runs (+ SAM variant if needed)
 - [ ] Fix 3: 4 runs (ViT-B/16, DINOv2 × 2 tasks)
 - [ ] Fix 4: 12 runs
-- [ ] Combined: up to 2 runs
+- [ ] Combined: own-architecture baselines, combined lab stages, field adaptations, and component ablations
 - [ ] Grad-CAM on every run × field dataset
 - [ ] `python scripts/build_benchmark.py` → `results/benchmark.md`
 - [ ] Optional, if compute allows: repeat key runs with seeds 0, 1, 2 and report mean ± std

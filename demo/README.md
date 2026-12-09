@@ -17,6 +17,6 @@ python demo/app.py --checkpoint results/runs/<best_field_run>/best.pt
 
 ## TODO
 
-- [ ] Choose the checkpoint after the combined model is chosen. Use the best macro-F1 on PlantDoc test.
-- [ ] Decide which task to show. The binary model works on any crop. The multi-class model only covers pepper, potato and tomato.
+- [ ] Choose the checkpoint and combined recipe on validation macro-F1; reserve PlantDoc test for final reporting.
+- [ ] Decide which task to show. Binary predicts healthy/diseased; cross-crop reliability depends on the measured results. Multi-class only covers pepper, potato and tomato.
 - [ ] Optionally show a warning when the top probability is low ("not confident; retake photo").
