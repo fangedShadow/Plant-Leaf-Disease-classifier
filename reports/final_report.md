@@ -29,9 +29,6 @@ The multiclass task trains on 15 pepper, potato and tomato classes from figshare
 
 Images are resized to a 320-pixel short side, then cropped to 224×224 for learning. The loader normalizes filenames across operating systems and audits paths and label coverage. Stratification preserves label groups where possible; rare groups can fall back to seeded random splitting. Nested few-shot subsets use a fixed random rank per original label and split, not a fresh draw for each fraction.
 
-
-\newpage
-
 ### 2.2 Self-implemented combined model
 
 Our selected combination uses **self-implemented EfficientNet-B0 + heavy augmentation + 10% field fine-tuning**, with segmentation and random-background replacement disabled. The architecture code defines squeeze-and-excitation (SE), MBConv blocks, seven stages and the classifier using basic PyTorch layers. It does not construct a timm/torchvision model or borrow their block implementations. Published RA ImageNet weights initialize the backbone; the task head is newly initialized. This is self-implemented architecture with external pretraining, not training from scratch.
@@ -49,14 +46,11 @@ The expansion-one variant omits expansion, and residual addition is conditional.
 
 **Augmentation:** stronger crops, rotations, colour jitter and blur. The historical ResNet augmentation uses DTD textures with replacement probability 0.5 [11]. Custom-model augmentation (A) keeps replacement at zero, allowing a comparison with field adaptation without texture pasting. The binary ResNet DTD run completed 14 epochs in 23.2 minutes; epoch 7 was selected on lab validation. It uses all 5,640 DTD images across 47 categories, matching the standard ResNet baseline except for augmentation. Its test results appear in Table 5.
 
-**Segmentation (S):** HSV saturation/Otsu and excess-green masks, morphological cleanup, hole filling and the largest component. Background pixels become the ImageNet mean at both training and evaluation. Masks below 2% coverage fall back to the full frame. Green background foliage can survive this mask.
+**Segmentation (S):** HSV saturation/Otsu and excess-green masks, morphological cleanup, hole filling and the largest component. Background pixels become the ImageNet mean at both training and evaluation. Masks below 2% coverage fall back to the full frame. Green background foliage can survive this mask. Our proposal allowed either Segment Anything (SAM) [20] or a colour-threshold mask. The repository includes a SAM option (one centre-point prompt, precomputed masks), but no reported run uses it: every segmentation result in this report uses the colour-threshold mask, so our segmentation conclusions apply to that mask only.
 
 **Transformers:** timm ViT-B/16 and DINOv2 ViT-B/14 [10,14–15]. DINOv2 pretraining is LVD-142M self-supervision, unlike the supervised ImageNet initializations. Binary ViT uses batch 4 and gradient checkpointing on the 4 GB GPU; custom B0 uses batch 16 and binary ResNet uses batch 8. These are recorded hardware differences, so architecture comparisons are not perfectly isolated.
 
 **Fine-tuning (F):** initialize from the matching lab checkpoint and train on field images only. AdamW uses weight decay 0.05; lab lr is 3e-4, ViT 5e-5 and DINOv2 2e-5, with lab head lr ×10. Field lr is 1e-4; custom field runs use head multiplier 1 and frozen BatchNorm running statistics. Warm-up/cosine scheduling, mixed precision and norm clipping at 1.0 are shared. Lab training allows 30 epochs with patience 7; field training disables early stopping and selects the best validation macro-F1 checkpoint.
-
-
-\newpage
 
 ## 3. Results and experimental protocol
 
@@ -95,9 +89,6 @@ ResNet's lab macro-F1 is 0.987 ± 0.004, compared with 0.227 ± 0.021 on field i
 
 Selected A+F has field F1 0.407 [0.300, 0.483], versus 0.181 [0.108, 0.243] for its baseline. The paired F1 gain is +0.226 [0.119, 0.317]. Compared with F alone it gains +0.105 [0.005, 0.196]; compared with A+S+F the gain is +0.064 [−0.028, 0.157], which does not establish a reliable segmentation penalty. The selected custom model also does not outperform the historical ResNet 10% result (seed-42 F1 0.428; three-seed mean 0.405). It achieves the baseline-improvement goal without being the best model in every comparison.
 
-
-\newpage
-
 ### 3.3 Binary field adaptation
 
 **Table 4. Original binary campaign, seed 42.** F and A+F adapt separately to the dataset in each row using 10% of its train/validation partitions. Their train/validation counts are PlantDoc 209/46, Pathology 1,307/284 and Cassava 1,500/323, after applicable exclusions. The baseline and A use Leaves 3,150/676. All field test images are evaluated.
@@ -132,9 +123,6 @@ The original loop advanced its scheduler even when AMP skipped weight updates. T
 
 Full CIs, per-class scores, cross-target transfer, run IDs and validation records are in the accompanying result tables. Interrupted, superseded and under-budget attempts are excluded from the accepted sweep.
 
-
-\newpage
-
 ## 4. Discussion and conclusions
 
 ### 4.1 What transfers, and what fails?
@@ -143,7 +131,7 @@ Full CIs, per-class scores, cross-target transfer, run IDs and validation record
 
 **Augmentation is not uniformly beneficial.** Custom A increases PlantDoc binary F1 from .560 to .752 but reduces Cassava from .519 to .209. Separately, ResNet heavy augmentation with DTD changes F1 from .780 to .764 on PlantDoc, .696 to .784 on Pathology and .464 to .496 on Cassava. Its paired F1 intervals support gains on the latter two targets but include zero on PlantDoc. Geometry, colour, blur and backgrounds change together, so this does not isolate the effect of background replacement.
 
-**Removing the background can also remove information.** Segmentation improves binary PlantDoc transfer but lowers Pathology and Cassava F1 and reduces lab accuracy. A green-background threshold can retain clutter or discard tissue, including low-saturation lesions. The multiclass A+S and A+S+F runs are useful negative controls. Better foreground masks, manual mask-quality annotations, or lesion-aware supervision are possible follow-up studies; we did not establish their benefit here.
+**Removing the background can also remove information.** Segmentation improves binary PlantDoc transfer but lowers Pathology and Cassava F1 and reduces lab accuracy. A green-background threshold can retain clutter or discard tissue, including low-saturation lesions. The multiclass A+S and A+S+F runs are useful negative controls. Better foreground masks (such as the untested SAM option), manual mask-quality annotations, or lesion-aware supervision are possible follow-up studies; we did not establish their benefit here.
 
 **A larger pretrained representation is not sufficient.** Binary ViT has .975 lab F1 but .438/.457/.468 on the field tests. On validation, it predicts diseased for 45/46 PlantDoc images, 283/284 Pathology images and all 323 Cassava images. This points to a transfer failure and class-biased predictions rather than a successful field classifier. Crop/species shift and training choices are plausible contributors; a single run cannot distinguish them. Cassava's disease-majority test distribution also explains why high accuracy can coexist with low macro-F1.
 
@@ -161,9 +149,6 @@ PlantDoc and Cassava show higher mean in-mask attention after adaptation, but Pa
 
 ![PlantDoc binary A+F examples: one correct and one incorrect diseased-leaf prediction, with the saved Grad-CAM overlay. Examples illustrate behavior rather than estimate population performance.](figures/combined_binary_examples.png){width=90%}
 
-
-\newpage
-
 ### 4.3 Data validity and scope
 
 Data cleaning is an important part of the result, not a guarantee that the benchmark is clean. Every figshare image has an identical nearest pHash in PlantVillage, consistent with substantial overlap; hash equality alone does not prove pixel identity, exact dataset inclusion or direct comparability with the published PlantVillage score. A lab/field pHash screen found one PlantDoc training candidate against figshare; this is a screen, not an exhaustive proof of no cross-dataset leakage.
@@ -178,17 +163,17 @@ The project documents a substantial lab-to-field gap and demonstrates that a sel
 
 The original multiclass benchmark has three seeds; custom campaigns and binary models have one. Image-bootstrap CIs cannot substitute for seed repeats. The small multiclass field test, incomplete duplicate review, label noise, species shift, differing batch sizes and scheduler versions constrain comparisons. Grad-CAM offers qualitative checks with a weak mask proxy. These limitations narrow the claims but do not erase the measured effects.
 
-We supply configs, per-image predictions, split/exclusion hashes and accepted-run IDs. The code-review folder includes the custom network and project data, split, training and evaluation excerpts; external pretrained weights and library implementations are excluded. Architecture parity and training/checkpoint tests support implementation correctness. We compared the custom architecture with the supplied MP materials, which did not contain EfficientNet; this does not imply algorithmic novelty.
+We supply configs, per-image predictions, split/exclusion hashes and accepted-run IDs. The code-review folder includes the custom network, project data, split, training and evaluation excerpts, and the resolved configurations of the selected runs; external pretrained weights and library implementations are excluded. Architecture parity and training/checkpoint tests support implementation correctness. We compared the custom architecture with the supplied MP materials, which did not contain EfficientNet; this does not imply algorithmic novelty.
 
 The existing Gradio demo loads a selected checkpoint and returns class scores plus a Grad-CAM image. It is a closed-set educational demonstration: a multiclass checkpoint covers pepper/potato/tomato categories, while a binary checkpoint reports healthy/diseased only. It has no validated unknown-species rejection or probability calibration. Supported-class examples and failure cases illustrate its capabilities and limits; these experiments do not validate a real-world diagnostic service.
 
-## 5. Statement of individual contributions [TEAM]
+## 5. Statement of individual contributions
 
 | Member | Contributions |
 |---|---|
-| Ariaan Ghatate | [[TEAM]] Planned role: training and evaluation pipeline, CNN baselines, cross-domain experiments. |
-| Bhavpreet Singh | [[TEAM]] Planned role: data downloading, cleaning, label mapping, augmentation and segmentation. |
-| Arnav Samdyan | [[TEAM]] Planned role: transformer models, Grad-CAM analysis, demo. |
+| Ariaan Ghatate | Repository and training/evaluation pipeline; smoke test and cross-platform data loader; PlantDoc leakage exclusions and frozen splits; historical multiclass benchmark (nine configurations, three seeds); analysis scripts, report tables and figures; first report draft; video slide deck. |
+| Bhavpreet Singh | Dataset download, preprocessing and duplicate review; self-implemented EfficientNet-B0 and the combined pipeline with its ablations; binary campaign (ResNet-50, DTD augmentation, ViT-B/16, segmentation); corrected-scheduler few-shot sweep; binary Grad-CAM analysis; results and discussion sections; code-review package. |
+| Arnav Samdyan | Review of the final results, checking every reported number against the saved run outputs; report length and layout; video deck edits and its demo segment; code-review package documentation and run configurations; Gradio demo in the video. |
 
 
 \clearpage
@@ -204,7 +189,7 @@ for the final submission. Summary:
 | Team | Claude | Finding candidate datasets; drafting the proposal | Dataset facts checked against sources; text edited |
 | Ariaan | Claude Code (Opus) | Repository skeleton generated from the proposal (package layout, configs transcribing the proposal's experiment list, training/eval loops, docs); smoke-test script; Windows-portable file names in the data loader; PlantDoc train/test leakage exclusion; running the experiment configs and filling result tables/figures; first draft of Sections 1–2 and the result tables of this report; trimming the report for length; layout, figures and numbers of the video slide deck (`reports/presentation.pptx`) | Experiment list fixed by the proposal; combined-model recipe chosen by the team (D10); Section 3 interpretation and Section 4 written by the team; all code covered by unit tests and reviewed |
 | Bhavpreet | Codex | Data setup and debugging, consolidated download script, mask previews | Tests, checks on downloaded data, visual spot checks; duplicate/label review done by hand |
-| Arnav | [[TEAM]] | [[TEAM]] | [[TEAM]] |
+| Arnav | Claude Code (Opus) | Checking the final results in Tables 2–7 against the saved run outputs; README for the code package; design and content depth check | Report and slide deck work; debugging and cross-checking done by hand |
 
 **Sample interactions** (verbatim prompts; responses summarised):
 
@@ -219,7 +204,10 @@ for the final submission. Summary:
   draft the final report."* → ran the Stage 1–2 configs, added the PlantDoc leakage exclusion after finding 16
   train/val near-duplicates of test images, and drafted this report's non-analysis sections. Per our AI Use
   Plan it left the interpretation and the combined-model choice to us.
-* [[TEAM: add one sample each from Bhavpreet and Arnav]]
+* Arnav → Claude Code: *"Review PR #3"* → ran the tests, checked every number in Tables 2–7 against the saved
+  run outputs, and flagged that the video deck left no time for the demo and that forced page breaks could
+  push the report past six pages.
+* [[TEAM: add one sample from Bhavpreet]]
 
 
 \clearpage
@@ -246,6 +234,7 @@ for the final submission. Summary:
 17. PyTorch training and mixed precision: https://pytorch.org/ — https://docs.pytorch.org/docs/stable/amp.html
 18. torchvision transforms/datasets: https://github.com/pytorch/vision — Gradio demo: https://github.com/gradio-app/gradio
 19. Project source: https://github.com/fangedShadow/Plant-Leaf-Disease-classifier — supplied MP source: https://github.com/s-gupta/dlcv-fa26-mps
+20. A. Kirillov et al. Segment Anything. ICCV 2023. https://arxiv.org/abs/2304.02643 (implemented as an option; not used in reported runs)
 
 \clearpage
 

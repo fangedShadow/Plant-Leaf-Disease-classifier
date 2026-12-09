@@ -37,7 +37,7 @@ Before training, both lab sets are checked for overlap with PlantVillage. The fi
 
 - **Library comparisons:** pretrained ResNet-50, EfficientNet-B0, ViT-B/16 and DINOv2 ([MODEL_ZOO](src/lab2field/models/factory.py)).
 - **Self-implemented combined model:** [EfficientNet-B0](src/lab2field/models/efficientnet_b0.py) with external ImageNet backbone weights, heavy augmentation and separate few-shot field fine-tuning. The selected recipe disables segmentation and random backgrounds. Commands and ablations: [combined-model protocol](docs/EXPERIMENTS.md#stage-23-combined-model-maximum-goal).
-- **Methods:** transfer learning, augmentation, leaf segmentation (colour threshold or Segment Anything), few-shot fine-tuning on field data, Grad-CAM
+- **Methods:** transfer learning, augmentation, leaf segmentation (colour threshold; a Segment Anything option is implemented but not used in any reported run), few-shot fine-tuning on field data, Grad-CAM
 - **Metrics:** top-1 accuracy and macro-F1, in-domain and cross-domain, with bootstrap 95% CIs
 
 ## Repository layout
