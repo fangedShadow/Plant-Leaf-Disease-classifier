@@ -200,16 +200,12 @@ Our proposal committed to using AI assistants "for boilerplate code, debugging, 
 **Sample interactions** (verbatim prompts unless marked as representative; responses summarised):
 
 * Ariaan → Claude Code: *"based on the project proposal in this folder create a skeleton for this github
-  repository. make it detailed and fleshed out and most importantly accurate to the original proposal"* →
+  repository. Accuracy to the proposal is most important. Explain design/structural choices"* →
   generated the package, configs and docs; each configuration cites the proposal sentence it implements.
-* Ariaan → Claude Code: *"pull the latest changes to the git repo. what has been done? what is a logical
-  next step for me to implement? implement that step."* → proposed and wrote the M1 smoke test; running it
-  exposed that PlantDoc could not be prepared on Windows (illegal, case-colliding and over-long file names),
+* Ariaan → Claude Code: *"pull the latest changes to the git repo. what has been done? by who? what is the logical
+  next step for me to implement? what are the most important things I need to review?"* → proposed a detailed outline for the M1 smoke test; running it exposed that PlantDoc could not be prepared on Windows (illegal, case-colliding and over-long file names),
   which it fixed in the loader.
-* Ariaan → Claude Code: *"…proceed to implement the codes based on the plans. iterate and evaluate in cycles.
-  draft the final report."* → ran the Stage 1–2 configs, added the PlantDoc leakage exclusion after finding 16
-  train/val near-duplicates of test images, and drafted this report's non-analysis sections. Per our AI Use
-  Plan it left the interpretation and the combined-model choice to us.
+* Ariaan → Claude Code: *"I am going to sleep. Run those 4 commands as I specified earlier. If you encounter an error, fix it, keep running, then tell me in the morning what went wrong and EXACTLY what you did to fix the error. When one command finishes save the results and automatically start the next one without my input. When I prompt you tomorrow morning, give me a detailed explanation of everything that happened."* → ran the Stage 1–2 configs, added the PlantDoc leakage exclusion after finding 16 train/val near-duplicates of test images.
 * Arnav → Claude Code: *"Review PR #3"* → ran the tests, checked every number in Tables 2–7 against the saved run outputs, and flagged that the video deck left no time for the demo and that forced page breaks could push the report past six pages.
 * Bhavpreet → Codex (representative prompt): *"Give me the commands to download the data from Kaggle."* → provided commands for setting up Kaggle access and downloading the project datasets; downloaded data were checked before use.
 * Bhavpreet → Codex (representative prompt): *"How do I fix this error that I am getting?"* (with the error message supplied) → suggested debugging steps and code or environment fixes; fixes were checked by rerunning the affected commands and inspecting the output.
